@@ -228,8 +228,8 @@
   .perm-row .pt{flex:1;min-width:180px}
   .perm-row .pt b{font-size:14.5px;display:block}
   .perm-row .pt span{font-size:12px;color:var(--muted)}
-  .perm-toggle{border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font-size:13.5px;min-height:40px;color:var(--muted)}
-  .perm-toggle[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .perm-toggle,.urg-toggle{border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font-size:13.5px;min-height:40px;color:var(--muted)}
+  .perm-toggle[aria-pressed="true"],.urg-toggle[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
   .mirror-note{font-size:12.5px;color:var(--muted);border:1px solid var(--line);background:var(--surface2);border-radius:var(--radius);padding:10px 12px;margin-top:14px}
   .doc-book-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
   @media(max-width:900px){.doc-book-grid{grid-template-columns:1fr}}
@@ -694,6 +694,7 @@
       <h2 class="vtitle">صلاحيات السكرتيرة</h2>
       <p class="vsub">افتح للسكرتيرة الإعدادات اللي عايزها تعدّلها بنفسها من شاشة «إعدادات اليوم» بتاعتها. اللي مقفول هيفضل يظهر لها للعرض بس، وأي تعديل تعمله في المفتوح بيظهر هنا عندك فورًا.</p>
       <div class="chips" id="docPermClinicChips" style="margin-bottom:14px"></div>
+      <button class="save-btn" id="permOpenAll" type="button" style="margin-top:0;margin-bottom:14px">فتح الكل</button>
       <div>
         <div id="permList">
           <div class="perm-row">
@@ -715,6 +716,10 @@
           <div class="perm-row">
             <div class="pt"><b>أيام إجازة العيادة</b><span>السكرتيرة تقدر تعدّل أيام الإجازة الأسبوعية اللي مش بتظهر في الحجز</span></div>
             <button class="perm-toggle" type="button" data-perm="offDays" aria-pressed="false">مقفولة</button>
+          </div>
+          <div class="perm-row">
+            <div class="pt"><b>التحكم في الحجز المستعجل</b><span>السكرتيرة تقدر تفتح أو تقفل الحجز المستعجل بنفسها من «إعدادات اليوم» بتاعتها</span></div>
+            <button class="perm-toggle" type="button" data-perm="urgent" aria-pressed="false">مقفولة</button>
           </div>
         </div>
       </div>
@@ -775,8 +780,8 @@
   }
   function freshSettings(){
     return {
-      peds:     { open:"06:00", close:"22:00", capacity:8,  waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false}, lastEditBy:null },
-      internal: { open:"06:00", close:"22:00", capacity:20, waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false}, lastEditBy:null }
+      peds:     { open:"06:00", close:"22:00", capacity:8,  waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false}, lastEditBy:null },
+      internal: { open:"06:00", close:"22:00", capacity:20, waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false}, lastEditBy:null }
     };
   }
   var state = {
@@ -824,6 +829,10 @@
          type is offered) stays unchanged for existing demo data. */
       Object.keys(state.settings).forEach(function(cid){
         if(state.settings[cid] && state.settings[cid].allowUrgent===undefined) state.settings[cid].allowUrgent=true;
+        /* Backfill: settings saved by older builds have no "urgent"
+           secretary permission. It defaults to closed, like every other
+           permission, so existing demo data keeps its current behavior. */
+        if(state.settings[cid] && state.settings[cid].perms && state.settings[cid].perms.urgent===undefined) state.settings[cid].perms.urgent=false;
       });
       if(typeof d.uidSeq==="number" && d.uidSeq>uidSeq) uidSeq=d.uidSeq;
       /* Numbering repair: an older build stored a hand-written "next"
@@ -1686,13 +1695,13 @@
 
   function renderSecretarySettings(cid){
     var s=state.settings[cid], perms=s.perms;
-    var sig=cid+"|"+perms.schedule+perms.capacity+perms.waitlist+perms.bookingDays+perms.offDays+"|"+s.open+s.close+s.capacity+s.waitlistMax+s.bookingDays+"|"+(s.offDays||[]).slice().sort().join(",")+"|"+state.role;
+    var sig=cid+"|"+perms.schedule+perms.capacity+perms.waitlist+perms.bookingDays+perms.offDays+perms.urgent+"|"+s.open+s.close+s.capacity+s.waitlistMax+s.bookingDays+"|"+(s.offDays||[]).slice().sort().join(",")+"|"+(s.allowUrgent!==false)+"|"+state.role;
     if(sig===secSig && $("secSettingsBody").innerHTML) return;
     secSig=sig;
-    var anyOpen = perms.schedule || perms.capacity || perms.waitlist || perms.bookingDays || perms.offDays;
+    var anyOpen = perms.schedule || perms.capacity || perms.waitlist || perms.bookingDays || perms.offDays || perms.urgent;
     var body=$("secSettingsBody");
     $("secSettingsSub").textContent = anyOpen
-      ? "الدكتور فاتح لك تعديل: "+[perms.schedule?"المواعيد":null, perms.capacity?"عدد الزوار اليومي":null, perms.waitlist?"قائمة الانتظار":null, perms.bookingDays?"عدد أيام الحجز المتاحة":null, perms.offDays?"أيام إجازة العيادة":null].filter(Boolean).join("، ")+". أي تعديل هنا بيظهر عند الدكتور فورًا."
+      ? "الدكتور فاتح لك تعديل: "+[perms.schedule?"المواعيد":null, perms.capacity?"عدد الزوار اليومي":null, perms.waitlist?"قائمة الانتظار":null, perms.bookingDays?"عدد أيام الحجز المتاحة":null, perms.offDays?"أيام إجازة العيادة":null, perms.urgent?"الحجز المستعجل":null].filter(Boolean).join("، ")+". أي تعديل هنا بيظهر عند الدكتور فورًا."
       : "الدكتور قافل تعديل الإعدادات حاليًا — دي القيم الحالية للعرض بس.";
     function field(id, label, val, enabled, isTime){
       return '<div class="set-field"><label for="'+id+'">'+label+'</label>'+
@@ -1708,6 +1717,15 @@
       '</div>'+
       '<span class="flabel">أيام إجازة العيادة</span><div class="chips" id="secOffChips"></div>'+
       (perms.offDays ? '' : '<div style="font-size:11.5px;color:var(--amber);font-weight:600;margin-top:4px">مقفولة من الدكتور — للعرض فقط</div>')+
+      '<div style="border-top:1px solid var(--line);margin-top:18px;padding-top:6px">'+
+      '<div class="perm-row" style="border-bottom:none">'+
+      '<div class="pt"><b>السماح بالحجز المستعجل</b><span>لما يكون مفعّل، الزائر أو السكرتيرة يقدروا يختاروا «مستعجل» كنوع زيارة عند الحجز</span></div>'+
+      (perms.urgent
+        ? '<button class="urg-toggle" type="button" id="secUrgentToggle" aria-pressed="'+(s.allowUrgent!==false?"true":"false")+'">'+(s.allowUrgent!==false?"مفعّل":"مقفول")+'</button>'
+        : '<span class="badge">'+(s.allowUrgent!==false?"مفعّل حاليًا":"مقفول حاليًا")+'</span>')+
+      '</div>'+
+      (perms.urgent ? '' : '<div style="font-size:11.5px;color:var(--amber);font-weight:600;margin-top:2px">التحكم فيه مقفول من الدكتور — للعرض فقط</div>')+
+      '</div>'+
       (anyOpen ? '<button class="save-btn" id="secSaveSettings" type="button">حفظ التعديلات</button>' : '<div class="locked-box" style="margin-top:12px">مفيش إعدادات مفتوحة لك للتعديل. لو محتاجة تغيّري حاجة، اطلبي من الدكتور يفتحها من لوحته.</div>');
     var secOffBox=$("secOffChips");
     if(secOffBox){
@@ -1735,6 +1753,16 @@
           });
         }
         secOffBox.appendChild(b);
+      });
+    }
+    var secUrgBtn=$("secUrgentToggle");
+    if(secUrgBtn){
+      secUrgBtn.addEventListener("click",function(){
+        s.allowUrgent = !(s.allowUrgent!==false);
+        s.lastEditBy="السكرتيرة";
+        docPopulatedFor=null; secPopulatedFor=null;
+        toast(s.allowUrgent ? "الحجز المستعجل بقى مسموح — «مستعجل» هيظهر في أنواع الزيارة" : "اتقفل الحجز المستعجل — «مستعجل» هيختفي من أنواع الزيارة");
+        renderAll(false);
       });
     }
     if(anyOpen){
@@ -1863,6 +1891,15 @@
       toast(s.perms[key] ? "اتفتحت الصلاحية دي للسكرتيرة — هتظهر في لوحتها دلوقتي" : "اتقفلت الصلاحية دي عن السكرتيرة");
       renderAll(false);
     });
+  });
+  /* «فتح الكل»: one click grants the secretary every permission at once
+     for the currently selected clinic, including the urgent-booking one. */
+  $("permOpenAll").addEventListener("click",function(){
+    var s=state.settings[state.docClinic];
+    ["schedule","capacity","waitlist","bookingDays","offDays","urgent"].forEach(function(k){ s.perms[k]=true; });
+    secPopulatedFor=null; secSig="";
+    toast("اتفتحت كل الصلاحيات للسكرتيرة — هتظهر في لوحتها دلوقتي");
+    renderAll(false);
   });
   var docUrgentBtn=$("docUrgentToggle");
   if(docUrgentBtn){
