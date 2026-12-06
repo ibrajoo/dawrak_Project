@@ -34,6 +34,12 @@
   .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
   .staff-entry-btn{background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px 18px;font-weight:600;font-size:14px;color:var(--brand);min-height:42px}
   .staff-entry-btn:hover{background:var(--brand-soft);border-color:#c7dbff}
+  .demo-reset-btn{background:#fff;border:1px solid var(--red-line);border-radius:var(--radius);padding:6px 14px;font-weight:600;font-size:13.5px;color:var(--red);min-height:40px}
+  .demo-reset-btn:hover{background:var(--red-soft)}
+  .reset-actions{display:flex;gap:10px;margin-top:18px}
+  .reset-actions button{flex:1;border-radius:var(--radius);font-size:15px;font-weight:600;padding:11px;min-height:46px}
+  .reset-yes{background:var(--red);color:#fff;border:1px solid var(--red)}
+  .reset-no{background:#fff;color:var(--ink);border:1px solid var(--line-strong)}
   .login-box{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 0 2px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05)}
   .login-head{padding:24px 26px 0;text-align:center}
   .login-head .sys{font-size:12.5px;color:var(--brand);font-weight:600;background:var(--brand-soft);display:inline-block;padding:3px 12px;border-radius:999px}
@@ -316,6 +322,7 @@
         <span class="dot" aria-hidden="true"></span>
       </button>
       <button class="staff-entry-btn" id="staffEntryBtn" type="button">لوحة العيادة</button>
+      <button class="demo-reset-btn" type="button">تصفير الديمو</button>
     </div>
   </div>
   <div class="login-box">
@@ -354,6 +361,18 @@
   </div>
 </div>
 
+<!-- ===== Reset demo confirmation ===== -->
+<div class="notif-overlay" id="resetOverlay" hidden>
+  <div class="notif-card" role="alertdialog" aria-modal="true" aria-labelledby="resetTitle">
+    <h2 id="resetTitle">تصفير الديمو؟</h2>
+    <p>ده هيمسح كل الحجوزات والتغييرات اللي اتعملت أثناء الاختبار، ويرجع الديمو لبيانات البداية الأصلية. متأكد إنك عايز تكمل؟</p>
+    <div class="reset-actions">
+      <button class="reset-yes" id="resetConfirm" type="button">أيوه، صفّر الديمو</button>
+      <button class="reset-no" id="resetCancel" type="button">لا، رجوع</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== Clinic panel: staff entry (secretary / doctor) ===== -->
 <div class="login-wrap" id="staffScreen" hidden>
   <div class="login-topbar">
@@ -363,6 +382,7 @@
         <span class="notif-bell-state">الإشعارات: غير مفعّلة</span>
         <span class="dot" aria-hidden="true"></span>
       </button>
+      <button class="demo-reset-btn" type="button">تصفير الديمو</button>
     </div>
   </div>
   <div class="login-box">
@@ -411,6 +431,7 @@
         <span class="dot" aria-hidden="true"></span>
       </button>
       <span class="role-badge" id="roleBadge">—</span>
+      <button class="demo-reset-btn" type="button">تصفير الديمو</button>
       <button class="logout-btn" id="logoutBtn" type="button">تسجيل خروج</button>
     </div>
     <nav class="app-nav" id="appNav" aria-label="أقسام النظام"></nav>
@@ -848,8 +869,11 @@
      notification fires right away, so a tab opened late or reloaded
      mid-visit can't swallow it. */
   var turnWatch={};
+  /* Returns true only when the Notification was actually created — callers
+     latch their "sent" flags on this, so a silently failed attempt never
+     poisons the rest of the session and a later check can retry. */
   function sendTurnNotif(title, body){
-    try{ new Notification(title, { body:body }); }catch(e){}
+    try{ new Notification(title, { body:body }); return true; }catch(e){ return false; }
   }
   function checkTurnNotifications(){
     if(state.role!=="patient" || !state.visitorPhone) return;
@@ -859,10 +883,11 @@
       if(itemDayOffset(p)!==0) return;
       var prev=turnWatch[p.id];
       if(p.status==="inroom"){
-        if(!prev || (prev.status!=="inroom" && !prev.nowSent)){
-          sendTurnNotif("انت اللى عليك الدور — "+CLINICS[cid].doc, "دورك وصل عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — ادخل أوضة الكشف دلوقتي.");
+        var nowSent=prev?!!prev.nowSent:false;
+        if(!nowSent){
+          if(sendTurnNotif("انت اللى عليك الدور — "+CLINICS[cid].doc, "دورك وصل عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — ادخل أوضة الكشف دلوقتي.")) nowSent=true;
         }
-        turnWatch[p.id]={ status:"inroom", nowSent:true, nearSent: prev?!!prev.nearSent:false };
+        turnWatch[p.id]={ status:"inroom", nowSent:nowSent, nearSent: prev?!!prev.nearSent:false };
       } else if(p.status==="waiting"){
         var ahead=aheadOf(cid, p);
         var nearSent=prev?!!prev.nearSent:false;
@@ -872,7 +897,23 @@
         }
         turnWatch[p.id]={ status:"waiting", nearSent:nearSent, nowSent: prev?!!prev.nowSent:false };
       } else {
-        turnWatch[p.id]={ status:p.status, nearSent: prev?!!prev.nearSent:false, nowSent: prev?!!prev.nowSent:false };
+        var lateSent=prev?!!prev.nowSent:false;
+        var lateStatus=p.status;
+        if((p.status==="done" || p.status==="noshow") && prev && prev.status==="waiting" && prev.nearSent===true && !prev.nowSent){
+          /* Missed-window latch: the booking passed through the room
+             without this tab ever observing it inroom (the secretary
+             advanced twice quickly, this tab was frozen in the
+             background, or a storage event was missed). Send the
+             «انت اللى عليك الدور» notification late, once, instead of
+             dropping it silently. If creation fails, keep the waiting
+             baseline so the periodic re-check retries it. */
+          if(sendTurnNotif("انت اللى عليك الدور — "+CLINICS[cid].doc, "دورك وصل عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — ادخل أوضة الكشف دلوقتي.")){
+            lateSent=true;
+          } else {
+            lateStatus="waiting";
+          }
+        }
+        turnWatch[p.id]={ status:lateStatus, nearSent: prev?!!prev.nearSent:false, nowSent: lateSent };
       }
     });
   }
@@ -1079,6 +1120,23 @@
     var vpi=$("visitorPhoneInput"); if(vpi) vpi.value="";
     $("appShell").hidden=true; $("staffScreen").hidden=true; $("loginScreen").hidden=false;
     window.scrollTo(0,0);
+  });
+
+  /* ================= Reset demo =================
+     Clears the demo's saved data (shared queues/settings in localStorage
+     and this tab's session in sessionStorage) after an in-page
+     confirmation, then reloads — with the shared key gone, the page
+     reseeds the original starting data, and the reload's first save
+     propagates the fresh seed to any other open tab via the storage
+     event. */
+  document.querySelectorAll(".demo-reset-btn").forEach(function(b){
+    b.addEventListener("click",function(){ $("resetOverlay").hidden=false; });
+  });
+  $("resetCancel").addEventListener("click",function(){ $("resetOverlay").hidden=true; });
+  $("resetConfirm").addEventListener("click",function(){
+    try{ localStorage.removeItem(SHARED_KEY); }catch(e){}
+    try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+    location.reload();
   });
 
   /* ================= Role-based nav ================= */
@@ -1959,6 +2017,13 @@
     renderAll();
   }
   setInterval(tickClock, 30000);
+  /* Periodic turn-notification re-check: this tab re-examines its bookings
+     every few seconds even when no storage event arrives (missed event, or
+     the tab was throttled/frozen in the background while the secretary
+     advanced the queue), so a passed turn is caught by the missed-window
+     latch in checkTurnNotifications instead of being lost. The nowSent /
+     nearSent latches keep every notification to at most once. */
+  setInterval(checkTurnNotifications, 7000);
 })();
 </script>
 </body>
