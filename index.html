@@ -31,7 +31,8 @@
   /* ===== Login ===== */
   .login-wrap{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 16px 36px;background:#fff}
   .login-topbar{width:100%;display:flex;margin-bottom:18px}
-  .staff-entry-btn{background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px 18px;font-weight:600;font-size:14px;color:var(--brand);min-height:42px;margin-inline-start:auto}
+  .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
+  .staff-entry-btn{background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px 18px;font-weight:600;font-size:14px;color:var(--brand);min-height:42px}
   .staff-entry-btn:hover{background:var(--brand-soft);border-color:#c7dbff}
   .login-box{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 0 2px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05)}
   .login-head{padding:24px 26px 0;text-align:center}
@@ -173,6 +174,14 @@
   .qrow .who div{font-size:12px;color:var(--muted)}
   .badge{font-size:11px;font-weight:600;border:1px solid var(--line);padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--surface2);color:#4b5563}
   .badge.mosta3gel{color:var(--red);border-color:var(--red-line);background:var(--red-soft)}
+  .badge.new-badge{background:#d97706;border-color:#d97706;color:#fff}
+  .qrow.is-new{background:var(--amber-soft)}
+  .qrow.is-new .num{color:#b45309}
+  .nav-badge{display:none;background:#dc2626;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-inline-start:6px;vertical-align:2px;font-variant-numeric:tabular-nums;line-height:1.5}
+  .nav-badge.show{display:inline-block}
+  .newbar{display:none;align-items:center;gap:10px;border:1px solid var(--amber-line);background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:11px 14px;font-weight:600;font-size:14px;margin-bottom:14px}
+  .newbar.show{display:flex}
+  .newbar .nb-count{background:#d97706;color:#fff;border-radius:999px;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;padding:0 8px;flex:none}
   .qrow .acts{display:flex;gap:6px;flex-wrap:wrap}
   .qrow .acts button{border-radius:var(--radius);border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:500;font-size:13px;padding:5px 12px;min-height:38px}
   .qrow .acts button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
@@ -266,6 +275,28 @@
   .confirm-row .yes{background:var(--red);color:#fff;border:1px solid var(--red)}
   .confirm-row .no{background:#fff;color:var(--ink);border:1px solid var(--line-strong)}
 
+  /* First-visit notification intro */
+  .notif-overlay{position:fixed;inset:0;background:rgba(23,32,42,.48);display:flex;align-items:center;justify-content:center;padding:16px;z-index:80}
+  .notif-card{position:relative;background:#fff;border-radius:16px;max-width:420px;width:100%;padding:28px 24px 22px;box-shadow:0 16px 40px rgba(16,24,40,.22);text-align:center}
+  .notif-close{position:absolute;top:8px;inset-inline-end:8px;background:none;border:none;width:38px;height:38px;min-height:38px;font-size:24px;line-height:1;color:var(--muted);border-radius:8px;padding:0}
+  .notif-close:hover{background:var(--surface2);color:var(--ink)}
+  .notif-icon{width:58px;height:58px;margin:0 auto 12px;background:var(--brand-soft);border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .notif-card h2{font-size:19px;margin:0 0 8px;font-weight:700}
+  .notif-card p{margin:0;color:#374151;font-size:14.5px}
+  .notif-card p.small{color:var(--muted);font-size:12.5px;margin-top:10px}
+  .notif-enable{width:100%;margin-top:18px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);font-size:16px;font-weight:600;padding:12px}
+  .notif-enable:hover{background:var(--brand-dark)}
+  .notif-msg{margin-top:14px;background:var(--amber-soft);border:1px solid var(--amber-line);color:var(--amber);border-radius:var(--radius);padding:11px 13px;font-size:13.5px;line-height:1.85;text-align:start}
+  .notif-bell{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;cursor:pointer;margin-bottom:14px;min-height:40px}
+  .notif-bell:hover{background:var(--surface2)}
+  .notif-bell .dot{width:9px;height:9px;border-radius:50%;background:#9aa5b1;flex:none}
+  .notif-bell[data-state="granted"] .dot{background:var(--green)}
+  .notif-bell[data-state="denied"] .dot{background:var(--red)}
+  .notif-bell[data-state="unsupported"] .dot{background:var(--amber)}
+  .notif-bell.top-bell{margin-bottom:0;min-height:42px;background:#fff;white-space:nowrap}
+  .notif-bell.top-bell[data-state="granted"]{border-color:var(--green-line);background:var(--green-soft)}
+  .notif-bell.top-bell[data-state="denied"]{border-color:var(--red-line);background:var(--red-soft)}
+
   .toast{position:fixed;bottom:18px;inset-inline:0;margin:0 auto;width:max-content;max-width:92vw;background:#17202a;color:#fff;font-weight:500;font-size:14px;padding:11px 20px;border-radius:10px;box-shadow:0 8px 24px rgba(16,24,40,.18);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;text-align:center}
   .toast.show{opacity:1}
   [hidden]{display:none!important}
@@ -278,7 +309,14 @@
 <!-- ===== Visitor entry (start screen) ===== -->
 <div class="login-wrap" id="loginScreen">
   <div class="login-topbar">
-    <button class="staff-entry-btn" id="staffEntryBtn" type="button">لوحة العيادة</button>
+    <div class="topbar-actions">
+      <button class="notif-bell top-bell" id="notifBellTopLogin" type="button" data-state="default" aria-label="حالة الإشعارات — دوس لإعادة محاولة التفعيل">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="notif-bell-state">الإشعارات: غير مفعّلة</span>
+        <span class="dot" aria-hidden="true"></span>
+      </button>
+      <button class="staff-entry-btn" id="staffEntryBtn" type="button">لوحة العيادة</button>
+    </div>
   </div>
   <div class="login-box">
     <div class="login-head">
@@ -301,8 +339,32 @@
   </div>
 </div>
 
+<!-- ===== First-visit notification intro (visitor start screen, first visit only) ===== -->
+<div class="notif-overlay" id="notifIntro" hidden>
+  <div class="notif-card" role="dialog" aria-modal="true" aria-labelledby="notifIntroTitle">
+    <button class="notif-close" id="notifClose" type="button" aria-label="قفل الرسالة">×</button>
+    <div class="notif-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    </div>
+    <h2 id="notifIntroTitle">فعّل الإشعارات عشان دورك ميعدّيش عليك</h2>
+    <p>الموقع هيطلب منك تفعيل الإشعارات — لو وافقت، هنبعتلك إشعار على موبايلك أول ما دورك يقرب، عشان تيجي العيادة في وقتك من غير ما تستنى من أول اليوم. دوس «فعّل الإشعارات» والمتصفح هيطلب منك الإذن.</p>
+    <button class="notif-enable" id="notifEnable" type="button">فعّل الإشعارات</button>
+    <div class="notif-msg" id="notifMsg" role="alert" hidden></div>
+    <p class="small">لو مش عايز تفعّلها، اقفل الرسالة وكمل عادي — تقدر تتابع دورك من شاشة الانتظار.</p>
+  </div>
+</div>
+
 <!-- ===== Clinic panel: staff entry (secretary / doctor) ===== -->
 <div class="login-wrap" id="staffScreen" hidden>
+  <div class="login-topbar">
+    <div class="topbar-actions">
+      <button class="notif-bell top-bell" id="notifBellTopStaff" type="button" data-state="default" aria-label="حالة الإشعارات — دوس لإعادة محاولة التفعيل">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="notif-bell-state">الإشعارات: غير مفعّلة</span>
+        <span class="dot" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
   <div class="login-box">
     <div class="login-head">
       <div class="sys">لوحة العيادة</div>
@@ -343,6 +405,11 @@
         <div class="top-meta" id="topMeta">—</div>
       </div>
       <div class="spacer"></div>
+      <button class="notif-bell top-bell" id="notifBellTopApp" type="button" data-state="default" aria-label="حالة الإشعارات — دوس لإعادة محاولة التفعيل">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="notif-bell-state">الإشعارات: غير مفعّلة</span>
+        <span class="dot" aria-hidden="true"></span>
+      </button>
       <span class="role-badge" id="roleBadge">—</span>
       <button class="logout-btn" id="logoutBtn" type="button">تسجيل خروج</button>
     </div>
@@ -430,6 +497,7 @@
     <section class="view" id="view-secretary">
       <h2 class="vtitle">لوحة السكرتيرة</h2>
       <p class="vsub">الطابور والحجوزات بتتحدث لحظيًا مع حجز الزوار ولوحة الدكتور.</p>
+      <div class="newbar" id="newBookingsBar" role="status"></div>
       <span class="flabel" style="margin-top:0">عيادة</span>
       <div class="chips" id="secClinicChips"></div>
       <div style="height:14px"></div>
@@ -438,6 +506,7 @@
         <div class="stat"><b class="mono" id="stWait">٠</b><span>في الانتظار</span></div>
         <div class="stat"><b class="mono" id="stDone">٠</b><span>خلّصوا النهاردة</span></div>
         <div class="stat"><b class="mono" id="stAvg">—</b><span>متوسط الكشف</span></div>
+        <div class="stat"><b class="mono" id="stNew" style="color:#b45309">٠</b><span>حجوزات جديدة</span></div>
       </div>
       <div class="capbar">
         <div class="capline" id="capLine"></div>
@@ -451,6 +520,12 @@
         <h3 id="wlTitle">قائمة انتظار النهاردة</h3>
         <p>سجّلوا بعد ما حجوزات النهاردة اكتملت. لو مكان فضّى، استدعي أول واحد — توصله رسالة واتساب وياخد رقم دور.</p>
         <div class="qlist" id="wlList"></div>
+      </div>
+
+      <div class="section-block">
+        <h3>حجوزات الأيام الجاية</h3>
+        <p>حجوزات اتعملت لأيام جاية — هتظهر في طابور يومها، والحجز الجديد منها بيبان هنا مميز بعلامة «جديد».</p>
+        <div class="qlist" id="upList"></div>
       </div>
 
     </section>
@@ -497,6 +572,13 @@
     <!-- Screen view -->
     <section class="view" id="view-screen">
       <h2 class="vtitle">شاشة الانتظار</h2>
+      <div>
+        <button class="notif-bell" id="notifBell" type="button" data-state="default" aria-label="حالة الإشعارات — دوس لإعادة محاولة التفعيل">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="notif-bell-state" id="notifBellState">الإشعارات: غير مفعّلة</span>
+          <span class="dot" aria-hidden="true"></span>
+        </button>
+      </div>
       <div class="chips" id="scrClinicChips" style="margin-bottom:14px"></div>
       <div class="screen">
         <div class="sclinic" id="scrClinic">—</div>
@@ -668,7 +750,7 @@
     clinic:"peds", day:0, type:"kashf", secType:"kashf",
     secClinic:"peds", scrClinic:"peds", docClinic:"peds",
     myBookingIds:[], confirmCancelId:null, visitorPhone:null, mybClinicFilter:null,
-    guestMode:false, bookFor:"self",
+    guestMode:false, bookFor:"self", secHighlight:{},
     settings: freshSettings(),
     queues: freshQueues()
   };
@@ -833,7 +915,7 @@
     state.role=null; state.view=null; state.myClinic=null;
     state.visitorPicked=false; state.clinic="peds"; state.scrClinic="peds";
     state.myBookingIds=[]; state.confirmCancelId=null; state.visitorPhone=null; state.mybClinicFilter=null;
-    state.guestMode=false; state.bookFor="self";
+    state.guestMode=false; state.bookFor="self"; state.secHighlight={};
     var vpi=$("visitorPhoneInput"); if(vpi) vpi.value="";
     $("appShell").hidden=true; $("staffScreen").hidden=true; $("loginScreen").hidden=false;
     window.scrollTo(0,0);
@@ -852,6 +934,11 @@
     navItems.forEach(function(item){
       var b=document.createElement("button");
       b.type="button"; b.className="nav-btn"; b.textContent=item[1];
+      if(item[0]==="secretary"){
+        var nb=document.createElement("span");
+        nb.className="nav-badge"; nb.id="secNavBadge"; nb.textContent="٠";
+        b.appendChild(nb);
+      }
       b.setAttribute("data-view",item[0]);
       b.setAttribute("aria-selected","false");
       if(state.role==="patient" && !state.visitorPicked && item[0]!=="clinics"){
@@ -866,6 +953,7 @@
     if(state.role==="patient" && state.guestMode && (v==="patient" || v==="mybookings")) v = state.visitorPicked ? "screen" : "clinics";
     if(state.role==="doctor" && v==="secretary") v="doctor";
     if(state.role==="doctor" && v==="secsettings") v="docsettings";
+    if(state.view==="secretary" && v!=="secretary") state.secHighlight={};
     state.view=v;
     document.querySelectorAll(".view").forEach(function(x){ x.classList.remove("active"); });
     var el=$("view-"+v); if(el) el.classList.add("active");
@@ -989,12 +1077,12 @@
     var offset=(typeof day==="number"?day:(day==="tomorrow"?1:0));
     if(spotsLeftDay(cid, offset)<=0){
       if(wlSpotsLeftDay(cid, offset)<=0) return {error:"قائمة الانتظار اكتملت كمان لليوم ده ("+dayLabel(offset)+")."};
-      var wp={ num:0, name:name, type:type, clinic:cid, status:"waitlist", phone:phone, bookerPhone:bookerPhone, patientPhone:patientPhone, dayOffset:offset, id:nextUid() };
+      var wp={ num:0, name:name, type:type, clinic:cid, status:"waitlist", phone:phone, bookerPhone:bookerPhone, patientPhone:patientPhone, dayOffset:offset, id:nextUid(), unseen:!bySecretary };
       queue.items.push(wp);
       return { waitlist:true, pos:waitlistOfDay(cid, offset).length, dayOffset:offset, id:wp.id };
     }
     var ahead = waitingDay(cid, offset).length + (offset===0 && inroom(cid)?1:0);
-    var p={ num:queue.next++, name:name, type:type, clinic:cid, status:"waiting", phone:phone, bookerPhone:bookerPhone, patientPhone:patientPhone, dayOffset:offset, id:nextUid() };
+    var p={ num:queue.next++, name:name, type:type, clinic:cid, status:"waiting", phone:phone, bookerPhone:bookerPhone, patientPhone:patientPhone, dayOffset:offset, id:nextUid(), unseen:!bySecretary };
     queue.items.push(p);
     return { booked:true, num:p.num, ahead:ahead, dayOffset:offset, id:p.id };
   }
@@ -1222,6 +1310,22 @@
     renderAll(false);
   }
 
+  function unseenList(cid){
+    return q(cid).items.filter(function(p){ return p.unseen && p.status!=="cancelled" && (p.status==="waiting"||p.status==="waitlist"||p.status==="inroom"); });
+  }
+  function newCount(cid){
+    var n=unseenList(cid).length;
+    q(cid).items.forEach(function(p){
+      if(state.secHighlight[p.id] && p.status!=="cancelled" && (p.status==="waiting"||p.status==="waitlist"||p.status==="inroom")) n++;
+    });
+    return n;
+  }
+  function updateNavBadge(){
+    var badge=$("secNavBadge"); if(!badge) return;
+    var n = (state.role==="secretary" && state.myClinic) ? unseenList(state.myClinic).length : 0;
+    badge.textContent=arNum(n);
+    badge.classList.toggle("show", n>0);
+  }
   var secPopulatedFor=null, secSig="";
   function lockedClinicChip(boxId, cid){
     var box=$(boxId); if(!box) return;
@@ -1238,11 +1342,24 @@
       renderChipGroup("secBookClinicChips", cid, onSecClinic);
       renderChipGroup("secSetClinicChips", cid, onSecClinic);
     }
+    if(state.role==="secretary" && state.view==="secretary"){
+      unseenList(cid).forEach(function(p){ state.secHighlight[p.id]=true; });
+      q(cid).items.forEach(function(p){ if(p.unseen) p.unseen=false; });
+    }
+    var hlCount=q(cid).items.filter(function(p){ return state.secHighlight[p.id] && p.status!=="cancelled" && (p.status==="waiting"||p.status==="waitlist"||p.status==="inroom"); }).length;
+    var newBar=$("newBookingsBar");
+    if(newBar){
+      if(state.role==="secretary" && state.view==="secretary" && hlCount>0){
+        newBar.classList.add("show");
+        newBar.innerHTML='<span class="nb-count mono">'+arNum(hlCount)+'</span><span>حجز جديد وصل من آخر مرة شفتي فيها القايمة — الحجوزات الجديدة مميزة بعلامة «جديد» تحت.</span>';
+      } else { newBar.classList.remove("show"); newBar.innerHTML=""; }
+    }
     var cur=inroom(cid), w=waiting(cid);
     $("stNow").textContent= cur? arNum(cur.num) : "—";
     $("stWait").textContent= arNum(w.length);
     $("stDone").textContent= arNum(doneCount(cid));
     $("stAvg").textContent= arNum(CLINICS[cid].avg)+" د";
+    $("stNew").textContent= arNum(newCount(cid));
     $("callNextBtn").disabled = !cur && w.length===0;
     $("callNextBtn").textContent = cur ? "خلّص الحالي واستدعي التالي" : "استدعاء الرقم التالي";
     var sCap=state.settings[cid], bcCap=bookedCount(cid);
@@ -1262,13 +1379,14 @@
     if(visible.length===0){ list.innerHTML='<div class="empty">الطابور فاضي — مفيش حجوزات منتظرة في العيادة دي.</div>'; }
     visible.forEach(function(p){
       var row=document.createElement("div");
-      row.className="qrow"+(p.status==="inroom"?" inroom":"");
+      row.className="qrow"+(p.status==="inroom"?" inroom":"")+(state.secHighlight[p.id]?" is-new":"");
       var acts = p.status==="waiting"
         ? '<button type="button" class="primary" data-a="inroom">استدعاء</button><button type="button" data-a="noshow">لم يحضر</button><button type="button" class="danger" data-a="cancelled">إلغاء</button>'
         : '<span class="badge">في أوضة الكشف</span>';
       row.innerHTML='<div class="num">'+arNum(p.num)+'</div>'+
         '<div class="who"><b>'+esc(p.name)+'</b><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.phone?" · "+esc(p.phone):"")+'</div></div>'+
         '<span class="badge '+(p.type==="mosta3gel"?"mosta3gel":"")+'">'+TYPE_LABEL[p.type]+'</span>'+
+        (state.secHighlight[p.id]?'<span class="badge new-badge">جديد</span>':'')+
         '<div class="acts">'+acts+'</div>';
       row.querySelectorAll("button[data-a]").forEach(function(btn){
         btn.addEventListener("click",function(){ setStatus(cid,p.num,btn.getAttribute("data-a")); });
@@ -1282,14 +1400,29 @@
     if(wl.length===0){ wbox.innerHTML='<div class="empty">قائمة الانتظار فاضية — بتتملى لوحدها لما حجوزات النهاردة توصل للحد اليومي.</div>'; }
     wl.forEach(function(p,i){
       var wrow=document.createElement("div");
-      wrow.className="qrow";
+      wrow.className="qrow"+(state.secHighlight[p.id]?" is-new":"");
       wrow.innerHTML='<div class="num">'+arNum(i+1)+'</div>'+
         '<div class="who"><b>'+esc(p.name)+'</b><div>منتظر مكان يفضى'+(p.phone?" · "+esc(p.phone):"")+'</div></div>'+
         '<span class="badge">'+TYPE_LABEL[p.type]+'</span>'+
+        (state.secHighlight[p.id]?'<span class="badge new-badge">جديد</span>':'')+
         '<div class="acts"><button type="button" class="primary" data-w="promote">استدعاء للعيادة</button><button type="button" class="danger" data-w="cancel">إلغاء</button></div>';
       wrow.querySelector('[data-w="promote"]').addEventListener("click",function(){ promoteWaitlist(cid,p); });
       wrow.querySelector('[data-w="cancel"]').addEventListener("click",function(){ p.status="cancelled"; toast("اتشال "+p.name+" من قائمة الانتظار"); renderAll(false); });
       wbox.appendChild(wrow);
+    });
+
+    var up=q(cid).items.filter(function(p){ return (p.status==="waiting"||p.status==="waitlist") && itemDayOffset(p)>0; });
+    up.sort(function(a,b){ var d=itemDayOffset(a)-itemDayOffset(b); if(d) return d; return (a.num||99999)-(b.num||99999); });
+    var ubox=$("upList"); ubox.innerHTML="";
+    if(up.length===0){ ubox.innerHTML='<div class="empty">مفيش حجوزات لأيام جاية لسه.</div>'; }
+    up.forEach(function(p){
+      var urow=document.createElement("div");
+      urow.className="qrow"+(state.secHighlight[p.id]?" is-new":"");
+      urow.innerHTML='<div class="num">'+(p.status==="waitlist" ? "—" : arNum(p.num))+'</div>'+
+        '<div class="who"><b>'+esc(p.name)+'</b><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.status==="waitlist" ? " · قائمة انتظار" : "")+(p.phone?" · "+esc(p.phone):"")+'</div></div>'+
+        '<span class="badge '+(p.type==="mosta3gel"?"mosta3gel":"")+'">'+TYPE_LABEL[p.type]+'</span>'+
+        (state.secHighlight[p.id]?'<span class="badge new-badge">جديد</span>':'');
+      ubox.appendChild(urow);
     });
 
     renderSecretarySettings(cid);
@@ -1533,7 +1666,128 @@
     renderScreen();
     renderDoctor();
     renderDoctorBookings();
+    updateNavBadge();
   }
+  /* ================= First-visit notification intro ================= */
+  var NOTIF_INTRO_KEY="dawrakNotifIntroSeen";
+  function notifIntroSeen(){
+    try{ return localStorage.getItem(NOTIF_INTRO_KEY)==="1"; }catch(e){ return false; }
+  }
+  function markNotifIntroSeen(){
+    try{ localStorage.setItem(NOTIF_INTRO_KEY,"1"); }catch(e){}
+  }
+  function notifPermState(){
+    if(!("Notification" in window)) return "unsupported";
+    return Notification.permission; /* "granted" | "denied" | "default" */
+  }
+  /* True when the page is opened inside an embedded viewer (an iframe, like
+     Muse's card / public-link view). Such a viewer never hands the page a
+     notification permission at all — the browser reports "denied" even when
+     the user's own browser setting is "Ask first" — so the blocked-from-
+     browser-settings message would be a false claim there. */
+  function isEmbeddedView(){
+    try{ return window.self!==window.top; }catch(e){ return true; }
+  }
+  function deniedMsgKind(){
+    return isEmbeddedView() ? "embedded" : "denied";
+  }
+  function showNotifMsg(kind){
+    var box=$("notifMsg"); if(!box) return;
+    if(kind==="embedded"){
+      box.innerHTML="الإشعارات مش بتشتغل من هنا — الصفحة دي مفتوحة جوه <b>عرض ميوز</b> (الكارت أو اللينك العام)، والعرض ده مش بيدّي الصفحة إذن إشعارات أصلًا، فالمشكلة <b>مش من إعدادات متصفحك</b>.<br>عشان تفعّل الإشعارات: انسخ اللينك وافتحه في <b>تبويب جديد في كروم برّه التطبيق</b>، وبعدين دوس «فعّل الإشعارات» من هناك.";
+    } else if(kind==="denied"){
+      box.innerHTML="الإشعارات <b>محظورة</b> للموقع ده من إعدادات المتصفح، فالمتصفح مش هيعرض طلب الإذن تاني.<br>عشان تعيد تفعيلها في <b>كروم</b>: دوس أيقونة القفل جنب عنوان الموقع ← إعدادات الموقع ← الإشعارات ← سماح.<br>ولو بتستخدم <b>آيفون (سفاري)</b>: الإشعارات بتشتغل بس بعد ما تضيف الموقع للشاشة الرئيسية من زرار المشاركة، وبعدين تفتحه من هناك وتفعّل الإشعارات.";
+    } else if(kind==="unsupported"){
+      box.textContent="المتصفح ده مش بيدعم إشعارات المواقع، فمش هنقدر نبعتلك تنبيه من هنا. تقدر تتابع دورك عادي من شاشة الانتظار، أو جرّب تفتح الموقع من متصفح تاني زي كروم.";
+    } else {
+      box.textContent="الإذن متفعّلش — شكلك قفلت طلب المتصفح من غير ما تختار «سماح». دوس «فعّل الإشعارات» وحاول تاني، أو اقفل الرسالة وتابع دورك من شاشة الانتظار.";
+    }
+    box.hidden=false;
+  }
+  function hideNotifMsg(){ var box=$("notifMsg"); if(box) box.hidden=true; }
+  function hideNotifIntro(){ $("notifIntro").hidden=true; }
+  function closeNotifIntro(){
+    /* Only an explicit × counts as "seen" (besides a granted permission). */
+    hideNotifIntro();
+    markNotifIntroSeen();
+  }
+  function openNotifIntro(msgKind){
+    hideNotifMsg();
+    $("notifIntro").hidden=false;
+    if(msgKind) showNotifMsg(msgKind);
+  }
+  function notifGrantedFeedback(){
+    try{
+      new Notification("دورك — الإشعارات اتفعّلت", { body:"تمام! هنبعتلك إشعار أول ما دورك يقرب." });
+    }catch(e){}
+    toast("تمام — الإشعارات اتفعّلت، هننبّهك أول ما دورك يقرب");
+  }
+  function requestNotifPermission(onFail){
+    var handled=false;
+    function afterPerm(res){
+      if(handled) return; handled=true;
+      if(res==="granted"){
+        notifGrantedFeedback();
+        markNotifIntroSeen();
+        hideNotifIntro();
+      } else {
+        onFail(res);
+      }
+      updateNotifBell();
+    }
+    try{
+      var p=Notification.requestPermission(afterPerm);
+      if(p && typeof p.then==="function") p.then(afterPerm, function(){ afterPerm(Notification.permission); });
+    }catch(e){ onFail("error"); updateNotifBell(); }
+  }
+  function tryEnableNotifications(fromBell){
+    var st=notifPermState();
+    if(st==="unsupported"){
+      if(fromBell){ toast("المتصفح ده مش بيدعم إشعارات المواقع"); }
+      else { showNotifMsg("unsupported"); }
+      return;
+    }
+    if(st==="granted"){
+      notifGrantedFeedback();
+      markNotifIntroSeen();
+      hideNotifIntro();
+      updateNotifBell();
+      return;
+    }
+    if(st==="denied"){
+      var dk=deniedMsgKind();
+      if(fromBell){ openNotifIntro(dk); }
+      else { showNotifMsg(dk); }
+      return;
+    }
+    requestNotifPermission(function(res){
+      var kind=(res==="denied") ? deniedMsgKind() : "dismissed";
+      if(fromBell){ openNotifIntro(kind); }
+      else { showNotifMsg(kind); }
+    });
+  }
+  $("notifClose").addEventListener("click", closeNotifIntro);
+  $("notifEnable").addEventListener("click", function(){ tryEnableNotifications(false); });
+  /* Persistent notification bells (top bars on every screen + waiting screen):
+     all show the current permission state and retry the request on click */
+  function updateNotifBell(){
+    var st=notifPermState();
+    var txt = st==="granted" ? "الإشعارات: مفعّلة"
+      : st==="denied" ? (isEmbeddedView() ? "الإشعارات: مش متاحة من العرض ده" : "الإشعارات: محظورة")
+      : st==="unsupported" ? "الإشعارات: مش مدعومة في المتصفح ده"
+      : "الإشعارات: غير مفعّلة";
+    document.querySelectorAll(".notif-bell").forEach(function(btn){
+      btn.setAttribute("data-state", st);
+      var lbl=btn.querySelector(".notif-bell-state");
+      if(lbl) lbl.textContent=txt;
+    });
+  }
+  document.querySelectorAll(".notif-bell").forEach(function(btn){
+    btn.addEventListener("click", function(){ tryEnableNotifications(true); });
+  });
+  updateNotifBell();
+  if(!notifIntroSeen()){ $("notifIntro").hidden=false; }
+
   renderAll();
   setInterval(tickClock, 30000);
 })();
