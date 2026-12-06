@@ -755,6 +755,108 @@
     queues: freshQueues()
   };
 
+  /* ================= Shared data + per-tab session =================
+     Shared data (queues + settings) lives in localStorage under a versioned
+     key: saved on every change and restored on load instead of reseeding, so
+     two tabs open side by side (visitor + secretary) see the same bookings
+     and queue. A storage event reloads and re-renders this tab the moment
+     the other tab changes anything. The login session (role / phone /
+     clinic) lives in sessionStorage instead — per tab — so the two tabs
+     never log each other out. */
+  var SHARED_KEY="dawrakSharedV1";
+  var SESSION_KEY="dawrakSessionV1";
+  var lastSharedJson=null;
+  function sharedSnapshot(){
+    return JSON.stringify({ queues:state.queues, settings:state.settings, uidSeq:uidSeq });
+  }
+  function saveShared(){
+    try{
+      var s=sharedSnapshot();
+      if(s===lastSharedJson) return;
+      lastSharedJson=s;
+      localStorage.setItem(SHARED_KEY, s);
+    }catch(e){}
+  }
+  function loadShared(){
+    try{
+      var raw=localStorage.getItem(SHARED_KEY);
+      if(!raw) return false;
+      var d=JSON.parse(raw);
+      if(!d || !d.queues || !d.settings) return false;
+      state.queues=d.queues;
+      state.settings=d.settings;
+      if(typeof d.uidSeq==="number" && d.uidSeq>uidSeq) uidSeq=d.uidSeq;
+      lastSharedJson=sharedSnapshot();
+      return true;
+    }catch(e){ return false; }
+  }
+  loadShared();
+  window.addEventListener("storage", function(e){
+    if(e.key && e.key!==SHARED_KEY) return;
+    if(loadShared()) renderAll(false);
+  });
+  function saveSession(){
+    try{
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        role:state.role, myClinic:state.myClinic, visitorPhone:state.visitorPhone,
+        guestMode:state.guestMode, visitorPicked:state.visitorPicked,
+        clinic:state.clinic, scrClinic:state.scrClinic,
+        secClinic:state.secClinic, docClinic:state.docClinic
+      }));
+    }catch(e){}
+  }
+  function restoreSession(){
+    try{
+      var raw=sessionStorage.getItem(SESSION_KEY);
+      if(!raw) return;
+      var s=JSON.parse(raw);
+      if(!s || !s.role) return;
+      state.role=s.role;
+      state.myClinic=s.myClinic||null;
+      state.visitorPhone=s.visitorPhone||null;
+      state.guestMode=!!s.guestMode;
+      state.visitorPicked=!!s.visitorPicked;
+      if(s.clinic && CLINICS[s.clinic]) state.clinic=s.clinic;
+      if(s.scrClinic && CLINICS[s.scrClinic]) state.scrClinic=s.scrClinic;
+      if(s.secClinic && CLINICS[s.secClinic]) state.secClinic=s.secClinic;
+      if(s.docClinic && CLINICS[s.docClinic]) state.docClinic=s.docClinic;
+    }catch(e){}
+  }
+  /* Turn notifications: the visitor's own tab watches his bookings; when the
+     queue moves (usually advanced from the secretary's tab) and a booking of
+     his gets close or is called in, this tab fires the notification itself.
+     turnWatch remembers what was already notified so nothing repeats; a
+     booking's first sighting only sets the baseline. */
+  var turnWatch={};
+  function sendTurnNotif(title, body){
+    try{ new Notification(title, { body:body }); }catch(e){}
+  }
+  function checkTurnNotifications(){
+    if(state.role!=="patient" || !state.visitorPhone) return;
+    if(notifPermState()!=="granted") return;
+    bookingsForPhone(state.visitorPhone).forEach(function(f){
+      var p=f.p, cid=f.cid;
+      if(itemDayOffset(p)!==0) return;
+      var prev=turnWatch[p.id];
+      if(p.status==="inroom"){
+        if(prev && prev.status!=="inroom" && !prev.nowSent){
+          sendTurnNotif("دورك دلوقتي — "+CLINICS[cid].doc, "دورك وصل عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — ادخل أوضة الكشف دلوقتي.");
+        }
+        turnWatch[p.id]={ status:"inroom", nowSent:true, nearSent: prev?!!prev.nearSent:false };
+      } else if(p.status==="waiting"){
+        var ahead=aheadOf(cid, p);
+        var nearSent=prev?!!prev.nearSent:false;
+        if(prev && !nearSent && ahead<=3 && ahead>0){
+          sendTurnNotif("دورك قرب — "+CLINICS[cid].doc, "فاضل "+arNum(ahead)+" قدامك بس عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — اتحرك على العيادة دلوقتي.");
+          nearSent=true;
+        }
+        turnWatch[p.id]={ status:"waiting", nearSent:nearSent, nowSent: prev?!!prev.nowSent:false };
+      } else {
+        turnWatch[p.id]={ status:p.status, nearSent: prev?!!prev.nearSent:false, nowSent: prev?!!prev.nowSent:false };
+      }
+    });
+  }
+
   function $(id){ return document.getElementById(id); }
   function q(cid){ return state.queues[cid]; }
   function waiting(cid){ return q(cid).items.filter(function(p){return p.status==="waiting" && itemDayOffset(p)===0;}); }
@@ -916,6 +1018,7 @@
     state.visitorPicked=false; state.clinic="peds"; state.scrClinic="peds";
     state.myBookingIds=[]; state.confirmCancelId=null; state.visitorPhone=null; state.mybClinicFilter=null;
     state.guestMode=false; state.bookFor="self"; state.secHighlight={};
+    saveSession();
     var vpi=$("visitorPhoneInput"); if(vpi) vpi.value="";
     $("appShell").hidden=true; $("staffScreen").hidden=true; $("loginScreen").hidden=false;
     window.scrollTo(0,0);
@@ -1667,6 +1770,9 @@
     renderDoctor();
     renderDoctorBookings();
     updateNavBadge();
+    saveShared();
+    saveSession();
+    checkTurnNotifications();
   }
   /* ================= First-visit notification intro ================= */
   var NOTIF_INTRO_KEY="dawrakNotifIntroSeen";
@@ -1788,7 +1894,12 @@
   updateNotifBell();
   if(!notifIntroSeen()){ $("notifIntro").hidden=false; }
 
-  renderAll();
+  restoreSession();
+  if(state.role){
+    enterApp(state.role, (state.role==="patient" && state.visitorPicked) ? "patient" : undefined);
+  } else {
+    renderAll();
+  }
   setInterval(tickClock, 30000);
 })();
 </script>
