@@ -732,11 +732,15 @@
   }
   function freshQueues(){
     var qs={
-      peds:     { next:15, items: seed("peds",6,7).map(function(p,i){ if(i<2){p.status="done";} return p; }) },
-      internal: { next:11, items: seed("internal",5,4).map(function(p,i){ if(i<1){p.status="done";} return p; }) }
+      peds:     { items: seed("peds",6,7).map(function(p,i){ if(i<2){p.status="done";} return p; }) },
+      internal: { items: seed("internal",5,4).map(function(p,i){ if(i<1){p.status="done";} return p; }) }
     };
     qs.peds.items[2].status="inroom";
-    Object.keys(qs).forEach(function(cid){ qs[cid].items.forEach(function(p){ p.id=nextUid(); }); });
+    Object.keys(qs).forEach(function(cid){
+      var mx=0;
+      qs[cid].items.forEach(function(p){ p.id=nextUid(); if(typeof p.num==="number" && p.num>mx) mx=p.num; });
+      qs[cid].next=mx+1; /* next number = highest number already in the queue + 1 */
+    });
     return qs;
   }
   function freshSettings(){
@@ -786,7 +790,20 @@
       state.queues=d.queues;
       state.settings=d.settings;
       if(typeof d.uidSeq==="number" && d.uidSeq>uidSeq) uidSeq=d.uidSeq;
-      lastSharedJson=sharedSnapshot();
+      /* Numbering repair: an older build stored a hand-written "next"
+         counter that skipped numbers (15 while the highest booked number
+         was 12). The stored value lives in localStorage, so fixing the
+         seed data alone would never reach it — whenever the stored
+         counter is ahead of the highest number actually in use, pull it
+         back to highest + 1. Counters that are not ahead stay untouched. */
+      var repaired=false;
+      Object.keys(state.queues).forEach(function(cid){
+        var qq=state.queues[cid]; if(!qq || !qq.items) return;
+        var mx=0;
+        qq.items.forEach(function(p){ if(typeof p.num==="number" && p.num>mx) mx=p.num; });
+        if(typeof qq.next==="number" && qq.next>mx+1){ qq.next=mx+1; repaired=true; }
+      });
+      lastSharedJson= repaired ? null : sharedSnapshot();
       return true;
     }catch(e){ return false; }
   }
@@ -826,7 +843,10 @@
      queue moves (usually advanced from the secretary's tab) and a booking of
      his gets close or is called in, this tab fires the notification itself.
      turnWatch remembers what was already notified so nothing repeats; a
-     booking's first sighting only sets the baseline. */
+     booking's first sighting only sets the baseline — except when it is
+     first seen already in the room: then the «انت اللى عليك الدور»
+     notification fires right away, so a tab opened late or reloaded
+     mid-visit can't swallow it. */
   var turnWatch={};
   function sendTurnNotif(title, body){
     try{ new Notification(title, { body:body }); }catch(e){}
@@ -839,8 +859,8 @@
       if(itemDayOffset(p)!==0) return;
       var prev=turnWatch[p.id];
       if(p.status==="inroom"){
-        if(prev && prev.status!=="inroom" && !prev.nowSent){
-          sendTurnNotif("دورك دلوقتي — "+CLINICS[cid].doc, "دورك وصل عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — ادخل أوضة الكشف دلوقتي.");
+        if(!prev || (prev.status!=="inroom" && !prev.nowSent)){
+          sendTurnNotif("انت اللى عليك الدور — "+CLINICS[cid].doc, "دورك وصل عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — ادخل أوضة الكشف دلوقتي.");
         }
         turnWatch[p.id]={ status:"inroom", nowSent:true, nearSent: prev?!!prev.nearSent:false };
       } else if(p.status==="waiting"){
@@ -855,6 +875,43 @@
         turnWatch[p.id]={ status:p.status, nearSent: prev?!!prev.nearSent:false, nowSent: prev?!!prev.nowSent:false };
       }
     });
+  }
+  /* Secretary new-booking notifications: when a booking the secretary
+     hasn't seen yet appears in her clinic — it arrives through the storage
+     event from the visitor's tab — her tab fires one Notification per
+     booking, titled «حجز جديد وصل» with the visitor's name and queue
+     number. secKnownUnseen is the baseline of unseen ids from the previous
+     render; the first check after login only sets that baseline, so
+     bookings that were already waiting when she logged in don't notify.
+     secNotifSent tracks ids by booking id so each booking notifies at
+     most once. This must run BEFORE renderSecretary, which clears the
+     unseen flags while building the list. */
+  var secKnownUnseen=null, secNotifSent={};
+  function checkSecretaryNotifications(){
+    if(state.role!=="secretary") return;
+    var cid=state.myClinic||state.secClinic;
+    if(!cid || !state.queues[cid]) return;
+    var cur=unseenList(cid);
+    if(secKnownUnseen===null){
+      secKnownUnseen={};
+      cur.forEach(function(p){ secKnownUnseen[p.id]=true; });
+      return;
+    }
+    if(notifPermState()==="granted"){
+      cur.forEach(function(p){
+        if(!secKnownUnseen[p.id] && !secNotifSent[p.id]){
+          secNotifSent[p.id]=true;
+          if(p.status==="waitlist"){
+            sendTurnNotif("حجز جديد وصل — "+CLINICS[cid].doc, p.name+" سجّل في قائمة الانتظار عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+").");
+          } else {
+            sendTurnNotif("حجز جديد وصل — "+CLINICS[cid].doc, p.name+" حجز دور رقم "+arNum(p.num)+" عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+").");
+          }
+        }
+      });
+    }
+    var nextSeen={};
+    cur.forEach(function(p){ nextSeen[p.id]=true; });
+    secKnownUnseen=nextSeen;
   }
 
   function $(id){ return document.getElementById(id); }
@@ -1760,6 +1817,7 @@
   }
 
   function renderAll(){
+    checkSecretaryNotifications();
     renderClinicCards();
     renderDayChips();
     renderBookFor();
