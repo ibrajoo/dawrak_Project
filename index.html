@@ -661,6 +661,15 @@
       </div>
 
       <div class="section-block">
+        <h3>الحجز المستعجل</h3>
+        <p>بعض العيادات مش بتقدّم كشف مستعجل — لو عيادتك منهم، اقفل الخيار ده وهيختفي «مستعجل» من أنواع الزيارة عند الزوار والسكرتيرة. الحجوزات المستعجلة الموجودة أصلًا هتفضل زي ما هي ومش هتتمسح.</p>
+        <div class="perm-row" style="border-bottom:none;padding-bottom:2px">
+          <div class="pt"><b>السماح بالحجز المستعجل</b><span>لما يكون مفعّل، الزائر أو السكرتيرة يقدروا يختاروا «مستعجل» كنوع زيارة عند الحجز</span></div>
+          <button class="perm-toggle" type="button" id="docUrgentToggle" aria-pressed="true">مفعّل</button>
+        </div>
+      </div>
+
+      <div class="section-block">
         <h3>تفاصيل إعدادات اليوم</h3>
         <p>أي تعديل هنا بيظهر فورًا عند الزوار والسكرتيرة. ولو السكرتيرة عدّلت قيمة من صلاحياتها، هتلاقيها متحدثة هنا في نفس اللحظة.</p>
         <div class="set-grid">
@@ -766,8 +775,8 @@
   }
   function freshSettings(){
     return {
-      peds:     { open:"06:00", close:"22:00", capacity:8,  waitlistMax:5, bookingDays:2, offDays:[], manual:"open", perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false}, lastEditBy:null },
-      internal: { open:"06:00", close:"22:00", capacity:20, waitlistMax:5, bookingDays:2, offDays:[], manual:"open", perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false}, lastEditBy:null }
+      peds:     { open:"06:00", close:"22:00", capacity:8,  waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false}, lastEditBy:null },
+      internal: { open:"06:00", close:"22:00", capacity:20, waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false}, lastEditBy:null }
     };
   }
   var state = {
@@ -810,6 +819,12 @@
       if(!d || !d.queues || !d.settings) return false;
       state.queues=d.queues;
       state.settings=d.settings;
+      /* Backfill: settings saved by older builds have no allowUrgent flag.
+         It defaults to enabled so the current behavior (the «مستعجل» visit
+         type is offered) stays unchanged for existing demo data. */
+      Object.keys(state.settings).forEach(function(cid){
+        if(state.settings[cid] && state.settings[cid].allowUrgent===undefined) state.settings[cid].allowUrgent=true;
+      });
       if(typeof d.uidSeq==="number" && d.uidSeq>uidSeq) uidSeq=d.uidSeq;
       /* Numbering repair: an older build stored a hand-written "next"
          counter that skipped numbers (15 while the highest booked number
@@ -1021,6 +1036,10 @@
     var off=offDaysOf(cid);
     if(!off.length) return "";
     return WEEKDAYS.filter(function(w){ return off.indexOf(w.d)!==-1; }).map(function(w){ return w.label; }).join("، ");
+  }
+  function urgentAllowed(cid){
+    var s=state.settings[cid];
+    return !s || s.allowUrgent!==false;
   }
   function bookingStatus(cid){
     var s=state.settings[cid];
@@ -1287,6 +1306,25 @@
     }
   }
   wireChips("secTypeChips","data-type",function(v){ state.secType=v; });
+
+  /* Urgent visit type visibility: the «مستعجل» chip in the visitor booking
+     form and in the secretary's book-for-a-visitor form is shown only while
+     the clinic's doctor has urgent booking enabled (settings.allowUrgent).
+     Existing urgent bookings are never touched — only the choice is hidden.
+     If the currently selected type is «مستعجل» when it gets disabled, the
+     selection falls back to «كشف جديد». */
+  function syncUrgentChips(boxId, cid, currentType, setType){
+    var box=$(boxId); if(!box) return;
+    var allowed=urgentAllowed(cid);
+    var chip=box.querySelector('[data-type="mosta3gel"]');
+    if(chip) chip.style.display = allowed ? "" : "none";
+    if(!allowed && currentType==="mosta3gel"){
+      setType("kashf");
+      box.querySelectorAll(".chip").forEach(function(x){
+        x.setAttribute("aria-pressed", x.getAttribute("data-type")==="kashf"?"true":"false");
+      });
+    }
+  }
 
   function doBook(cid, name, phone, type, day, bySecretary, extra){
     var queue=q(cid);
@@ -1769,6 +1807,12 @@
       btn.setAttribute("aria-pressed", on?"true":"false");
       btn.textContent = on ? "مفتوحة للسكرتيرة" : "مقفولة";
     });
+    var urgBtn=$("docUrgentToggle");
+    if(urgBtn){
+      var urgOn=urgentAllowed(cid);
+      urgBtn.setAttribute("aria-pressed", urgOn?"true":"false");
+      urgBtn.textContent = urgOn ? "مفعّل" : "مقفول";
+    }
     $("dMirrorNote").textContent="القيم الحالية عند السكرتيرة: الحجز من "+fmtTime(s.open)+" لـ "+fmtTime(s.close)+" · الحد اليومي "+arNum(s.capacity)+" كشف · قائمة الانتظار "+arNum(s.waitlistMax)+" أماكن · الحجز متاح "+arNum(s.bookingDays||2)+" أيام شغل لقدام"+(offDaysLabel(cid) ? " · إجازة العيادة: "+offDaysLabel(cid) : " · مفيش أيام إجازة أسبوعية")+(s.lastEditBy ? " · آخر تعديل: "+s.lastEditBy : " · لسه مفيش تعديلات اليوم");
     var offBox=$("offDayChips");
     if(offBox){
@@ -1820,6 +1864,16 @@
       renderAll(false);
     });
   });
+  var docUrgentBtn=$("docUrgentToggle");
+  if(docUrgentBtn){
+    docUrgentBtn.addEventListener("click",function(){
+      var s=state.settings[state.docClinic];
+      s.allowUrgent = !(s.allowUrgent!==false);
+      s.lastEditBy="الدكتور";
+      toast(s.allowUrgent ? "الحجز المستعجل بقى مسموح — «مستعجل» هيظهر في أنواع الزيارة" : "اتقفل الحجز المستعجل — «مستعجل» هيختفي من أنواع الزيارة");
+      renderAll(false);
+    });
+  }
   $("saveSettings").addEventListener("click",function(){
     var cid=state.docClinic, s=state.settings[cid];
     var cap=parseInt($("setCap").value,10), wlm=parseInt($("setWl").value,10), days=parseInt($("setDays").value,10);
@@ -1879,6 +1933,8 @@
     renderClinicCards();
     renderDayChips();
     renderBookFor();
+    syncUrgentChips("typeChips", state.clinic, state.type, function(v){ state.type=v; });
+    syncUrgentChips("secTypeChips", state.secClinic, state.secType, function(v){ state.secType=v; });
     renderPatientStatus();
     renderMyBookings();
     renderSecretary();
