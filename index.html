@@ -29,7 +29,10 @@
   .mono{font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 
   /* ===== Login ===== */
-  .login-wrap{min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;padding:48px 16px 36px;background:#fff}
+  .login-wrap{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 16px 36px;background:#fff}
+  .login-topbar{width:100%;display:flex;margin-bottom:18px}
+  .staff-entry-btn{background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px 18px;font-weight:600;font-size:14px;color:var(--brand);min-height:42px;margin-inline-start:auto}
+  .staff-entry-btn:hover{background:var(--brand-soft);border-color:#c7dbff}
   .login-box{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 0 2px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05)}
   .login-head{padding:24px 26px 0;text-align:center}
   .login-head .sys{font-size:12.5px;color:var(--brand);font-weight:600;background:var(--brand-soft);display:inline-block;padding:3px 12px;border-radius:999px}
@@ -272,20 +275,43 @@
 </head>
 <body>
 
-<!-- ===== Login ===== -->
+<!-- ===== Visitor entry (start screen) ===== -->
 <div class="login-wrap" id="loginScreen">
+  <div class="login-topbar">
+    <button class="staff-entry-btn" id="staffEntryBtn" type="button">لوحة العيادة</button>
+  </div>
   <div class="login-box">
     <div class="login-head">
       <div class="sys">نظام إدارة العيادات</div>
-      <h1>دورك — تسجيل الدخول</h1>
+      <h1>دورك — احجز دورك في العيادة</h1>
+      <p>ادخل برقم موبايلك، اختار عيادتك، واحجز دورك — من غير كلمة سر.</p>
+    </div>
+    <div class="login-body">
+      <div class="pin-area" id="visitorPhoneArea" style="margin-top:0">
+        <label for="visitorPhoneInput">رقم موبايلك</label>
+        <input id="visitorPhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" style="letter-spacing:0">
+        <div style="font-size:12px;color:var(--muted);margin-top:5px">هتدخل بيه مرة واحدة بس — الحجز و«حجوزاتي» هيبقوا مربوطين بيه طول الجلسة، ومش هتكتبه تاني.</div>
+      </div>
+
+      <div class="login-err" id="loginErr"></div>
+      <button class="login-btn" id="visitorLoginBtn" type="button">دخول</button>
+
+      <button class="guest-link" id="guestScreenBtn" type="button">الدخول كزائر (من غير تسجيل)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Clinic panel: staff entry (secretary / doctor) ===== -->
+<div class="login-wrap" id="staffScreen" hidden>
+  <div class="login-box">
+    <div class="login-head">
+      <div class="sys">لوحة العيادة</div>
+      <h1>دخول السكرتيرة والدكتور</h1>
+      <p>اختار دورك وادخل بكود عيادتك الخاص.</p>
     </div>
     <div class="login-body">
       <div class="role-list" id="roleList">
-        <button class="role-opt" type="button" data-role="patient" aria-pressed="true">
-          <span class="dot"></span>
-          <span><b>زائر</b><span>اختيار العيادة وحجز دور ومتابعة حجوزاتك — برقم موبايلك بس، من غير كلمة سر</span></span>
-        </button>
-        <button class="role-opt" type="button" data-role="secretary" aria-pressed="false">
+        <button class="role-opt" type="button" data-role="secretary" aria-pressed="true">
           <span class="dot"></span>
           <span><b>سكرتيرة</b><span>إدارة الطابور والحجز للزوار — بكود الدخول</span></span>
         </button>
@@ -295,21 +321,15 @@
         </button>
       </div>
 
-      <div class="pin-area" id="visitorPhoneArea">
-        <label for="visitorPhoneInput">رقم موبايلك</label>
-        <input id="visitorPhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" style="letter-spacing:0">
-        <div style="font-size:12px;color:var(--muted);margin-top:5px">هتدخل بيه مرة واحدة بس — الحجز و«حجوزاتي» هيبقوا مربوطين بيه طول الجلسة، ومش هتكتبه تاني.</div>
-      </div>
-
-      <div class="pin-area" id="pinArea" hidden>
+      <div class="pin-area" id="pinArea">
         <label for="pinInput" id="pinLabel">كود دخول السكرتيرة</label>
         <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
       </div>
 
-      <div class="login-err" id="loginErr"></div>
-      <button class="login-btn" id="loginBtn" type="button">دخول</button>
+      <div class="login-err" id="staffErr"></div>
+      <button class="login-btn" id="staffLoginBtn" type="button">دخول</button>
 
-      <button class="guest-link" id="guestScreenBtn" type="button">الدخول كزائر (من غير تسجيل)</button>
+      <button class="guest-link" id="staffBackBtn" type="button">رجوع لشاشة الزوار</button>
     </div>
   </div>
 </div>
@@ -734,22 +754,37 @@
   }
 
   /* ================= Login ================= */
-  var loginRole="patient";
+  var loginRole="secretary";
   document.querySelectorAll(".role-opt").forEach(function(btn){
     btn.addEventListener("click",function(){
       loginRole=btn.getAttribute("data-role");
       document.querySelectorAll(".role-opt").forEach(function(x){ x.setAttribute("aria-pressed", x===btn?"true":"false"); });
-      var staff = loginRole!=="patient";
-      $("pinArea").hidden=!staff;
-      $("visitorPhoneArea").hidden=staff;
       $("pinLabel").textContent = loginRole==="doctor" ? "كود دخول الدكتور" : "كود دخول السكرتيرة";
-      $("loginErr").classList.remove("show");
-      if(staff) $("pinInput").focus();
+      $("staffErr").classList.remove("show");
+      $("pinInput").focus();
     });
   });
+  function showStaffScreen(){
+    loginRole="secretary";
+    document.querySelectorAll(".role-opt").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-role")==="secretary"?"true":"false"); });
+    $("pinLabel").textContent="كود دخول السكرتيرة";
+    $("staffErr").classList.remove("show");
+    $("loginScreen").hidden=true;
+    $("staffScreen").hidden=false;
+    window.scrollTo(0,0);
+    $("pinInput").focus();
+  }
+  function showVisitorScreen(){
+    $("staffScreen").hidden=true;
+    $("loginScreen").hidden=false;
+    window.scrollTo(0,0);
+  }
+  $("staffEntryBtn").addEventListener("click", showStaffScreen);
+  $("staffBackBtn").addEventListener("click", showVisitorScreen);
   function enterApp(role, startView){
     state.role=role;
     $("loginScreen").hidden=true;
+    $("staffScreen").hidden=true;
     $("appShell").hidden=false;
     $("roleBadge").textContent="مسجّل كـ: "+ROLE_LABEL[role];
     $("topMeta").textContent="";
@@ -759,18 +794,19 @@
     switchView(def);
     window.scrollTo(0,0);
   }
-  $("loginBtn").addEventListener("click",function(){
+  $("visitorLoginBtn").addEventListener("click",function(){
     var err=$("loginErr");
-    if(loginRole==="patient"){
-      var vp=normPhone($("visitorPhoneInput").value);
-      if(!/^01\d{9}$/.test(vp)){
-        err.textContent="اكتب رقم موبايل صحيح — ١١ رقم يبدأ بـ 01. الرقم ده هو اللي هيتربط بيه حجزك وحجوزاتك.";
-        err.classList.add("show"); $("visitorPhoneInput").focus(); return;
-      }
-      err.classList.remove("show");
-      state.myClinic=null; state.guestMode=false; state.visitorPhone=vp;
-      enterApp("patient"); return;
+    var vp=normPhone($("visitorPhoneInput").value);
+    if(!/^01\d{9}$/.test(vp)){
+      err.textContent="اكتب رقم موبايل صحيح — ١١ رقم يبدأ بـ 01. الرقم ده هو اللي هيتربط بيه حجزك وحجوزاتك.";
+      err.classList.add("show"); $("visitorPhoneInput").focus(); return;
     }
+    err.classList.remove("show");
+    state.myClinic=null; state.guestMode=false; state.visitorPhone=vp;
+    enterApp("patient");
+  });
+  $("staffLoginBtn").addEventListener("click",function(){
+    var err=$("staffErr");
     var pin=$("pinInput").value.trim();
     if(pin===""){
       err.textContent="اكتب كود الدخول الأول.";
@@ -787,8 +823,8 @@
     err.classList.remove("show"); $("pinInput").value="";
     enterApp(loginRole);
   });
-  $("pinInput").addEventListener("keydown",function(e){ if(e.key==="Enter") $("loginBtn").click(); });
-  $("visitorPhoneInput").addEventListener("keydown",function(e){ if(e.key==="Enter") $("loginBtn").click(); });
+  $("pinInput").addEventListener("keydown",function(e){ if(e.key==="Enter") $("staffLoginBtn").click(); });
+  $("visitorPhoneInput").addEventListener("keydown",function(e){ if(e.key==="Enter") $("visitorLoginBtn").click(); });
   $("guestScreenBtn").addEventListener("click",function(){
     state.myClinic=null; state.guestMode=true; state.visitorPhone=null; state.visitorPicked=false;
     enterApp("patient");
@@ -799,7 +835,7 @@
     state.myBookingIds=[]; state.confirmCancelId=null; state.visitorPhone=null; state.mybClinicFilter=null;
     state.guestMode=false; state.bookFor="self";
     var vpi=$("visitorPhoneInput"); if(vpi) vpi.value="";
-    $("appShell").hidden=true; $("loginScreen").hidden=false;
+    $("appShell").hidden=true; $("staffScreen").hidden=true; $("loginScreen").hidden=false;
     window.scrollTo(0,0);
   });
 
