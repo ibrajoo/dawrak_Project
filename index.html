@@ -1045,6 +1045,68 @@
     cur.forEach(function(p){ nextSeen[p.id]=true; });
     secKnownUnseen=nextSeen;
   }
+  /* «جديد» badge timer: one shared 60-second main timer for a batch of
+     new bookings. It starts the moment the badge first appears in front
+     of the secretary — she opens her panel with a new booking waiting,
+     or a new booking arrives while the panel is already open. When it
+     ends, the badge (and the «حجز جديد وصل...» bar above it) is removed
+     even if she never leaves the panel. A booking that arrives while
+     less than 20 seconds remain on the main timer gets its own
+     20-second grace from its arrival, so its badge survives the main
+     timer ending; one that arrives with 20+ seconds remaining simply
+     rides the main timer. The grace is granted once, at arrival —
+     passing time never extends a badge, and a further booking arriving
+     during an earlier one's grace gets its own 20 seconds from its own
+     arrival. Once no badge remains, the next new booking starts a
+     fresh 60-second main timer. This is an extra removal condition on
+     top of the existing ones (leaving the panel, logout, refresh, the
+     booking leaving the queue, return-after-two) — whichever happens
+     first removes the badge; only the badge goes, the booking itself
+     stays in the queue. secHighlight stores each badge's expiry
+     timestamp (truthy, like the old boolean), so every existing
+     delete/clear of secHighlight keeps working unchanged. */
+  var SEC_NEW_MAIN_MS=60000, SEC_NEW_GRACE_MS=20000;
+  var secHighlightMainUntil=null, secHighlightTimer=null;
+  function clearSecHighlightTimer(){
+    if(secHighlightTimer!==null){ clearTimeout(secHighlightTimer); secHighlightTimer=null; }
+    secHighlightMainUntil=null;
+  }
+  /* Drop badges whose time is up, and badges of bookings that have left
+     the queue (done / noshow / cancelled — including paths that change
+     the status without deleting the highlight themselves). */
+  function pruneSecHighlights(cid){
+    var now=Date.now();
+    q(cid).items.forEach(function(p){
+      if(!state.secHighlight[p.id]) return;
+      if(state.secHighlight[p.id]<=now || (p.status!=="waiting" && p.status!=="waitlist" && p.status!=="inroom")) delete state.secHighlight[p.id];
+    });
+  }
+  /* One timeout for the earliest badge expiry; on firing it removes the
+     expired badges and re-renders (which reschedules for any grace
+     badges still showing, or resets the main timer when none remain). */
+  function scheduleSecHighlightTimer(){
+    if(secHighlightTimer!==null){ clearTimeout(secHighlightTimer); secHighlightTimer=null; }
+    var earliest=null;
+    Object.keys(state.secHighlight).forEach(function(id){
+      var t=state.secHighlight[id];
+      if(typeof t==="number" && (earliest===null || t<earliest)) earliest=t;
+    });
+    if(earliest===null){ secHighlightMainUntil=null; return; }
+    secHighlightTimer=setTimeout(function(){
+      secHighlightTimer=null;
+      var now=Date.now();
+      Object.keys(state.secHighlight).forEach(function(id){
+        if(state.secHighlight[id]<=now) delete state.secHighlight[id];
+      });
+      renderAll(false);
+    }, Math.max(0, earliest-Date.now()));
+  }
+  /* If the secretary's tab sat in the background past a badge's expiry
+     and the browser throttled the timeout, returning to the tab
+     re-renders at once so the expired badge is pruned immediately. */
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && state.role==="secretary" && state.view==="secretary") renderAll(false);
+  });
 
   function $(id){ return document.getElementById(id); }
   function q(cid){ return state.queues[cid]; }
@@ -1247,6 +1309,7 @@
     state.visitorPicked=false; state.clinic="peds"; state.scrClinic="peds";
     state.myBookingIds=[]; state.confirmCancelId=null; state.visitorPhone=null; state.mybClinicFilter=null;
     state.guestMode=false; state.bookFor="self"; state.secHighlight={};
+    clearSecHighlightTimer();
     saveSession();
     var vpi=$("visitorPhoneInput"); if(vpi) vpi.value="";
     $("appShell").hidden=true; $("staffScreen").hidden=true; $("loginScreen").hidden=false;
@@ -1303,7 +1366,7 @@
     if(state.role==="doctor" && v==="secretary") v="doctor";
     if(state.role==="doctor" && v==="secbook") v="doctor";
     if(state.role==="doctor" && v==="secsettings") v="docsettings";
-    if(state.view==="secretary" && v!=="secretary") state.secHighlight={};
+    if(state.view==="secretary" && v!=="secretary"){ state.secHighlight={}; clearSecHighlightTimer(); }
     state.view=v;
     document.querySelectorAll(".view").forEach(function(x){ x.classList.remove("active"); });
     var el=$("view-"+v); if(el) el.classList.add("active");
@@ -1762,8 +1825,9 @@
   function setStatus(cid,num,st){
     var p=q(cid).items.filter(function(x){return x.num===num;})[0];
     if(!p) return;
-    if(st==="inroom"){ var cur=inroom(cid); if(cur) cur.status="done"; }
+    if(st==="inroom"){ var cur=inroom(cid); if(cur){ cur.status="done"; delete state.secHighlight[cur.id]; } }
     p.status=st;
+    if(st==="done"||st==="noshow"||st==="cancelled") delete state.secHighlight[p.id];
     if(st==="inroom") toast("رقم "+arNum(num)+" دخل أوضة الكشف");
     if(st==="noshow") toast("رقم "+arNum(num)+" اتعلّم «لم يحضر»");
     renderAll(false);
@@ -1820,6 +1884,7 @@
     p.num=candidate;
     p.status="waiting";
     p.unseen=false;
+    delete state.secHighlight[p.id];
     items.splice(items.indexOf(p),1);
     var insertAt;
     if(following.length) insertAt=items.indexOf(following[0]);
@@ -1870,8 +1935,26 @@
       renderChipGroup("secSetClinicChips", cid, onSecClinic);
     }
     if(state.role==="secretary" && state.view==="secretary"){
-      unseenList(cid).forEach(function(p){ state.secHighlight[p.id]=true; });
+      pruneSecHighlights(cid);
+      var freshNew=unseenList(cid);
+      if(freshNew.length){
+        var nowNew=Date.now(), expiryNew;
+        if(!Object.keys(state.secHighlight).length || secHighlightMainUntil===null){
+          /* No badge showing: this batch starts the 60-second main timer. */
+          secHighlightMainUntil=nowNew+SEC_NEW_MAIN_MS;
+          expiryNew=secHighlightMainUntil;
+        } else if(secHighlightMainUntil-nowNew>=SEC_NEW_GRACE_MS){
+          /* 20+ seconds left on the main timer: ride it. */
+          expiryNew=secHighlightMainUntil;
+        } else {
+          /* Late arrival (including during an earlier booking's grace,
+             after the main timer has ended): own 20 seconds from now. */
+          expiryNew=nowNew+SEC_NEW_GRACE_MS;
+        }
+        freshNew.forEach(function(p){ state.secHighlight[p.id]=expiryNew; });
+      }
       q(cid).items.forEach(function(p){ if(p.unseen) p.unseen=false; });
+      scheduleSecHighlightTimer();
     }
     var hlCount=q(cid).items.filter(function(p){ return state.secHighlight[p.id] && p.status!=="cancelled" && (p.status==="waiting"||p.status==="waitlist"||p.status==="inroom"); }).length;
     var newBar=$("newBookingsBar");
