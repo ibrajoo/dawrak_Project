@@ -2059,7 +2059,11 @@
     var c=CLINICS[cid], cur=inroom(cid), w=waiting(cid);
     $("scrClinic").textContent=c.doc+" — "+c.spec+" · "+c.hours;
     $("scrNum").textContent= cur? arNum(cur.num) : "—";
-    $("scrName").textContent= cur? cur.name : (w.length? "بنجهّز لاستدعاء أول رقم…" : "مفيش حجوزات منتظرة دلوقتي");
+    /* Privacy: on the waiting screen the patient in the exam room is
+       identified by number only — the name is never shown here, for any
+       role (visitor, guest, secretary, doctor). Names stay visible only
+       in the secretary/doctor booking lists where they manage the queue. */
+    $("scrName").textContent= cur? "" : (w.length? "بنجهّز لاستدعاء أول رقم…" : "مفيش حجوزات منتظرة دلوقتي");
     var nx=$("scrNext"); nx.innerHTML="";
     if(w.length===0){ nx.innerHTML='<span style="font-size:14px;color:#9ca3af">—</span>'; }
     w.slice(0,3).forEach(function(p){
