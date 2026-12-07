@@ -2109,6 +2109,15 @@
       btn.setAttribute("aria-pressed", on?"true":"false");
       btn.textContent = on ? "مفتوحة للسكرتيرة" : "مقفولة";
     });
+    /* The bulk button mirrors the real state: it reads «قفل الكل» only
+       when every one of the seven permissions is open, and «فتح الكل»
+       whenever any of them is closed — so it stays correct whether the
+       perms changed here, one by one, or by switching clinic. */
+    var permAllBtn=$("permOpenAll");
+    if(permAllBtn){
+      var allOpen=["schedule","capacity","waitlist","bookingDays","offDays","urgent","verify"].every(function(k){ return !!s.perms[k]; });
+      permAllBtn.textContent = allOpen ? "قفل الكل" : "فتح الكل";
+    }
     var urgBtn=$("docUrgentToggle");
     if(urgBtn){
       var urgOn=urgentAllowed(cid);
@@ -2166,13 +2175,16 @@
       renderAll(false);
     });
   });
-  /* «فتح الكل»: one click grants the secretary every permission at once
-     for the currently selected clinic, including the urgent-booking one. */
+  /* Bulk toggle for the currently selected clinic: if any permission is
+     closed it opens all seven; if all seven are already open it closes
+     them all. The label is re-derived from state in renderDoctor(). */
   $("permOpenAll").addEventListener("click",function(){
     var s=state.settings[state.docClinic];
-    ["schedule","capacity","waitlist","bookingDays","offDays","urgent","verify"].forEach(function(k){ s.perms[k]=true; });
+    var keys=["schedule","capacity","waitlist","bookingDays","offDays","urgent","verify"];
+    var allOpen=keys.every(function(k){ return !!s.perms[k]; });
+    keys.forEach(function(k){ s.perms[k]=!allOpen; });
     secPopulatedFor=null; secSig="";
-    toast("اتفتحت كل الصلاحيات للسكرتيرة — هتظهر في لوحتها دلوقتي");
+    toast(allOpen ? "اتقفلت كل الصلاحيات عن السكرتيرة" : "اتفتحت كل الصلاحيات للسكرتيرة — هتظهر في لوحتها دلوقتي");
     renderAll(false);
   });
   var docUrgentBtn=$("docUrgentToggle");
