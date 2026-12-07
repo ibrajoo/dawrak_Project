@@ -302,7 +302,6 @@
   .call-item .acts button{border-radius:var(--radius);border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:500;font-size:13px;padding:5px 12px;min-height:38px}
   .call-item .acts button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
   .call-item .acts button:disabled{opacity:.45;cursor:not-allowed}
-  .call-item .call-lock{flex-basis:100%;font-size:12px;color:var(--amber);font-weight:600}
   .qrow .confirm-row{flex-basis:100%}
   .qrow .who .ph{font-size:13.5px;color:var(--ink);font-weight:600}
   .qrow .acts button:disabled{opacity:.45;cursor:not-allowed}
@@ -569,7 +568,6 @@
       <div class="section-block">
         <h3>بانتظار التأكيد</h3>
         <p>حجوزات الزوار اللي لسه أرقامهم متأكدتش. الزائر بيتصل بيكِ من نفس الرقم اللي سجّل بيه — طابقي رقم المتصل مع الرقم الظاهر هنا ودوسي «تأكيد». الحجز بيحجز دوره عادي حتى قبل التأكيد، بس إشعارات «دورك قرب» بتروح للمؤكد بس.</p>
-        <div id="pendingLockNote"></div>
         <div class="field" style="max-width:340px;margin-bottom:6px">
           <input id="pendingSearch" type="tel" inputmode="tel" placeholder="ابحث برقم الموبايل">
         </div>
@@ -760,10 +758,6 @@
             <div class="pt"><b>التحكم في الحجز المستعجل</b><span>السكرتيرة تقدر تفتح أو تقفل الحجز المستعجل بنفسها من «إعدادات اليوم» بتاعتها</span></div>
             <button class="perm-toggle" type="button" data-perm="urgent" aria-pressed="false">مقفولة</button>
           </div>
-          <div class="perm-row">
-            <div class="pt"><b>تأكيد أرقام الزوار</b><span>السكرتيرة تقدر تأكد أرقام الزوار من قائمة «بانتظار التأكيد» في لوحتها، بعد ما الزائر يتصل بيها من نفس الرقم اللي سجّل بيه</span></div>
-            <button class="perm-toggle" type="button" data-perm="verify" aria-pressed="true">مفتوحة للسكرتيرة</button>
-          </div>
         </div>
       </div>
     </section>
@@ -826,8 +820,8 @@
   }
   function freshSettings(){
     return {
-      peds:     { open:"06:00", close:"22:00", capacity:8,  waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false,verify:true}, lastEditBy:null },
-      internal: { open:"06:00", close:"22:00", capacity:20, waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false,verify:true}, lastEditBy:null }
+      peds:     { open:"06:00", close:"22:00", capacity:8,  waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false}, lastEditBy:null },
+      internal: { open:"06:00", close:"22:00", capacity:20, waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false}, lastEditBy:null }
     };
   }
   var state = {
@@ -880,11 +874,11 @@
            secretary permission. It defaults to closed, like every other
            permission, so existing demo data keeps its current behavior. */
         if(state.settings[cid] && state.settings[cid].perms && state.settings[cid].perms.urgent===undefined) state.settings[cid].perms.urgent=false;
-        /* Backfill: the "verify" secretary permission (تأكيد أرقام الزوار)
-           is new. Unlike the settings permissions it defaults to OPEN, so
-           the secretary can confirm visitor numbers unless the doctor
-           closes it from «صلاحيات السكرتيرة». */
-        if(state.settings[cid] && state.settings[cid].perms && state.settings[cid].perms.verify===undefined) state.settings[cid].perms.verify=true;
+        /* Phone-number confirmation is a core secretary duty, not a
+           doctor-controlled permission: there is no "verify" entry in the
+           permissions screen. A stored "verify" value from an older build
+           may still sit in saved settings — it is simply never read, so
+           existing data keeps working untouched. */
       });
       /* Backfill: bookings saved by older builds have no verification
          flag — they count as already confirmed, so their behavior
@@ -1520,10 +1514,9 @@
     toast("المكالمة وصلت للسكرتيرة — هتطابق رقمك وتأكد حجزك من لوحتها");
     renderAll(false);
   }
-  function canVerify(cid){
-    var s=state.settings[cid];
-    return !s || !s.perms || s.perms.verify!==false;
-  }
+  /* Confirming visitor phone numbers is always available to the
+     secretary — it is part of her core work, not a permission the
+     doctor opens or closes. */
   function confirmBooking(cid, p){
     p.verified=true;
     if(state.confirmVerifyId===p.id) state.confirmVerifyId=null;
@@ -1897,7 +1890,6 @@
     if(calls.length===0){ box.className="callsbar"; box.innerHTML=""; return; }
     box.className="callsbar show";
     box.innerHTML="";
-    var ok=canVerify(cid);
     calls.forEach(function(c){
       var f=findBooking(c.bookingId);
       var row=document.createElement("div");
@@ -1905,8 +1897,7 @@
       row.innerHTML='<div class="call-info"><b>مكالمة واردة</b> من الرقم <b class="mono">'+esc(c.phone)+'</b>'+
         (f ? ' — مطابق لحجز رقم '+(f.p.status==="waitlist" ? "قائمة الانتظار" : arNum(f.p.num))+' ('+esc(f.p.name)+')' : ' — الحجز ده اتغيّر')+
         '</div>'+
-        '<div class="acts"><button type="button" class="primary" data-c="confirm"'+((ok&&f)?"":" disabled")+'>تأكيد الحجز</button><button type="button" data-c="dismiss">تجاهل</button></div>'+
-        (ok ? '' : '<div class="call-lock">صلاحية «تأكيد أرقام الزوار» مقفولة من الدكتور — مش هتقدري تأكدي لحد ما يفتحها.</div>');
+        '<div class="acts"><button type="button" class="primary" data-c="confirm"'+(f?"":" disabled")+'>تأكيد الحجز</button><button type="button" data-c="dismiss">تجاهل</button></div>';
       var cf=row.querySelector('[data-c="confirm"]'), dm=row.querySelector('[data-c="dismiss"]');
       if(cf) cf.addEventListener("click",function(){ if(f) confirmBooking(cid, f.p); });
       if(dm) dm.addEventListener("click",function(){
@@ -1918,11 +1909,6 @@
   }
   function renderPending(cid){
     var list=$("pendingList"); if(!list) return;
-    var ok=canVerify(cid);
-    var lock=$("pendingLockNote");
-    if(lock){
-      lock.innerHTML = ok ? "" : '<div class="locked-box" style="margin-bottom:12px">صلاحية «تأكيد أرقام الزوار» مقفولة من الدكتور — أزرار التأكيد مقفولة لحد ما الدكتور يفتحها من «صلاحيات السكرتيرة».</div>';
-    }
     var term=normPhone(state.pendingSearch||"");
     var items=q(cid).items.filter(function(p){
       return p.verified===false && (p.status==="waiting"||p.status==="waitlist"||p.status==="inroom");
@@ -1944,7 +1930,7 @@
       row.innerHTML='<div class="num">'+(p.status==="waitlist" ? "—" : arNum(p.num))+'</div>'+
         '<div class="who"><b>'+esc(p.name)+'</b><div class="ph mono">'+esc(p.phone||p.bookerPhone||"من غير رقم مسجل")+'</div><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.status==="waitlist" ? " · قائمة انتظار" : "")+'</div></div>'+
         '<span class="badge pending">بانتظار التأكيد</span>'+
-        '<div class="acts"><button type="button" class="primary" data-v="ask"'+(ok?"":" disabled")+'>تأكيد</button></div>'+
+        '<div class="acts"><button type="button" class="primary" data-v="ask">تأكيد</button></div>'+
         '<div class="confirm-row verify'+(confirming?" show":"")+'"><span>تأكيد الرقم <b class="mono">'+esc(p.phone||"")+'</b>؟</span><button type="button" class="yes">أيوه، تأكيد</button><button type="button" class="no">لا، رجوع</button></div>';
       var ask=row.querySelector('[data-v="ask"]');
       if(ask) ask.addEventListener("click",function(){ state.confirmVerifyId=p.id; renderAll(false); });
@@ -2110,12 +2096,12 @@
       btn.textContent = on ? "مفتوحة للسكرتيرة" : "مقفولة";
     });
     /* The bulk button mirrors the real state: it reads «قفل الكل» only
-       when every one of the seven permissions is open, and «فتح الكل»
+       when every one of the six permissions is open, and «فتح الكل»
        whenever any of them is closed — so it stays correct whether the
        perms changed here, one by one, or by switching clinic. */
     var permAllBtn=$("permOpenAll");
     if(permAllBtn){
-      var allOpen=["schedule","capacity","waitlist","bookingDays","offDays","urgent","verify"].every(function(k){ return !!s.perms[k]; });
+      var allOpen=["schedule","capacity","waitlist","bookingDays","offDays","urgent"].every(function(k){ return !!s.perms[k]; });
       permAllBtn.textContent = allOpen ? "قفل الكل" : "فتح الكل";
     }
     var urgBtn=$("docUrgentToggle");
@@ -2176,11 +2162,11 @@
     });
   });
   /* Bulk toggle for the currently selected clinic: if any permission is
-     closed it opens all seven; if all seven are already open it closes
+     closed it opens all six; if all six are already open it closes
      them all. The label is re-derived from state in renderDoctor(). */
   $("permOpenAll").addEventListener("click",function(){
     var s=state.settings[state.docClinic];
-    var keys=["schedule","capacity","waitlist","bookingDays","offDays","urgent","verify"];
+    var keys=["schedule","capacity","waitlist","bookingDays","offDays","urgent"];
     var allOpen=keys.every(function(k){ return !!s.perms[k]; });
     keys.forEach(function(k){ s.perms[k]=!allOpen; });
     secPopulatedFor=null; secSig="";
