@@ -1268,7 +1268,7 @@
     patientGuest:[["clinics","العيادات"],["screen","شاشة الانتظار"]],
     patient:[["clinics","العيادات"],["patient","حجز دور"],["mybookings","حجوزاتي"],["screen","شاشة الانتظار"]],
     secretary:[["secretary","لوحة السكرتيرة"],["secbook","حجز لزائر"],["secsettings","إعدادات اليوم"],["screen","شاشة الانتظار"]],
-    doctor:[["doctor","لوحة الدكتور"],["docbookings","حجوزات اليوم"],["secbook","حجز لزائر"],["docsettings","إعدادات اليوم"],["docperms","صلاحيات السكرتيرة"],["screen","شاشة الانتظار"]]
+    doctor:[["doctor","لوحة الدكتور"],["docbookings","حجوزات اليوم"],["docsettings","إعدادات اليوم"],["docperms","صلاحيات السكرتيرة"],["screen","شاشة الانتظار"]]
   };
   function buildNav(){
     var nav=$("appNav"); nav.innerHTML="";
@@ -1294,6 +1294,7 @@
     if(state.role==="patient" && !state.visitorPicked && v!=="clinics") v="clinics";
     if(state.role==="patient" && state.guestMode && (v==="patient" || v==="mybookings")) v = state.visitorPicked ? "screen" : "clinics";
     if(state.role==="doctor" && v==="secretary") v="doctor";
+    if(state.role==="doctor" && v==="secbook") v="doctor";
     if(state.role==="doctor" && v==="secsettings") v="docsettings";
     if(state.view==="secretary" && v!=="secretary") state.secHighlight={};
     state.view=v;
@@ -1998,7 +1999,12 @@
         if(!perms.offDays){ b.disabled=true; }
         else {
           b.addEventListener("click",function(){
-            var cur=(s.offDays||[]).slice();
+            /* Re-read the clinic's settings at click time, like the
+               doctor's screen does: the shared state object is replaced
+               whenever another tab saves, so writing to the object this
+               body was built with would silently lose the change. */
+            var sNow=state.settings[cid];
+            var cur=(sNow.offDays||[]).slice();
             var idx=cur.indexOf(w.d);
             if(idx===-1){
               if(cur.length>=6){ toast("لازم يفضل يوم شغل واحد على الأقل في الأسبوع"); return; }
@@ -2008,7 +2014,7 @@
               cur.splice(idx,1);
               toast(w.label+" رجع يوم شغل — هيظهر في أيام الحجز");
             }
-            s.offDays=cur; s.lastEditBy="السكرتيرة";
+            sNow.offDays=cur; sNow.lastEditBy="السكرتيرة";
             docPopulatedFor=null; secPopulatedFor=null;
             renderAll(false);
           });
@@ -2019,23 +2025,30 @@
     var secUrgBtn=$("secUrgentToggle");
     if(secUrgBtn){
       secUrgBtn.addEventListener("click",function(){
-        s.allowUrgent = !(s.allowUrgent!==false);
-        s.lastEditBy="السكرتيرة";
+        /* Fresh lookup at click time — see the off-days handler above. */
+        var sNow=state.settings[cid];
+        sNow.allowUrgent = !(sNow.allowUrgent!==false);
+        sNow.lastEditBy="السكرتيرة";
         docPopulatedFor=null; secPopulatedFor=null;
-        toast(s.allowUrgent ? "الحجز المستعجل بقى مسموح — «مستعجل» هيظهر في أنواع الزيارة" : "اتقفل الحجز المستعجل — «مستعجل» هيختفي من أنواع الزيارة");
+        toast(sNow.allowUrgent ? "الحجز المستعجل بقى مسموح — «مستعجل» هيظهر في أنواع الزيارة" : "اتقفل الحجز المستعجل — «مستعجل» هيختفي من أنواع الزيارة");
         renderAll(false);
       });
     }
     if(anyOpen){
       $("secSaveSettings").addEventListener("click",function(){
-        if(perms.schedule){
-          if($("secSetOpen").value) s.open=$("secSetOpen").value;
-          if($("secSetClose").value) s.close=$("secSetClose").value;
+        /* Fresh lookup at click time — see the off-days handler above.
+           Writing to the build-time settings object (after another tab
+           replaced the shared state) made «حفظ التعديلات» a no-op that
+           never reached the visitor's booking screen. */
+        var sNow=state.settings[cid], permsNow=sNow.perms||{};
+        if(permsNow.schedule){
+          if($("secSetOpen").value) sNow.open=$("secSetOpen").value;
+          if($("secSetClose").value) sNow.close=$("secSetClose").value;
         }
-        if(perms.capacity){ var c=parseInt($("secSetCap").value,10); if(!isNaN(c)&&c>=1) s.capacity=c; }
-        if(perms.waitlist){ var wv=parseInt($("secSetWl").value,10); if(!isNaN(wv)&&wv>=0) s.waitlistMax=wv; }
-        if(perms.bookingDays){ var dv=parseInt($("secSetDays").value,10); if(!isNaN(dv)&&dv>=1&&dv<=30) s.bookingDays=dv; }
-        s.lastEditBy="السكرتيرة";
+        if(permsNow.capacity){ var c=parseInt($("secSetCap").value,10); if(!isNaN(c)&&c>=1) sNow.capacity=c; }
+        if(permsNow.waitlist){ var wv=parseInt($("secSetWl").value,10); if(!isNaN(wv)&&wv>=0) sNow.waitlistMax=wv; }
+        if(permsNow.bookingDays){ var dv=parseInt($("secSetDays").value,10); if(!isNaN(dv)&&dv>=1&&dv<=30) sNow.bookingDays=dv; }
+        sNow.lastEditBy="السكرتيرة";
         docPopulatedFor=null; secPopulatedFor=null;
         toast("اتحفظت الإعدادات — وظهرت عند الدكتور");
         renderAll(false);
