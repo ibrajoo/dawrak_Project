@@ -328,6 +328,53 @@
   .notif-bell.top-bell[data-state="granted"]{border-color:var(--green-line);background:var(--green-soft)}
   .notif-bell.top-bell[data-state="denied"]{border-color:var(--red-line);background:var(--red-soft)}
 
+  /* Prices strip (secretary, view-only) + doctor reports */
+  .prices-strip{display:none;border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:13.5px;color:#374151;flex-wrap:wrap;gap:6px 18px;align-items:center}
+  .prices-strip.show{display:flex}
+  .prices-strip b{color:var(--ink)}
+  .prices-strip .pitem b{font-variant-numeric:tabular-nums}
+  .rep-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .rep-controls .rep-field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+  .rep-controls .rep-field input{border:1px solid var(--line-strong);border-radius:var(--radius);padding:9px 11px;font-size:15.5px;background:#fff;color:var(--ink);min-height:44px}
+  .rep-controls .rep-field input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+  .print-btn{background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:10px 20px;font-weight:600;font-size:14.5px;color:var(--brand);min-height:44px;margin-inline-start:auto}
+  .print-btn:hover{background:var(--brand-soft)}
+  .rep-head{border-bottom:1px solid var(--line);padding-bottom:12px;margin:16px 0 16px}
+  .rep-head b{font-size:17px;display:block}
+  .rep-head span{font-size:13px;color:var(--muted)}
+  .rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:6px}
+  .rep-stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+  .rep-stat b{font-size:23px;font-weight:700;line-height:1.2;display:block;font-variant-numeric:tabular-nums}
+  .rep-stat b.small{font-size:16px;line-height:1.45}
+  .rep-stat span{font-size:12px;color:var(--muted);display:block}
+  .rep-stat.money{background:var(--green-soft);border-color:var(--green-line)}
+  .rep-stat.money b{color:var(--green)}
+  .rep-dist{margin-top:4px}
+  .rep-dist-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .rep-dist-row:last-child{border-bottom:none}
+  .rep-dist-row .dl{width:128px;flex:none;font-weight:600}
+  .rep-dist-row .track{flex:1;height:8px;background:var(--surface2);border-radius:999px;overflow:hidden}
+  .rep-dist-row .fill{height:100%;background:var(--brand);border-radius:999px}
+  .rep-dist-row .dv{flex:none;font-variant-numeric:tabular-nums;color:#374151;min-width:74px;text-align:left}
+  .rep-rows{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .rep-row{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+  .rep-row.today{border-color:#c7dbff;background:var(--brand-soft)}
+  .rep-row .rt{font-weight:700;font-size:15px;margin-bottom:6px}
+  .rep-row .rm{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--muted)}
+  .rep-row .rm b{color:var(--ink);font-size:14.5px;font-variant-numeric:tabular-nums}
+  .rep-rev-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+  .rep-rev-row:last-child{border-bottom:none}
+  .rep-rev-row .rv{margin-inline-start:auto;font-weight:700;font-variant-numeric:tabular-nums}
+  .rep-note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  @media print{
+    body{background:#fff}
+    .app-top,.toast,.no-print{display:none!important}
+    .wrap{max-width:none;padding:0}
+    .view{display:none!important}
+    #view-docreports.active{display:block!important;border:none;box-shadow:none;padding:0;border-radius:0}
+    .rep-stat,.rep-row{break-inside:avoid}
+  }
+
   .toast{position:fixed;bottom:18px;inset-inline:0;margin:0 auto;width:max-content;max-width:92vw;background:#17202a;color:#fff;font-weight:500;font-size:14px;padding:11px 20px;border-radius:10px;box-shadow:0 8px 24px rgba(16,24,40,.18);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;text-align:center}
   .toast.show{opacity:1}
   [hidden]{display:none!important}
@@ -561,6 +608,7 @@
         <div class="capline" id="capLine"></div>
         <div class="track"><div class="fill" id="capFill" style="width:0%"></div></div>
       </div>
+      <div class="prices-strip" id="secPricesStrip"></div>
       <div class="nowserving" id="nowServing"></div>
       <button class="callnext" id="callNextBtn">استدعاء الرقم التالي</button>
       <div class="qlist" id="qList"></div>
@@ -688,6 +736,34 @@
       <div class="doc-book-grid" id="docBookGrid"></div>
     </section>
 
+    <!-- Doctor: clinic reports (daily / weekly / monthly) -->
+    <section class="view" id="view-docreports">
+      <h2 class="vtitle">تقارير العيادة</h2>
+      <p class="vsub">أرقام عيادتك وإيرادها حسب الفترة اللي تختارها — الإيراد بيتحسب من الحجوزات اللي اتكشفت فعلًا × سعر نوعها.</p>
+      <div class="chips no-print" id="docReportClinicChips" style="margin-bottom:14px"></div>
+      <div class="rep-controls no-print">
+        <div class="rep-field">
+          <label>نوع التقرير</label>
+          <div class="chips" id="repPeriodChips">
+            <button class="chip" type="button" data-period="daily" aria-pressed="true">يومي</button>
+            <button class="chip" type="button" data-period="weekly" aria-pressed="false">أسبوعي</button>
+            <button class="chip" type="button" data-period="monthly" aria-pressed="false">شهري</button>
+          </div>
+        </div>
+        <div class="rep-field" id="repDateField">
+          <label for="repDate" id="repDateLabel">اختار اليوم</label>
+          <input type="date" id="repDate">
+        </div>
+        <div class="rep-field" id="repMonthField" hidden>
+          <label for="repMonth">اختار الشهر</label>
+          <input type="month" id="repMonth">
+        </div>
+        <button class="print-btn" id="repPrintBtn" type="button">طباعة التقرير</button>
+      </div>
+      <p class="rep-note no-print">للحفظ PDF: دوس «طباعة التقرير» واختار «حفظ كـ PDF» من نافذة الطباعة. الأيام اللي مفيهاش حجوزات مسجلة هتظهر بصفر.</p>
+      <div id="repBody"></div>
+    </section>
+
     <!-- Doctor: today's settings (separate screen) -->
     <section class="view" id="view-docsettings">
       <h2 class="vtitle">إعدادات اليوم</h2>
@@ -710,6 +786,17 @@
           <div class="pt"><b>السماح بالحجز المستعجل</b><span>لما يكون مفعّل، الزائر أو السكرتيرة يقدروا يختاروا «مستعجل» كنوع زيارة عند الحجز</span></div>
           <button class="perm-toggle" type="button" id="docUrgentToggle" aria-pressed="true">مفعّل</button>
         </div>
+      </div>
+
+      <div class="section-block">
+        <h3>أسعار الكشف</h3>
+        <p>الأسعار دي خاصة بعيادتك انت بس، وبتظهر لك وللسكرتيرة فقط عشان تحاسب بيها — الزائر مش بيشوفها خالص، لا في شاشة الحجز ولا في الإيصال ولا في شاشة الانتظار. وإيراد التقارير بيتحسب منها.</p>
+        <div class="set-grid">
+          <div class="set-field"><label for="priceKashf">سعر الكشف (جنيه)</label><input type="number" id="priceKashf" min="0" step="1" inputmode="numeric"></div>
+          <div class="set-field"><label for="priceEsteshara">سعر الإعادة / المتابعة (جنيه)</label><input type="number" id="priceEsteshara" min="0" step="1" inputmode="numeric"></div>
+          <div class="set-field"><label for="priceMosta3gel">سعر الكشف المستعجل (جنيه)</label><input type="number" id="priceMosta3gel" min="0" step="1" inputmode="numeric"></div>
+        </div>
+        <button class="save-btn" id="savePrices" type="button">حفظ الأسعار</button>
       </div>
 
       <div class="section-block">
@@ -782,6 +869,18 @@
     internal: { id:"internal", doc:"د. أحمد الشريف", spec:"باطنة", hours:"من ٦ لـ ١٠ مساءً", avg:14 }
   };
   var TYPE_LABEL = { kashf:"كشف جديد", esteshara:"استشارة / متابعة", mosta3gel:"مستعجل" };
+  /* Visit prices per clinic (EGP) — set by the doctor from his panel,
+     shown to the doctor and the secretary only, never to the visitor.
+     These are just the demo starting values; each clinic's doctor edits
+     his own, and the report revenue is computed from them. */
+  var DEFAULT_PRICES = {
+    peds:     { kashf:250, esteshara:100, mosta3gel:400 },
+    internal: { kashf:300, esteshara:150, mosta3gel:500 }
+  };
+  function dateKey(d){
+    var m=d.getMonth()+1, day=d.getDate();
+    return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+  }
   var CLINIC_CODES = {
     peds:     { secretary:"1234", doctor:"4321" },
     internal: { secretary:"5678", doctor:"8765" }
@@ -808,7 +907,13 @@
     var arr=[];
     for(var i=0;i<count;i++){
       var s=seedNames[(i + (clinicId==="internal"?3:0)) % seedNames.length];
-      arr.push({ num:startNum+i, name:s[0], type:s[1], clinic:clinicId, status:"waiting", verified:true });
+      /* date = the appointment day (today for the seeds) and createdAt =
+         when the booking was registered; the doctor's reports group by
+         date and find the busiest hour from createdAt. Seed bookings get
+         staggered registration times earlier today so the daily report's
+         «أكتر ساعة زحمة» has something real to count. */
+      arr.push({ num:startNum+i, name:s[0], type:s[1], clinic:clinicId, status:"waiting", verified:true,
+        date:dateKey(new Date()), createdAt:Date.now()-(count-i)*37*60000 });
     }
     return arr;
   }
@@ -827,8 +932,8 @@
   }
   function freshSettings(){
     return {
-      peds:     { open:"06:00", close:"22:00", capacity:8,  waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false}, lastEditBy:null },
-      internal: { open:"06:00", close:"22:00", capacity:20, waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false}, lastEditBy:null }
+      peds:     { open:"06:00", close:"22:00", capacity:8,  waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, prices:{kashf:250,esteshara:100,mosta3gel:400}, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false}, lastEditBy:null },
+      internal: { open:"06:00", close:"22:00", capacity:20, waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, prices:{kashf:300,esteshara:150,mosta3gel:500}, perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false}, lastEditBy:null }
     };
   }
   var state = {
@@ -838,6 +943,7 @@
     myBookingIds:[], confirmCancelId:null, visitorPhone:null, mybClinicFilter:null,
     guestMode:false, bookFor:"self", secHighlight:{},
     calls:[], pendingSearch:"", confirmVerifyId:null, lastTicketBookingId:null,
+    reportPeriod:"daily", reportDate:null, reportMonth:null,
     settings: freshSettings(),
     queues: freshQueues()
   };
@@ -881,6 +987,18 @@
            secretary permission. It defaults to closed, like every other
            permission, so existing demo data keeps its current behavior. */
         if(state.settings[cid] && state.settings[cid].perms && state.settings[cid].perms.urgent===undefined) state.settings[cid].perms.urgent=false;
+        /* Backfill: settings saved by older builds have no visit prices.
+           They start from the demo defaults for that clinic, and the
+           doctor edits them from his panel — the shared key and the rest
+           of the saved data are untouched. */
+        if(state.settings[cid]){
+          var pr=state.settings[cid].prices, def=DEFAULT_PRICES[cid]||{kashf:0,esteshara:0,mosta3gel:0};
+          if(!pr || typeof pr!=="object") pr={};
+          ["kashf","esteshara","mosta3gel"].forEach(function(t){
+            if(typeof pr[t]!=="number" || isNaN(pr[t]) || pr[t]<0) pr[t]=def[t];
+          });
+          state.settings[cid].prices=pr;
+        }
         /* Phone-number confirmation is a core secretary duty, not a
            doctor-controlled permission: there is no "verify" entry in the
            permissions screen. A stored "verify" value from an older build
@@ -892,7 +1010,15 @@
          (including turn notifications) stays exactly as it was. */
       Object.keys(state.queues).forEach(function(cid){
         var qq=state.queues[cid]; if(!qq || !qq.items) return;
-        qq.items.forEach(function(p){ if(p.verified===undefined) p.verified=true; });
+        qq.items.forEach(function(p){
+          if(p.verified===undefined) p.verified=true;
+          /* Backfill: bookings saved by older builds have no appointment
+             date — the reports need one, so it is derived from the day
+             offset they were saved with (today / tomorrow / …). Their
+             registration time is unknown, so createdAt stays absent and
+             the busiest-hour count simply skips them. */
+          if(!p.date) p.date=dateKey(dayDate(itemDayOffset(p)));
+        });
       });
       /* Simulated incoming calls live in the shared state too, so a call
          the visitor "makes" from his tab appears in the secretary's tab. */
@@ -1310,6 +1436,13 @@
     state.myBookingIds=[]; state.confirmCancelId=null; state.visitorPhone=null; state.mybClinicFilter=null;
     state.guestMode=false; state.bookFor="self"; state.secHighlight={};
     clearSecHighlightTimer();
+    /* Prices and the report leave the screen with the doctor/secretary. */
+    ["priceKashf","priceEsteshara","priceMosta3gel"].forEach(function(id){ var el=$(id); if(el) el.value=""; });
+    var rb=$("repBody"); if(rb) rb.innerHTML="";
+    var tst=$("toast"); if(tst){ tst.classList.remove("show"); tst.textContent=""; }
+    clearTimeout(toastTimer);
+    var ps=$("secPricesStrip"); if(ps){ ps.className="prices-strip"; ps.innerHTML=""; }
+    docPopulatedFor=null; secSig="";
     saveSession();
     var vpi=$("visitorPhoneInput"); if(vpi) vpi.value="";
     $("appShell").hidden=true; $("staffScreen").hidden=true; $("loginScreen").hidden=false;
@@ -1338,7 +1471,7 @@
     patientGuest:[["clinics","العيادات"],["screen","شاشة الانتظار"]],
     patient:[["clinics","العيادات"],["patient","حجز دور"],["mybookings","حجوزاتي"],["screen","شاشة الانتظار"]],
     secretary:[["secretary","لوحة السكرتيرة"],["secbook","حجز لزائر"],["secsettings","إعدادات اليوم"],["screen","شاشة الانتظار"]],
-    doctor:[["doctor","لوحة الدكتور"],["docbookings","حجوزات اليوم"],["docsettings","إعدادات اليوم"],["docperms","صلاحيات السكرتيرة"],["screen","شاشة الانتظار"]]
+    doctor:[["doctor","لوحة الدكتور"],["docbookings","حجوزات اليوم"],["docreports","التقارير"],["docsettings","إعدادات اليوم"],["docperms","صلاحيات السكرتيرة"],["screen","شاشة الانتظار"]]
   };
   function buildNav(){
     var nav=$("appNav"); nav.innerHTML="";
@@ -1366,6 +1499,13 @@
     if(state.role==="doctor" && v==="secretary") v="doctor";
     if(state.role==="doctor" && v==="secbook") v="doctor";
     if(state.role==="doctor" && v==="secsettings") v="docsettings";
+    /* Reports carry prices and revenue — doctor screens are reachable
+       only as the doctor, and secretary screens only as the secretary,
+       whatever view was requested. */
+    if(state.role!=="doctor" && (v==="doctor"||v==="docbookings"||v==="docreports"||v==="docsettings"||v==="docperms"))
+      v = state.role==="secretary" ? "secretary" : "clinics";
+    if(state.role!=="secretary" && (v==="secretary"||v==="secbook"||v==="secsettings"))
+      v = state.role==="doctor" ? "doctor" : "clinics";
     if(state.view==="secretary" && v!=="secretary"){ state.secHighlight={}; clearSecHighlightTimer(); }
     state.view=v;
     document.querySelectorAll(".view").forEach(function(x){ x.classList.remove("active"); });
@@ -1509,12 +1649,12 @@
     var offset=(typeof day==="number"?day:(day==="tomorrow"?1:0));
     if(spotsLeftDay(cid, offset)<=0){
       if(wlSpotsLeftDay(cid, offset)<=0) return {error:"قائمة الانتظار اكتملت كمان لليوم ده ("+dayLabel(offset)+")."};
-      var wp={ num:0, name:name, type:type, clinic:cid, status:"waitlist", phone:phone, bookerPhone:bookerPhone, patientPhone:patientPhone, dayOffset:offset, id:nextUid(), unseen:!bySecretary, verified:!!bySecretary };
+      var wp={ num:0, name:name, type:type, clinic:cid, status:"waitlist", phone:phone, bookerPhone:bookerPhone, patientPhone:patientPhone, dayOffset:offset, date:dateKey(dayDate(offset)), createdAt:Date.now(), id:nextUid(), unseen:!bySecretary, verified:!!bySecretary };
       queue.items.push(wp);
       return { waitlist:true, pos:waitlistOfDay(cid, offset).length, dayOffset:offset, id:wp.id };
     }
     var ahead = waitingDay(cid, offset).length + (offset===0 && inroom(cid)?1:0);
-    var p={ num:queue.next++, name:name, type:type, clinic:cid, status:"waiting", phone:phone, bookerPhone:bookerPhone, patientPhone:patientPhone, dayOffset:offset, id:nextUid(), unseen:!bySecretary, verified:!!bySecretary };
+    var p={ num:queue.next++, name:name, type:type, clinic:cid, status:"waiting", phone:phone, bookerPhone:bookerPhone, patientPhone:patientPhone, dayOffset:offset, date:dateKey(dayDate(offset)), createdAt:Date.now(), id:nextUid(), unseen:!bySecretary, verified:!!bySecretary };
     queue.items.push(p);
     return { booked:true, num:p.num, ahead:ahead, dayOffset:offset, id:p.id };
   }
@@ -1975,6 +2115,24 @@
     var sCap=state.settings[cid], bcCap=bookedCount(cid);
     $("capLine").innerHTML="<span>حجوزات النهاردة: "+arNum(bcCap)+" من "+arNum(sCap.capacity)+"</span><span>"+(spotsLeft(cid)>0 ? "فاضل "+arNum(spotsLeft(cid))+" مكان" : "اكتملت — الجديد بيروح قائمة الانتظار")+"</span>";
     var capFill=$("capFill"); capFill.style.width=Math.min(100,Math.round(bcCap/sCap.capacity*100))+"%"; capFill.className="fill"+(spotsLeft(cid)<=0?" full":"");
+    /* Visit prices, view-only for the secretary so she can charge by
+       them. Rendered only for the secretary role — the visitor never
+       sees prices anywhere. */
+    var pricesStrip=$("secPricesStrip");
+    if(pricesStrip){
+      if(state.role==="secretary"){
+        var prSec=pricesOf(cid);
+        pricesStrip.className="prices-strip show";
+        pricesStrip.innerHTML='<b>أسعار الكشف:</b>'+
+          '<span class="pitem">كشف <b>'+fmtMoney(prSec.kashf)+'</b></span>'+
+          '<span class="pitem">إعادة / متابعة <b>'+fmtMoney(prSec.esteshara)+'</b></span>'+
+          '<span class="pitem">كشف مستعجل <b>'+fmtMoney(prSec.mosta3gel)+'</b></span>'+
+          '<span style="color:var(--muted);font-size:12px">الدكتور هو اللي بيحددها — للعرض فقط</span>';
+      } else {
+        pricesStrip.className="prices-strip";
+        pricesStrip.innerHTML="";
+      }
+    }
     var ns=$("nowServing");
     if(cur){
       ns.classList.add("show");
@@ -2118,7 +2276,8 @@
 
   function renderSecretarySettings(cid){
     var s=state.settings[cid], perms=s.perms;
-    var sig=cid+"|"+perms.schedule+perms.capacity+perms.waitlist+perms.bookingDays+perms.offDays+perms.urgent+"|"+s.open+s.close+s.capacity+s.waitlistMax+s.bookingDays+"|"+(s.offDays||[]).slice().sort().join(",")+"|"+(s.allowUrgent!==false)+"|"+state.role;
+    var prSig=pricesOf(cid);
+    var sig=cid+"|"+perms.schedule+perms.capacity+perms.waitlist+perms.bookingDays+perms.offDays+perms.urgent+"|"+s.open+s.close+s.capacity+s.waitlistMax+s.bookingDays+"|"+(s.offDays||[]).slice().sort().join(",")+"|"+(s.allowUrgent!==false)+"|"+prSig.kashf+"/"+prSig.esteshara+"/"+prSig.mosta3gel+"|"+state.role;
     if(sig===secSig && $("secSettingsBody").innerHTML) return;
     secSig=sig;
     var anyOpen = perms.schedule || perms.capacity || perms.waitlist || perms.bookingDays || perms.offDays || perms.urgent;
@@ -2150,6 +2309,17 @@
       '</div>'+
       (perms.urgent ? '' : '<div style="font-size:11.5px;color:var(--amber);font-weight:600;margin-top:2px">التحكم فيه مقفول من الدكتور — للعرض فقط</div>')+
       '</div>'+
+      (state.role==="secretary"
+        ? '<div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px">'+
+          '<span class="flabel" style="margin-top:0">أسعار الكشف</span>'+
+          '<div class="set-grid">'+
+          '<div class="set-field"><label>سعر الكشف</label><input type="text" value="'+fmtMoney(prSig.kashf)+'" disabled></div>'+
+          '<div class="set-field"><label>سعر الإعادة / المتابعة</label><input type="text" value="'+fmtMoney(prSig.esteshara)+'" disabled></div>'+
+          '<div class="set-field"><label>سعر الكشف المستعجل</label><input type="text" value="'+fmtMoney(prSig.mosta3gel)+'" disabled></div>'+
+          '</div>'+
+          '<div style="font-size:11.5px;color:var(--amber);font-weight:600;margin-top:4px">الدكتور هو اللي بيحدد الأسعار — للعرض فقط</div>'+
+          '</div>'
+        : '')+
       (anyOpen ? '<button class="save-btn" id="secSaveSettings" type="button">حفظ التعديلات</button>' : '<div class="locked-box" style="margin-top:12px">مفيش إعدادات مفتوحة لك للتعديل. لو محتاجة تغيّري حاجة، اطلبي من الدكتور يفتحها من لوحته.</div>');
     var secOffBox=$("secOffChips");
     if(secOffBox){
@@ -2256,6 +2426,8 @@
     var onDocClinic=function(nc){ state.docClinic=nc; docPopulatedFor=null; renderAll(false); };
     if(state.myClinic){ lockedClinicChip("docClinicChips", cid); lockedClinicChip("docBookClinicChips", cid); lockedClinicChip("docSetClinicChips", cid); lockedClinicChip("docPermClinicChips", cid); }
     else { renderChipGroup("docClinicChips", cid, onDocClinic); renderChipGroup("docBookClinicChips", cid, onDocClinic); renderChipGroup("docSetClinicChips", cid, onDocClinic); renderChipGroup("docPermClinicChips", cid, onDocClinic); }
+    /* The reports clinic chips are rendered by renderDoctorReports(),
+       which only runs its body for the doctor role. */
     var c=CLINICS[cid], s=state.settings[cid], st=bookingStatus(cid);
     var cur=inroom(cid), w=waiting(cid), wl=waitlistOf(cid), bc=bookedCount(cid);
     $("dDocName").textContent=c.doc+" — "+c.spec;
@@ -2320,6 +2492,14 @@
     if(docPopulatedFor!==cid){
       $("setOpen").value=s.open; $("setClose").value=s.close;
       $("setCap").value=s.capacity; $("setWl").value=s.waitlistMax; $("setDays").value=s.bookingDays||2;
+      /* Prices are filled in only on the doctor's own screens — for any
+         other role the inputs stay empty. */
+      if(state.role==="doctor"){
+        var pr=pricesOf(cid);
+        $("priceKashf").value=pr.kashf; $("priceEsteshara").value=pr.esteshara; $("priceMosta3gel").value=pr.mosta3gel;
+      } else {
+        $("priceKashf").value=""; $("priceEsteshara").value=""; $("priceMosta3gel").value="";
+      }
       docPopulatedFor=cid;
     }
   }
@@ -2417,6 +2597,292 @@
     });
   }
 
+  /* ================= Prices + doctor reports =================
+     Prices live in each clinic's settings (shared state), are edited by
+     the doctor only, and are shown to the doctor and the secretary only —
+     no visitor screen (booking, ticket, my bookings, waiting screen)
+     renders them. Reports group the clinic's bookings by their
+     appointment date: daily (one chosen day), weekly (Saturday–Friday
+     week of a chosen day, one row per day), monthly (chosen month, one
+     row per week of the month: ١–٧، ٨–١٤، ١٥–٢١، ٢٢–٢٨، ٢٩–آخر الشهر).
+     Revenue = bookings actually seen (status done) × the current price
+     of their type; missed and cancelled bookings never count. */
+  function pricesOf(cid){
+    var s=state.settings[cid], def=DEFAULT_PRICES[cid]||{kashf:0,esteshara:0,mosta3gel:0};
+    var pr=(s && s.prices) || {};
+    return {
+      kashf:     typeof pr.kashf==="number"     ? pr.kashf     : def.kashf,
+      esteshara: typeof pr.esteshara==="number" ? pr.esteshara : def.esteshara,
+      mosta3gel: typeof pr.mosta3gel==="number" ? pr.mosta3gel : def.mosta3gel
+    };
+  }
+  function fmtMoney(n){
+    var v=Math.round(n*100)/100;
+    var txt=(v%1===0) ? String(v) : v.toFixed(2);
+    var parts=txt.split(".");
+    parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");
+    return arNum(parts.join("."))+" ج";
+  }
+  function parseDateKey(k){
+    var p=String(k||"").split("-");
+    if(p.length!==3) return null;
+    var d=new Date(+p[0], (+p[1])-1, +p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function addDays(d,n){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x; }
+  function fmtDateAr(d){
+    try{ return d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); }
+    catch(e){ return arNum(d.getDate())+"/"+arNum(d.getMonth()+1)+"/"+arNum(d.getFullYear()); }
+  }
+  function fmtDateShortAr(d){
+    try{ return d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}); }
+    catch(e){ return arNum(d.getDate())+"/"+arNum(d.getMonth()+1); }
+  }
+  function fmtHourAr(h){
+    var h12=h%12; if(h12===0) h12=12;
+    return arNum(h12)+" "+(h<12?"ص":"م");
+  }
+  function bookingDateKey(p){ return p.date || dateKey(dayDate(itemDayOffset(p))); }
+  function bookingSeq(p){
+    var n=parseInt(String(p.id||"").replace(/\D/g,""),10);
+    return isNaN(n) ? 0 : n;
+  }
+  function reportStats(cid, startKey, endKey){
+    var prices=pricesOf(cid);
+    var items=q(cid).items.filter(function(p){
+      var dk=bookingDateKey(p);
+      return dk>=startKey && dk<=endKey;
+    });
+    var st={ total:items.length, done:0, noshow:0, cancelled:0, waitlist:0, inQueue:0,
+      byType:{kashf:0,esteshara:0,mosta3gel:0}, doneByType:{kashf:0,esteshara:0,mosta3gel:0},
+      revenue:0, revenueByType:{kashf:0,esteshara:0,mosta3gel:0},
+      newCount:0, followCount:0, peakHour:null, peakCount:0, noshowRate:null };
+    var hourCounts={};
+    items.forEach(function(p){
+      if(st.byType[p.type]!==undefined) st.byType[p.type]++;
+      if(p.status==="done"){
+        st.done++;
+        if(st.doneByType[p.type]!==undefined){
+          st.doneByType[p.type]++;
+          st.revenueByType[p.type]+=prices[p.type];
+          st.revenue+=prices[p.type];
+        }
+      }
+      else if(p.status==="noshow") st.noshow++;
+      else if(p.status==="cancelled") st.cancelled++;
+      else if(p.status==="waitlist") st.waitlist++;
+      else st.inQueue++; /* waiting + inroom */
+      if(p.status!=="cancelled" && typeof p.createdAt==="number"){
+        var h=new Date(p.createdAt).getHours();
+        hourCounts[h]=(hourCounts[h]||0)+1;
+      }
+    });
+    Object.keys(hourCounts).forEach(function(h){
+      if(hourCounts[h]>st.peakCount){ st.peakCount=hourCounts[h]; st.peakHour=+h; }
+    });
+    var due=st.total-st.cancelled-st.waitlist;
+    if(due>0) st.noshowRate=Math.round(st.noshow/due*100);
+    /* جدد vs متابعين: a follow-up is a booking whose phone already booked
+       in this clinic before (earlier date, or earlier in the same day).
+       Bookings with no phone (the demo seeds) fall back to visit type:
+       «استشارة / متابعة» counts as a follow-up, the rest as new.
+       Cancelled bookings count in neither. */
+    var all=q(cid).items.filter(function(p){ return p.status!=="cancelled"; });
+    items.forEach(function(p){
+      if(p.status==="cancelled") return;
+      var phone=normPhone(p.patientPhone||p.phone||p.bookerPhone);
+      var isFollow;
+      if(phone){
+        isFollow=all.some(function(o){
+          if(o===p) return false;
+          if(normPhone(o.patientPhone||o.phone||o.bookerPhone)!==phone) return false;
+          var od=bookingDateKey(o), pd=bookingDateKey(p);
+          return od<pd || (od===pd && bookingSeq(o)<bookingSeq(p));
+        });
+      } else {
+        isFollow=(p.type==="esteshara");
+      }
+      if(isFollow) st.followCount++; else st.newCount++;
+    });
+    return st;
+  }
+  function repStatBox(value,label,cls,bCls){
+    return '<div class="rep-stat'+(cls?" "+cls:"")+'"><b'+(bCls?' class="'+bCls+'"':"")+'>'+value+'</b><span>'+label+'</span></div>';
+  }
+  function repSummaryHtml(st, extraBoxes){
+    return '<div class="rep-grid">'+
+      repStatBox(arNum(st.total),"إجمالي الحجوزات")+
+      repStatBox(arNum(st.done),"اللي اتكشفوا")+
+      repStatBox(arNum(st.noshow),"اللي فاتهم الدور")+
+      repStatBox(arNum(st.cancelled),"الملغي")+
+      repStatBox(arNum(st.waitlist),"قايمة الانتظار")+
+      repStatBox(arNum(st.inQueue),"لسه في الدور")+
+      (extraBoxes||"")+
+      repStatBox(fmtMoney(st.revenue),"الإيراد","money")+
+      '</div>';
+  }
+  function repTypeHtml(st){
+    var rows=[["kashf","كشف"],["esteshara","إعادة / استشارة"],["mosta3gel","كشف مستعجل"]];
+    var html='<div class="section-block"><h3>التوزيع حسب النوع</h3><p>كل حجوزات الفترة متقسمة حسب نوع الزيارة.</p><div class="rep-dist">';
+    rows.forEach(function(r){
+      var n=st.byType[r[0]], pct=st.total?Math.round(n/st.total*100):0;
+      html+='<div class="rep-dist-row"><span class="dl">'+r[1]+'</span>'+
+        '<span class="track"><span class="fill" style="display:block;width:'+pct+'%"></span></span>'+
+        '<span class="dv">'+arNum(n)+' ('+arNum(pct)+'٪)</span></div>';
+    });
+    html+='</div>'+
+      '<p class="rep-note">جدد: <b>'+arNum(st.newCount)+'</b> · متابعين: <b>'+arNum(st.followCount)+'</b> — المتابع هو اللي حجز قبل كده في نفس العيادة بنفس الرقم، والحجز اللي من غير رقم بيتحسب من نوع زيارته. الملغي مش بيتحسب في الاتنين.</p></div>';
+    return html;
+  }
+  function repRevenueHtml(cid, st){
+    var prices=pricesOf(cid);
+    var rows=[["kashf","كشف"],["esteshara","إعادة / متابعة"],["mosta3gel","كشف مستعجل"]];
+    var html='<div class="section-block"><h3>الإيراد بالتفصيل</h3><p>اللي اتكشفوا فعلًا × سعر نوعهم الحالي — اللي فاتهم الدور والملغي مش بيتحسبوا.</p>';
+    rows.forEach(function(r){
+      html+='<div class="rep-rev-row"><span>'+r[1]+': '+arNum(st.doneByType[r[0]])+' × '+fmtMoney(prices[r[0]])+'</span>'+
+        '<span class="rv">'+fmtMoney(st.revenueByType[r[0]])+'</span></div>';
+    });
+    html+='<div class="rep-rev-row"><span><b>إجمالي الإيراد</b></span><span class="rv">'+fmtMoney(st.revenue)+'</span></div></div>';
+    return html;
+  }
+  function repRowHtml(title, st, isToday){
+    return '<div class="rep-row'+(isToday?" today":"")+'"><div class="rt">'+title+'</div><div class="rm">'+
+      '<span>إجمالي <b>'+arNum(st.total)+'</b></span>'+
+      '<span>اتكشفوا <b>'+arNum(st.done)+'</b></span>'+
+      '<span>فاتهم الدور <b>'+arNum(st.noshow)+'</b></span>'+
+      '<span>ملغي <b>'+arNum(st.cancelled)+'</b></span>'+
+      '<span>قايمة انتظار <b>'+arNum(st.waitlist)+'</b></span>'+
+      '<span>كشف <b>'+arNum(st.byType.kashf)+'</b></span>'+
+      '<span>إعادة <b>'+arNum(st.byType.esteshara)+'</b></span>'+
+      '<span>مستعجل <b>'+arNum(st.byType.mosta3gel)+'</b></span>'+
+      '<span>الإيراد <b>'+fmtMoney(st.revenue)+'</b></span>'+
+      '</div></div>';
+  }
+  function renderDoctorReports(){
+    var body=$("repBody"); if(!body) return;
+    if(state.role!=="doctor"){ body.innerHTML=""; return; }
+    if(state.myClinic) state.docClinic=state.myClinic;
+    var cid=state.docClinic;
+    if(state.myClinic) lockedClinicChip("docReportClinicChips", cid);
+    else renderChipGroup("docReportClinicChips", cid, function(nc){ state.docClinic=nc; docPopulatedFor=null; renderAll(false); });
+    var today=new Date(), todayKey=dateKey(today);
+    if(!state.reportDate || !parseDateKey(state.reportDate)) state.reportDate=todayKey;
+    if(!state.reportMonth || !/^\d{4}-\d{2}$/.test(state.reportMonth))
+      state.reportMonth=todayKey.slice(0,7);
+    document.querySelectorAll("#repPeriodChips .chip").forEach(function(ch){
+      ch.setAttribute("aria-pressed", ch.getAttribute("data-period")===state.reportPeriod?"true":"false");
+    });
+    var dateField=$("repDateField"), monthField=$("repMonthField");
+    if(dateField) dateField.hidden=(state.reportPeriod==="monthly");
+    if(monthField) monthField.hidden=(state.reportPeriod!=="monthly");
+    var dl=$("repDateLabel");
+    if(dl) dl.textContent = state.reportPeriod==="weekly" ? "اختار أي يوم في الأسبوع" : "اختار اليوم";
+    var dateInput=$("repDate"), monthInput=$("repMonth");
+    if(dateInput && document.activeElement!==dateInput) dateInput.value=state.reportDate;
+    if(monthInput && document.activeElement!==monthInput) monthInput.value=state.reportMonth;
+
+    var c=CLINICS[cid], period=state.reportPeriod;
+    var startKey, endKey, title, rangeLabel, rowsHtml="", extraBoxes="";
+    if(period==="daily"){
+      var d=parseDateKey(state.reportDate);
+      startKey=endKey=state.reportDate;
+      title="تقرير يومي";
+      rangeLabel=fmtDateAr(d)+(state.reportDate===todayKey?" (النهاردة)":"");
+      var stD=reportStats(cid,startKey,endKey);
+      extraBoxes=repStatBox(
+        stD.peakHour===null ? "—" : fmtHourAr(stD.peakHour)+" – "+fmtHourAr((stD.peakHour+1)%24),
+        "أكتر ساعة زحمة في الحجز"+(stD.peakHour===null?"":" ("+arNum(stD.peakCount)+" حجز)"));
+      var htmlD='<div class="rep-head"><b>'+title+' — '+esc(c.doc)+' ('+esc(c.spec)+')</b><span>'+rangeLabel+' · تاريخ الإصدار: '+fmtDateAr(today)+'</span></div>';
+      if(stD.total===0) htmlD+='<div class="empty">مفيش حجوزات مسجلة في اليوم ده.</div>';
+      htmlD+=repSummaryHtml(stD, extraBoxes)+repTypeHtml(stD)+repRevenueHtml(cid,stD);
+      body.innerHTML=htmlD;
+      return;
+    }
+    if(period==="weekly"){
+      var wd=parseDateKey(state.reportDate);
+      var sinceSat=(wd.getDay()+1)%7; /* week runs Saturday–Friday */
+      var wStart=addDays(wd,-sinceSat), wEnd=addDays(wStart,6);
+      startKey=dateKey(wStart); endKey=dateKey(wEnd);
+      title="تقرير أسبوعي";
+      rangeLabel="من "+fmtDateShortAr(wStart)+" لـ "+fmtDateShortAr(wEnd);
+      var busiest=null;
+      for(var i=0;i<7;i++){
+        var day=addDays(wStart,i), dk=dateKey(day);
+        var stDay=reportStats(cid,dk,dk);
+        if(stDay.total>0 && (!busiest || stDay.total>busiest.total))
+          busiest={ label:fmtDateShortAr(day), total:stDay.total };
+        rowsHtml+=repRowHtml(fmtDateShortAr(day)+(dk===todayKey?" (النهاردة)":""), stDay, dk===todayKey);
+      }
+      var stW=reportStats(cid,startKey,endKey);
+      extraBoxes=
+        repStatBox(busiest?esc(busiest.label):"—","أنشط يوم"+(busiest?" ("+arNum(busiest.total)+" حجز)":""),null,"small")+
+        repStatBox(stW.noshowRate===null?"—":arNum(stW.noshowRate)+"٪","نسبة اللي فاتهم الدور")+
+        repStatBox(stW.peakHour===null?"—":fmtHourAr(stW.peakHour)+" – "+fmtHourAr((stW.peakHour+1)%24),
+          "أكتر ساعة زحمة في الحجز"+(stW.peakHour===null?"":" ("+arNum(stW.peakCount)+" حجز)"));
+      body.innerHTML='<div class="rep-head"><b>'+title+' — '+esc(c.doc)+' ('+esc(c.spec)+')</b><span>'+rangeLabel+' · تاريخ الإصدار: '+fmtDateAr(today)+'</span></div>'+
+        (stW.total===0?'<div class="empty">مفيش حجوزات مسجلة في الأسبوع ده.</div>':"")+
+        repSummaryHtml(stW, extraBoxes)+
+        '<div class="section-block"><h3>أيام الأسبوع</h3><p>نفس الأرقام لكل يوم لوحده، من السبت للجمعة. نسبة اللي فاتهم الدور بتتحسب من حجوزات الدور (من غير الملغي وقايمة الانتظار).</p><div class="rep-rows">'+rowsHtml+'</div></div>'+
+        repTypeHtml(stW)+repRevenueHtml(cid,stW);
+      return;
+    }
+    /* monthly */
+    var mp=state.reportMonth.split("-"), my=+mp[0], mm=+mp[1];
+    var mStart=new Date(my,mm-1,1), mEnd=new Date(my,mm,0);
+    startKey=dateKey(mStart); endKey=dateKey(mEnd);
+    title="تقرير شهري";
+    try{ rangeLabel=mStart.toLocaleDateString("ar-EG",{month:"long",year:"numeric"}); }
+    catch(e){ rangeLabel=arNum(mm)+"/"+arNum(my); }
+    var weekNames=["الأسبوع الأول","الأسبوع التاني","الأسبوع التالت","الأسبوع الرابع","الأسبوع الخامس"];
+    var busiestWeek=null, wi=0;
+    for(var first=1; first<=mEnd.getDate(); first+=7, wi++){
+      var last=Math.min(first+6, mEnd.getDate());
+      var wkStart=new Date(my,mm-1,first), wkEnd=new Date(my,mm-1,last);
+      var stWk=reportStats(cid,dateKey(wkStart),dateKey(wkEnd));
+      var wkLabel=weekNames[wi]+" ("+arNum(first)+"–"+arNum(last)+" "+rangeLabel.split(" ")[0]+")";
+      if(stWk.total>0 && (!busiestWeek || stWk.total>busiestWeek.total))
+        busiestWeek={ label:wkLabel, total:stWk.total };
+      rowsHtml+=repRowHtml(wkLabel, stWk, todayKey>=dateKey(wkStart) && todayKey<=dateKey(wkEnd));
+    }
+    var stM=reportStats(cid,startKey,endKey);
+    extraBoxes=
+      repStatBox(busiestWeek?esc(busiestWeek.label):"—","أنشط أسبوع"+(busiestWeek?" ("+arNum(busiestWeek.total)+" حجز)":""),null,"small")+
+      repStatBox(stM.noshowRate===null?"—":arNum(stM.noshowRate)+"٪","نسبة اللي فاتهم الدور")+
+      repStatBox(stM.peakHour===null?"—":fmtHourAr(stM.peakHour)+" – "+fmtHourAr((stM.peakHour+1)%24),
+        "أكتر ساعة زحمة في الحجز"+(stM.peakHour===null?"":" ("+arNum(stM.peakCount)+" حجز)"));
+    body.innerHTML='<div class="rep-head"><b>'+title+' — '+esc(c.doc)+' ('+esc(c.spec)+')</b><span>'+rangeLabel+' · تاريخ الإصدار: '+fmtDateAr(today)+'</span></div>'+
+      (stM.total===0?'<div class="empty">مفيش حجوزات مسجلة في الشهر ده.</div>':"")+
+      repSummaryHtml(stM, extraBoxes)+
+      '<div class="section-block"><h3>أسابيع الشهر</h3><p>نفس الأرقام مجمعة لكل أسبوع في الشهر (١–٧، ٨–١٤، ١٥–٢١، ٢٢–٢٨، ٢٩–آخر الشهر).</p><div class="rep-rows">'+rowsHtml+'</div></div>'+
+      repTypeHtml(stM)+repRevenueHtml(cid,stM);
+  }
+  document.querySelectorAll("#repPeriodChips .chip").forEach(function(ch){
+    ch.addEventListener("click",function(){
+      state.reportPeriod=ch.getAttribute("data-period");
+      renderAll(false);
+    });
+  });
+  $("repDate").addEventListener("change",function(){
+    if(parseDateKey(this.value)){ state.reportDate=this.value; renderAll(false); }
+  });
+  $("repMonth").addEventListener("change",function(){
+    if(/^\d{4}-\d{2}$/.test(this.value)){ state.reportMonth=this.value; renderAll(false); }
+  });
+  $("repPrintBtn").addEventListener("click",function(){ window.print(); });
+  $("savePrices").addEventListener("click",function(){
+    var cid=state.docClinic, s=state.settings[cid];
+    var vals={ kashf:parseFloat($("priceKashf").value),
+               esteshara:parseFloat($("priceEsteshara").value),
+               mosta3gel:parseFloat($("priceMosta3gel").value) };
+    var bad=["kashf","esteshara","mosta3gel"].some(function(t){ return isNaN(vals[t]) || vals[t]<0; });
+    if(bad){ toast("اكتب الأسعار الثلاثة بأرقام صحيحة — صفر أو أكتر"); return; }
+    s.prices=vals;
+    s.lastEditBy="الدكتور";
+    docPopulatedFor=null; secSig=""; secPopulatedFor=null;
+    toast("اتحفظت أسعار "+CLINICS[cid].doc+" — وبقت ظاهرة عند السكرتيرة");
+    renderAll(false);
+  });
+
   function renderAll(){
     checkSecretaryNotifications();
     /* A simulated incoming call lives only while its booking still awaits
@@ -2438,6 +2904,7 @@
     renderScreen();
     renderDoctor();
     renderDoctorBookings();
+    renderDoctorReports();
     updateNavBadge();
     saveShared();
     saveSession();
