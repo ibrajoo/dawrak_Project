@@ -10,30 +10,32 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-
   :root{
-    --bg:#f7f8f9; --surface:#ffffff; --surface2:#f3f5f7; --ink:#17202a; --muted:#6b7684;
-    --line:#e6e9ec; --line-strong:#d4d9de;
-    --brand:#2563eb; --brand-dark:#1d4ed8; --brand-soft:#eef4ff; --ring:rgba(37,99,235,.14);
-    --green:#15803d; --green-soft:#f0fdf4; --green-line:#bbf7d0;
-    --amber:#92400e; --amber-soft:#fffbeb; --amber-line:#fde68a;
-    --red:#b91c1c; --red-soft:#fef2f2; --red-line:#fecaca;
-    --radius:10px;
+    --bg:#f3f7f7; --surface:#ffffff; --surface2:#f2f6f6; --ink:#1f2d38; --muted:#6d7d88;
+    --line:#e3ebec; --line-strong:#cfdcde;
+    --brand:#07998c; --brand-dark:#067a6f; --brand-soft:#dcf2ef; --brand-line:#a9ddd6; --ring:rgba(7,153,140,.16);
+    --green:#178a4c; --green-soft:#e6f6ec; --green-line:#b7e4c7;
+    --amber:#9a6206; --amber-soft:#fdf3e0; --amber-line:#f3d9a4;
+    --red:#c22e2e; --red-soft:#fdeeee; --red-line:#f5c6c6;
+    --rose-soft:#fdeef2; --rose-line:#f6cdd9; --rose:#b83a5e;
+    --blue-soft:#e8f1fd; --blue-line:#c3d9f7; --blue:#2563b8;
+    --radius:12px;
     color-scheme: light;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:15.5px;-webkit-font-smoothing:antialiased}
   button,input,select{font-family:inherit}
   button{cursor:pointer;min-height:44px}
-  button:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
   .mono{font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  [hidden]{display:none!important}
 
-  /* ===== Login ===== */
-  .login-wrap{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 16px 36px;background:#fff}
-  .login-topbar{width:100%;display:flex;margin-bottom:18px}
+  /* ===== Login / entry screens ===== */
+  .login-wrap{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 16px 36px;background:var(--bg)}
+  .login-topbar{width:100%;max-width:1040px;display:flex;margin-bottom:18px}
   .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
-  .staff-entry-btn{background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px 18px;font-weight:600;font-size:14px;color:var(--brand);min-height:42px}
-  .staff-entry-btn:hover{background:var(--brand-soft);border-color:#c7dbff}
+  .staff-entry-btn{background:#fff;border:1px solid var(--brand-line);border-radius:var(--radius);padding:8px 18px;font-weight:600;font-size:14px;color:var(--brand-dark);min-height:42px}
+  .staff-entry-btn:hover{background:var(--brand-soft)}
   .demo-reset-btn{background:#fff;border:1px solid var(--red-line);border-radius:var(--radius);padding:6px 14px;font-weight:600;font-size:13.5px;color:var(--red);min-height:40px}
   .demo-reset-btn:hover{background:var(--red-soft)}
   .sync-pill{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:500;color:var(--muted);min-height:40px;white-space:nowrap}
@@ -46,74 +48,121 @@
   .reset-actions button{flex:1;border-radius:var(--radius);font-size:15px;font-weight:600;padding:11px;min-height:46px}
   .reset-yes{background:var(--red);color:#fff;border:1px solid var(--red)}
   .reset-no{background:#fff;color:var(--ink);border:1px solid var(--line-strong)}
-  .login-box{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 0 2px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05)}
-  .login-head{padding:24px 26px 0;text-align:center}
-  .login-head .sys{font-size:12.5px;color:var(--brand);font-weight:600;background:var(--brand-soft);display:inline-block;padding:3px 12px;border-radius:999px}
+  .login-box{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:6px 0 2px;box-shadow:0 2px 6px rgba(18,60,56,.05),0 16px 40px rgba(18,60,56,.08)}
+  .login-head{padding:28px 26px 0;text-align:center}
+  .login-logo{width:58px;height:58px;margin:0 auto 12px;background:var(--brand);border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff}
+  .login-head .sys{font-size:12.5px;color:var(--brand-dark);font-weight:600;background:var(--brand-soft);display:inline-block;padding:3px 12px;border-radius:999px}
   .login-head h1{font-size:24px;margin:12px 0 4px;font-weight:700;letter-spacing:-.2px}
   .login-head p{margin:0;color:var(--muted);font-size:14px}
   .login-body{padding:20px 26px 24px}
   .role-list{display:flex;flex-direction:column;gap:8px}
-  .role-opt{display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px;text-align:right;color:var(--ink);transition:border-color .15s,background .15s}
+  .role-opt{display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;text-align:right;color:var(--ink);transition:border-color .15s,background .15s}
   .role-opt .dot{width:18px;height:18px;flex:none;border:2px solid var(--line-strong);border-radius:50%;position:relative}
-  .role-opt[aria-pressed="true"]{background:var(--brand-soft);border-color:#c7dbff}
+  .role-opt[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand-line)}
   .role-opt[aria-pressed="true"] .dot{border-color:var(--brand)}
   .role-opt[aria-pressed="true"] .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--brand)}
-  .role-opt b{font-size:15.5px;display:block;line-height:1.35}
+  .role-opt b{font-size:15.5px;display:block;line-height:1.35;color:var(--ink)}
   .role-opt span{font-size:12.5px;color:var(--muted);display:block;line-height:1.45}
-  .role-opt b{color:var(--ink)}
   .pin-area{margin-top:16px}
   .pin-area label,.patient-note-label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
   .pin-area input{width:100%;border:1px solid var(--line-strong);border-radius:var(--radius);padding:11px 12px;font-size:17px;background:var(--surface);color:var(--ink);letter-spacing:2px}
   .pin-area input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
   .login-err{display:none;margin-top:12px;background:var(--red-soft);color:var(--red);border:1px solid var(--red-line);border-radius:var(--radius);padding:9px 12px;font-size:13.5px;font-weight:600}
   .login-err.show{display:block}
-  .login-btn{width:100%;margin-top:16px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);font-size:16px;font-weight:600;padding:12px}
+  .login-btn{width:100%;margin-top:16px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);font-size:16px;font-weight:700;padding:13px}
   .login-btn:hover{background:var(--brand-dark)}
-  .guest-link{display:block;width:100%;margin-top:8px;background:none;border:none;color:var(--brand);font-weight:600;font-size:14px;text-decoration:underline;min-height:40px}
+  .guest-link{display:block;width:100%;margin-top:8px;background:none;border:none;color:var(--brand-dark);font-weight:600;font-size:14px;text-decoration:underline;min-height:40px}
+  .admin-link{margin-top:18px;background:none;border:none;color:#9aa8b1;font-size:12.5px;font-weight:500;text-decoration:underline;min-height:36px;padding:6px 10px}
+  .admin-link:hover{color:var(--muted)}
 
-  /* ===== App shell ===== */
-  .app-top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-  .app-top-in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .app-top .brand-name{font-weight:700;font-size:17px}
-  .app-top .brand-name span{color:var(--brand)}
-  .app-top .top-meta{font-size:12.5px;color:var(--muted)}
-  .app-top .spacer{flex:1}
-  .role-badge{font-size:12.5px;font-weight:600;border:1px solid var(--line);padding:4px 12px;border-radius:999px;background:var(--surface2);color:var(--muted)}
-  .logout-btn{background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:6px 14px;font-weight:600;font-size:13.5px;color:var(--ink);min-height:38px}
-  .logout-btn:hover{background:var(--surface2)}
-  .app-nav{max-width:1040px;margin:0 auto;padding:0 20px;display:flex;gap:4px;background:#fff;overflow-x:auto}
-  .nav-btn{border:none;background:none;border-bottom:2px solid transparent;padding:11px 14px 9px;font-size:14.5px;font-weight:500;color:var(--muted);white-space:nowrap;border-radius:0}
-  .nav-btn[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  /* ===== App shell: white sidebar + top search bar ===== */
+  #appShell{display:flex;min-height:100dvh;align-items:stretch}
+  .sidebar{width:248px;flex:none;background:#fff;border-inline-end:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px 14px;position:sticky;top:0;height:100dvh;z-index:40}
+  .side-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .brand-mark{width:42px;height:42px;flex:none;background:var(--brand);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff}
+  .side-brand .brand-name{font-weight:700;font-size:19px;line-height:1.25}
+  .side-brand .brand-sub{font-size:12px;color:var(--muted);line-height:1.3}
+  .drawer-close{display:none;margin-inline-start:auto;background:#fff;border:1px solid var(--line);border-radius:10px;width:40px;height:40px;min-height:40px;font-size:20px;line-height:1;color:var(--muted);padding:0}
+  .app-nav{display:flex;flex-direction:column;gap:4px}
+  .nav-btn{display:flex;align-items:center;gap:11px;border:none;background:none;border-radius:12px;padding:11px 13px;font-size:15px;font-weight:500;color:#3d4f5c;text-align:right;width:100%}
+  .nav-btn svg{flex:none;color:#8aa0a8}
+  .nav-btn:hover{background:var(--surface2)}
+  .nav-btn[aria-selected="true"]{background:var(--brand-soft);color:var(--brand-dark);font-weight:700}
+  .nav-btn[aria-selected="true"] svg{color:var(--brand)}
   .nav-btn:disabled{opacity:.4;cursor:not-allowed}
-  .wrap{max-width:1040px;margin:0 auto;padding:22px 20px 40px}
-  .view{display:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 1px 2px rgba(16,24,40,.03)}
+  .nav-badge{display:none;background:#dc2626;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-inline-start:auto;font-variant-numeric:tabular-nums;line-height:1.5}
+  .nav-badge.show{display:inline-block}
+  .side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:9px}
+  .role-badge{font-size:13px;font-weight:600;border:1px solid var(--line);padding:8px 13px;border-radius:12px;background:var(--surface2);color:#3d4f5c;text-align:center}
+  .logout-btn{background:#fff;border:1px solid var(--line-strong);border-radius:12px;padding:9px 14px;font-weight:600;font-size:14px;color:var(--ink);min-height:42px;width:100%}
+  .logout-btn:hover{background:var(--surface2)}
+  .drawer-backdrop{position:fixed;inset:0;background:rgba(23,38,44,.45);z-index:39}
+  .main-col{flex:1;min-width:0;display:flex;flex-direction:column}
+  .app-top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .app-top-in{max-width:1180px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .menu-btn{display:none;background:#fff;border:1px solid var(--line-strong);border-radius:11px;width:44px;height:44px;min-height:44px;padding:0;align-items:center;justify-content:center;color:var(--ink)}
+  .top-search{display:flex;align-items:center;gap:8px;flex:1;min-width:190px;max-width:460px;border:1px solid var(--line-strong);border-radius:999px;padding:0 15px;background:#fff;min-height:44px}
+  .top-search svg{flex:none;color:#8aa0a8}
+  .top-search input{flex:1;min-width:0;border:none;background:none;font-size:15px;color:var(--ink);padding:10px 0;min-height:42px}
+  .top-search input:focus{outline:none}
+  .top-search:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+  .app-top .spacer{flex:1}
+  .wrap{width:100%;max-width:1180px;margin:0 auto;padding:22px 20px 44px}
+  .view{display:none}
   .view.active{display:block}
-  @media(max-width:560px){.view{padding:18px 16px}.wrap{padding:14px 12px 32px}}
-  .view h2.vtitle{font-size:19px;margin:0 0 2px;font-weight:700}
+  .view h2.vtitle{font-size:23px;margin:0 0 2px;font-weight:700;letter-spacing:-.2px}
   .view .vsub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 1px 3px rgba(18,60,56,.04)}
+  @media(max-width:560px){.panel{padding:18px 16px}.wrap{padding:14px 12px 36px}.app-top-in{padding:10px 12px}}
 
-  label.flabel{display:block;font-weight:600;font-size:13px;margin:20px 0 8px;color:#374151}
+  /* Visitor / admin: sidebar becomes a top strip, no drawer */
+  #appShell[data-role="patient"],#appShell[data-role="admin"]{flex-direction:column}
+  #appShell[data-role="patient"] .sidebar,#appShell[data-role="admin"] .sidebar{width:auto;height:auto;position:static;flex-direction:row;align-items:center;gap:14px;padding:10px 20px;border-inline-end:none;border-bottom:1px solid var(--line)}
+  #appShell[data-role="patient"] .side-brand,#appShell[data-role="admin"] .side-brand{border-bottom:none;margin-bottom:0;padding:0}
+  #appShell[data-role="patient"] .app-nav,#appShell[data-role="admin"] .app-nav{flex-direction:row;flex-wrap:wrap;gap:4px}
+  #appShell[data-role="patient"] .nav-btn,#appShell[data-role="admin"] .nav-btn{width:auto;padding:9px 14px;border-radius:999px}
+  #appShell[data-role="patient"] .side-foot,#appShell[data-role="admin"] .side-foot{margin-top:0;margin-inline-start:auto;border-top:none;padding-top:0;flex-direction:row;align-items:center}
+  #appShell[data-role="patient"] .logout-btn,#appShell[data-role="admin"] .logout-btn{width:auto}
+  #appShell[data-role="patient"] .wrap{max-width:760px}
+  @media(max-width:640px){
+    #appShell[data-role="patient"] .sidebar,#appShell[data-role="admin"] .sidebar{flex-wrap:wrap;padding:10px 12px}
+    #appShell[data-role="patient"] .side-foot,#appShell[data-role="admin"] .side-foot{margin-inline-start:0}
+  }
+
+  /* Staff on mobile: sidebar is a drawer sliding from the right */
+  @media(max-width:900px){
+    #appShell[data-role="doctor"] .sidebar,#appShell[data-role="secretary"] .sidebar{
+      position:fixed;top:0;inset-inline-start:0;height:100dvh;width:min(300px,86vw);
+      transform:translateX(105%);transition:transform .25s ease;box-shadow:-12px 0 36px rgba(18,60,56,.16);
+      padding-bottom:max(14px,env(safe-area-inset-bottom,0px));
+    }
+    #appShell[data-role="doctor"] .sidebar.open,#appShell[data-role="secretary"] .sidebar.open{transform:translateX(0)}
+    #appShell[data-role="doctor"] .menu-btn,#appShell[data-role="secretary"] .menu-btn{display:inline-flex}
+    #appShell[data-role="doctor"] .drawer-close,#appShell[data-role="secretary"] .drawer-close{display:block}
+  }
+
+  /* ===== Forms & chips ===== */
+  label.flabel{display:block;font-weight:600;font-size:13px;margin:20px 0 8px;color:#37474f}
   label.flabel:first-child{margin-top:0}
-  span.flabel{display:block;font-weight:600;font-size:13px;margin:20px 0 8px;color:#374151}
+  span.flabel{display:block;font-weight:600;font-size:13px;margin:20px 0 8px;color:#37474f}
   .clinics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:560px){.clinics{grid-template-columns:1fr}}
-  .clinic{border:1px solid var(--line);border-radius:12px;padding:15px 16px;background:#fff;text-align:right;width:100%;color:var(--ink);transition:border-color .15s,background .15s}
+  .clinic{border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:#fff;text-align:right;width:100%;color:var(--ink);transition:border-color .15s,background .15s}
   .clinic:hover{border-color:var(--line-strong)}
-  .clinic[aria-pressed="true"]{background:var(--brand-soft);border-color:#c7dbff;box-shadow:inset 0 0 0 1px #c7dbff}
+  .clinic[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand-line);box-shadow:inset 0 0 0 1px var(--brand-line)}
   .clinic .doc{font-size:16px;font-weight:700}
-  .spec{font-size:11.5px;font-weight:600;background:var(--brand-soft);color:var(--brand);padding:2px 9px;border-radius:999px;margin-inline-start:6px;vertical-align:2px}
+  .spec{font-size:11.5px;font-weight:600;background:var(--brand-soft);color:var(--brand-dark);padding:2px 9px;border-radius:999px;margin-inline-start:6px;vertical-align:2px}
   .clinic .meta{color:var(--muted);font-size:12.5px;margin-top:3px}
-  .clinic .qcount{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;font-weight:500;color:#374151}
-  .clinic[aria-pressed="true"] .qcount{border-top-color:#dbe7ff}
+  .clinic .qcount{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;font-weight:500;color:#37474f}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:560px){.row2{grid-template-columns:1fr}}
-  .field input,.field select{width:100%;border:1px solid var(--line-strong);border-radius:var(--radius);padding:10px 12px;font-size:16px;background:#fff;color:var(--ink)}
-  .field input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+  .field input,.field select{width:100%;border:1px solid var(--line-strong);border-radius:var(--radius);padding:11px 12px;font-size:16px;background:#fff;color:var(--ink)}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
   .chips{display:flex;gap:8px;flex-wrap:wrap}
-  .chip{border:1px solid var(--line-strong);background:#fff;color:#374151;padding:8px 16px;font-size:14px;font-weight:500;min-height:42px;border-radius:999px}
-  .chip:hover{border-color:#b6bec7}
-  .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
-  .cta{width:100%;margin-top:22px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);font-size:16.5px;font-weight:600;padding:13px}
+  .chip{border:1px solid var(--line-strong);background:#fff;color:#37474f;padding:8px 16px;font-size:14px;font-weight:500;min-height:42px;border-radius:999px}
+  .chip:hover{border-color:#a9bcbf}
+  .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  .cta{width:100%;margin-top:22px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:14px;font-size:17px;font-weight:700;padding:14px}
   .cta:hover{background:var(--brand-dark)}
   .cta:disabled{opacity:.45;cursor:not-allowed}
   .err{display:none;background:var(--red-soft);color:var(--red);border:1px solid var(--red-line);border-radius:var(--radius);padding:9px 12px;font-weight:600;font-size:13.5px;margin-top:12px}
@@ -124,107 +173,113 @@
   .statusbar.full{background:var(--amber-soft);color:var(--amber);border-color:var(--amber-line)}
   .statusbar.closed{background:var(--red-soft);color:var(--red);border-color:var(--red-line)}
   .statusbar small{display:block;font-weight:400;font-size:12.5px;margin-top:2px}
-  .booker-note{border:1px solid var(--line);background:var(--surface2);border-radius:var(--radius);padding:10px 12px;font-size:13.5px;margin-top:12px;color:#374151}
+  .booker-note{border:1px solid var(--line);background:var(--surface2);border-radius:var(--radius);padding:10px 12px;font-size:13.5px;margin-top:12px;color:#37474f}
   .other-hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
 
-  /* Visitor clinic picker */
+  /* ===== Visitor clinic picker ===== */
   .clinic-list{display:flex;flex-direction:column;gap:12px}
-  .clinic-pick{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--ink);transition:border-color .15s,background .15s}
-  .clinic-pick:hover{border-color:var(--line-strong);background:var(--surface2)}
+  .clinic-pick{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--ink);transition:border-color .15s,background .15s;box-shadow:0 1px 3px rgba(18,60,56,.04)}
+  .clinic-pick:hover{border-color:var(--brand-line);background:#fbfefe}
+  .clinic-icon{width:52px;height:52px;flex:none;background:var(--brand);border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff}
   .clinic-pick .pick-main{flex:1;min-width:0}
   .clinic-pick .doc{font-size:16.5px;font-weight:700}
   .clinic-pick .meta{color:var(--muted);font-size:12.5px;margin-top:3px}
-  .clinic-pick .qcount{margin-top:8px;font-size:12.5px;font-weight:500;color:#374151}
-  .clinic-pick .pick-action{flex:none;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);padding:9px 16px;font-weight:600;font-size:14px;white-space:nowrap}
-  @media(max-width:560px){.clinic-pick{flex-direction:column;align-items:stretch}.clinic-pick .pick-action{text-align:center}}
-  .sel-clinic{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:13px 15px;flex-wrap:wrap}
+  .clinic-pick .qcount{margin-top:8px;font-size:12.5px;font-weight:600;color:var(--brand-dark)}
+  .clinic-pick .pick-action{flex:none;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);padding:10px 18px;font-weight:700;font-size:14px;white-space:nowrap}
+  @media(max-width:560px){.clinic-pick{flex-wrap:wrap}.clinic-pick .pick-action{width:100%;text-align:center}}
+  .sel-clinic{display:flex;align-items:center;gap:12px;border:1px solid var(--brand-line);background:var(--brand-soft);border-radius:14px;padding:13px 15px;flex-wrap:wrap}
   .sel-clinic .doc{font-weight:700;font-size:16px}
-  .sel-clinic .meta{color:var(--muted);font-size:12.5px;width:100%}
-  .change-btn{margin-inline-start:auto;background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:7px 14px;font-weight:600;font-size:13.5px;color:var(--brand);min-height:38px}
-  .change-btn:hover{background:var(--brand-soft)}
+  .sel-clinic .meta{color:#3d5a56;font-size:12.5px;width:100%}
+  .change-btn{margin-inline-start:auto;background:#fff;border:1px solid var(--brand-line);border-radius:var(--radius);padding:7px 14px;font-weight:600;font-size:13.5px;color:var(--brand-dark);min-height:38px}
+  .change-btn:hover{background:#fff}
 
-  /* Ticket — clean slip */
-  .ticket{display:none;margin-top:24px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:0;text-align:center;overflow:hidden}
+  /* ===== Ticket / waiting ===== */
+  .ticket{display:none;margin-top:24px;border:1px solid var(--line);border-radius:18px;background:#fff;padding:0;text-align:center;overflow:hidden}
   .ticket.show{display:block}
-  .ticket .thead{border-bottom:1px dashed var(--line-strong);padding:12px;font-size:12.5px;font-weight:500;color:var(--muted);background:var(--surface2)}
-  .ticket .tlabel{font-weight:600;color:var(--brand);font-size:13px;margin-top:18px}
-  .ticket .tnum{font-size:84px;font-weight:700;line-height:1.05;color:var(--ink)}
-  .ticket .tgrid{display:flex;margin:14px 20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+  .ticket .thead{border-bottom:1px dashed var(--line-strong);padding:12px;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface2)}
+  .ticket .tlabel{font-weight:600;color:var(--brand-dark);font-size:13px;margin-top:20px}
+  .ticket .tnum{width:168px;height:168px;margin:10px auto 4px;background:var(--brand-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:76px;font-weight:700;line-height:1;color:var(--brand-dark)}
+  .ticket .tgrid{display:flex;margin:16px 20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
   .ticket .tcell{flex:1;padding:0 6px}
   .ticket .tcell + .tcell{border-inline-start:1px solid var(--line)}
   .ticket .tcell b{display:block;font-size:16px}
   .ticket .tcell span{font-size:11.5px;color:var(--muted)}
   .ticket p.note{color:var(--muted);font-size:13px;margin:14px auto 0;max-width:440px;padding:0 16px}
-  .ticket .again{margin:16px 0 20px;background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px 18px;font-weight:600;font-size:14px;color:var(--ink)}
+  .ticket .again{margin:16px 4px 20px;background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px 18px;font-weight:600;font-size:14px;color:var(--ink)}
 
-  /* Secretary */
-  .stats{display:flex;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:0;flex-wrap:wrap;background:#fff}
-  .stat{flex:1;min-width:110px;padding:12px 14px;border-inline-end:1px solid var(--line)}
-  .stat:last-child{border-inline-end:none}
-  .stat b{font-size:23px;font-weight:700;line-height:1.15}
-  .stat span{font-size:12px;color:var(--muted);display:block}
-  .capbar{border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:11px 14px;margin-bottom:16px;background:#fff}
-  .capbar .capline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:7px}
-  .capbar .track{height:6px;background:var(--surface2);border-radius:999px;overflow:hidden}
+  /* ===== Stats cards (doctor + secretary) ===== */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+  @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+  .stat{border:1px solid var(--line);border-radius:16px;padding:15px 16px;background:#fff;box-shadow:0 1px 3px rgba(18,60,56,.04)}
+  .stat .sic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:8px;background:var(--brand-soft);color:var(--brand-dark)}
+  .stat b{font-size:30px;font-weight:700;line-height:1.15;display:block}
+  .stat span{font-size:13px;color:#3d4f5c;display:block;font-weight:600}
+  .stat.tint-teal{background:#eefaf8;border-color:var(--brand-line)} .stat.tint-teal b{color:var(--brand-dark)}
+  .stat.tint-amber{background:var(--amber-soft);border-color:var(--amber-line)} .stat.tint-amber .sic{background:#fbe8c4;color:var(--amber)} .stat.tint-amber b{color:#b97a08}
+  .stat.tint-green{background:var(--green-soft);border-color:var(--green-line)} .stat.tint-green .sic{background:#cdeed9;color:var(--green)} .stat.tint-green b{color:var(--green)}
+  .stat.tint-rose{background:var(--rose-soft);border-color:var(--rose-line)} .stat.tint-rose .sic{background:#f8d7e1;color:var(--rose)} .stat.tint-rose b{color:#c22e4e}
+  .stat.tint-blue{background:var(--blue-soft);border-color:var(--blue-line)} .stat.tint-blue .sic{background:#d3e4fa;color:var(--blue)} .stat.tint-blue b{color:var(--blue)}
+  .capbar{border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin-bottom:16px;background:#fff}
+  .capbar .capline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600}
+  .capbar .track{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden}
   .capbar .fill{height:100%;background:var(--brand);border-radius:999px}
   .capbar .fill.full{background:#d97706}
-  .nowserving{display:none;background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:12px 14px;font-weight:600;margin-bottom:12px;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+
+  /* ===== Secretary ===== */
+  .nowserving{display:none;background:var(--green-soft);border:1px solid var(--green-line);border-radius:16px;padding:13px 16px;font-weight:600;margin-bottom:12px;align-items:center;gap:10px;flex-wrap:wrap;font-size:14.5px}
   .nowserving.show{display:flex}
-  .nowserving .n{font-size:26px;font-weight:700;color:var(--green)}
-  .nowserving button{margin-inline-start:auto;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);padding:6px 14px;font-weight:600;font-size:13.5px;min-height:38px}
-  .nowserving button.ghost{background:#fff;color:var(--red);border-color:var(--line-strong);margin-inline-start:0}
-  .callnext{width:100%;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);font-size:16px;font-weight:600;padding:12px;margin-bottom:8px}
+  .nowserving .n{font-size:28px;font-weight:700;color:var(--green)}
+  .nowserving button{margin-inline-start:auto;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);padding:7px 16px;font-weight:700;font-size:13.5px;min-height:40px}
+  .nowserving button.ghost{background:#fff;color:var(--red);border-color:var(--red-line);margin-inline-start:0}
+  .callnext{width:100%;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:16px;font-size:20px;font-weight:700;padding:16px;margin-bottom:10px;box-shadow:0 6px 18px rgba(7,153,140,.25)}
   .callnext:hover{background:var(--brand-dark)}
-  .callnext:disabled{opacity:.45}
-  .qlist{border-top:1px solid var(--line)}
-  .qrow{display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line);padding:11px 4px;flex-wrap:wrap}
-  .qrow .num{font-size:19px;font-weight:700;width:40px;text-align:center;flex:none;font-variant-numeric:tabular-nums;color:#374151}
-  .qrow.inroom{background:var(--green-soft)}
-  .qrow.inroom .num{color:var(--green)}
-  .qrow .who{flex:1;min-width:120px}
-  .qrow .who b{font-size:15px;font-weight:600}
-  .qrow .who div{font-size:12px;color:var(--muted)}
-  .badge{font-size:11px;font-weight:600;border:1px solid var(--line);padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--surface2);color:#4b5563}
-  .badge.mosta3gel{color:var(--red);border-color:var(--red-line);background:var(--red-soft)}
-  .badge.priority{color:var(--brand);border-color:#c7dbff;background:var(--brand-soft)}
-  .next-line{border:1px solid var(--line);background:var(--surface2);border-radius:var(--radius);padding:9px 12px;font-size:13.5px;color:#374151;margin-bottom:12px}
+  .callnext:disabled{opacity:.45;box-shadow:none}
+  .next-line{border:1px solid var(--brand-line);background:#f2fbfa;border-radius:14px;padding:11px 14px;font-size:14px;color:#2c4a46;margin-bottom:16px}
   .next-line b{color:var(--ink)}
+  .qlist{display:flex;flex-direction:column;gap:9px}
+  .qrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:11px 14px;flex-wrap:wrap;background:#fff}
+  .qrow .num{font-size:17px;font-weight:700;min-width:46px;height:46px;padding:0 8px;display:flex;align-items:center;justify-content:center;text-align:center;flex:none;font-variant-numeric:tabular-nums;color:var(--brand-dark);background:var(--brand-soft);border-radius:12px}
+  .qrow.inroom{background:var(--green-soft);border-color:var(--green-line)}
+  .qrow.inroom .num{color:#fff;background:var(--green)}
+  .qrow.is-new{background:var(--amber-soft);border-color:var(--amber-line)}
+  .qrow.is-new .num{color:#92400e;background:#fbe8c4}
+  .qrow .who{flex:1;min-width:130px}
+  .qrow .who b{font-size:15.5px;font-weight:700}
+  .qrow .who div{font-size:12.5px;color:var(--muted)}
+  .qrow .who .ph{font-size:13.5px;color:var(--ink);font-weight:600}
+  .badge{font-size:11.5px;font-weight:700;border:1px solid var(--line);padding:3px 11px;border-radius:999px;white-space:nowrap;background:var(--surface2);color:#4b5c66}
+  .badge.mosta3gel{color:var(--red);border-color:var(--red-line);background:var(--red-soft)}
+  .badge.priority{color:var(--brand-dark);border-color:var(--brand-line);background:var(--brand-soft)}
+  .badge.pending{color:var(--amber);border-color:var(--amber-line);background:var(--amber-soft)}
+  .badge.new-badge{background:#d97706;border-color:#d97706;color:#fff}
+  .badge.st-waiting{color:#b97a08;border-color:var(--amber-line);background:#fbe8c4}
+  .badge.st-inroom{color:var(--green);border-color:var(--green-line);background:#cdeed9}
+  .badge.st-done{color:#4b5c66;border-color:var(--line-strong);background:var(--surface2)}
+  .badge.st-noshow{color:var(--red);border-color:var(--red-line);background:var(--red-soft)}
+  .badge.st-waitlist{color:var(--blue);border-color:var(--blue-line);background:var(--blue-soft)}
   .priority-count{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex-wrap:wrap}
   .priority-count input{width:64px;border:1px solid var(--line-strong);border-radius:var(--radius);padding:6px 8px;font-size:15px;background:#fff;color:var(--ink);min-height:38px;text-align:center}
   .priority-count input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
-  .type-list{display:flex;flex-direction:column;gap:10px}
-  .type-row{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:end;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
-  .type-row .type-actions{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .type-row .type-actions button{border-radius:var(--radius);border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:500;font-size:13px;padding:5px 12px;min-height:38px}
-  .type-row .type-actions button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
-  .type-row .type-actions button.danger{color:var(--red)}
-  .type-row .type-actions button:disabled{opacity:.45;cursor:not-allowed}
-  .type-note{font-size:12px;color:var(--muted)}
-  .add-type{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface2);margin-top:14px}
-  .add-type h4{margin:0 0 10px;font-size:14.5px}
-  @media(max-width:560px){.type-row{grid-template-columns:1fr}}
-  .badge.new-badge{background:#d97706;border-color:#d97706;color:#fff}
-  .qrow.is-new{background:var(--amber-soft)}
-  .qrow.is-new .num{color:#b45309}
-  .nav-badge{display:none;background:#dc2626;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-inline-start:6px;vertical-align:2px;font-variant-numeric:tabular-nums;line-height:1.5}
-  .nav-badge.show{display:inline-block}
-  .newbar{display:none;align-items:center;gap:10px;border:1px solid var(--amber-line);background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:11px 14px;font-weight:600;font-size:14px;margin-bottom:14px}
+  .newbar{display:none;align-items:center;gap:10px;border:1px solid var(--amber-line);background:var(--amber-soft);color:var(--amber);border-radius:14px;padding:11px 14px;font-weight:600;font-size:14px;margin-bottom:14px}
   .newbar.show{display:flex}
   .newbar .nb-count{background:#d97706;color:#fff;border-radius:999px;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;padding:0 8px;flex:none}
   .qrow .acts{display:flex;gap:6px;flex-wrap:wrap}
-  .qrow .acts button{border-radius:var(--radius);border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:500;font-size:13px;padding:5px 12px;min-height:38px}
-  .qrow .acts button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  .qrow .acts button{border-radius:10px;border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:13px;padding:5px 13px;min-height:38px}
+  .qrow .acts button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
   .qrow .acts button.danger{color:var(--red)}
-  .empty{border:1px dashed var(--line-strong);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:13.5px;margin-top:10px;background:var(--surface2)}
-  .section-block{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
-  .section-block h3{margin:0 0 3px;font-size:15.5px;font-weight:700}
+  .qrow .acts button:disabled{opacity:.45;cursor:not-allowed}
+  .qrow .confirm-row{flex-basis:100%}
+  .empty{border:1px dashed var(--line-strong);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13.5px;background:#fff}
+  .section-block{margin-top:26px}
+  .section-block h3{margin:0 0 3px;font-size:17px;font-weight:700}
   .section-block > p{margin:0 0 14px;color:var(--muted);font-size:13px}
-  .book-form{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--surface2)}
+  .book-form{border:1px solid var(--line);border-radius:16px;padding:20px;background:#fff;box-shadow:0 1px 3px rgba(18,60,56,.04)}
   .book-form .row2{margin-bottom:4px}
-  .add-btn{margin-top:14px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:var(--radius);padding:10px 22px;font-weight:600;font-size:15px;width:100%}
+  .add-btn{margin-top:16px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:14px;padding:13px 24px;font-weight:700;font-size:15.5px;width:100%}
+  .add-btn:hover{background:var(--brand-dark)}
   @media(min-width:561px){.add-btn{width:auto}}
 
-  /* Settings fields (shared) */
+  /* ===== Settings fields (shared) ===== */
   .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:560px){.set-grid{grid-template-columns:1fr}}
   .set-field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
@@ -232,52 +287,75 @@
   .set-field input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
   .set-field input:disabled{background:var(--surface2);color:var(--muted);cursor:not-allowed}
   .set-field .lock-note{font-size:11.5px;color:var(--amber);font-weight:600;margin-top:4px}
-  .save-btn{margin-top:14px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);font-weight:600;font-size:15px;padding:11px 26px}
+  .save-btn{margin-top:14px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);font-weight:700;font-size:15px;padding:11px 26px}
   .save-btn:hover{background:var(--brand-dark)}
   .locked-box{border:1px solid var(--amber-line);background:var(--amber-soft);color:var(--amber);border-radius:var(--radius);padding:11px 13px;font-size:13.5px;font-weight:600}
+  .type-list{display:flex;flex-direction:column;gap:10px}
+  .type-row{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:end;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+  .type-row .type-actions{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .type-row .type-actions button{border-radius:10px;border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:13px;padding:5px 12px;min-height:38px}
+  .type-row .type-actions button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  .type-row .type-actions button.danger{color:var(--red)}
+  .type-row .type-actions button:disabled{opacity:.45;cursor:not-allowed}
+  .type-note{font-size:12px;color:var(--muted)}
+  .add-type{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface2);margin-top:14px}
+  .add-type h4{margin:0 0 10px;font-size:14.5px}
+  @media(max-width:560px){.type-row{grid-template-columns:1fr}}
 
-  /* Doctor */
-  .doc-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
-  .doc-head .who-doc b{font-size:16.5px;display:block}
-  .doc-head .who-doc span{font-size:12.5px;color:var(--muted)}
-  .live-line{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13.5px;color:#374151}
+  /* ===== Doctor ===== */
+  .doc-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .doc-head .who-doc b{font-size:23px;display:block;font-weight:700;letter-spacing:-.2px}
+  .doc-head .who-doc span{font-size:13.5px;color:var(--muted)}
+  .live-line{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px;color:#37474f;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px}
   .dot-live{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
   .dot-live.off{background:var(--red)}
-  .doc-now{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;margin-bottom:12px;background:var(--surface2)}
-  .doc-now b{font-size:46px;line-height:1.1;display:block}
-  .doc-now span{font-size:12px;color:var(--muted)}
-  .perm-row{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 2px;flex-wrap:wrap}
-  .perm-row:last-child{border-bottom:none}
+  .doc-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+  @media(max-width:860px){.doc-grid{grid-template-columns:1fr}}
+  .doc-now{border:1px solid var(--line);border-radius:18px;padding:22px;background:#fff;box-shadow:0 1px 3px rgba(18,60,56,.04)}
+  .doc-now .dn-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .doc-now .dn-title{font-size:19px;font-weight:700}
+  .doc-now .dn-badge{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--brand-dark);background:var(--brand-soft);border:1px solid var(--brand-line);padding:3px 12px;border-radius:999px}
+  .doc-now .dn-body{display:flex;align-items:center;gap:18px;margin-top:14px;flex-wrap:wrap}
+  .doc-now .dn-num{width:118px;height:118px;flex:none;background:var(--brand-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:700;line-height:1;color:var(--brand-dark)}
+  .doc-now .dn-who b{font-size:19px;display:block}
+  .doc-now .dn-who span{font-size:13.5px;color:var(--muted);display:block}
+  .doc-now .dn-next{margin-top:16px;border-top:1px solid var(--line);padding-top:13px;font-size:14px;color:#37474f}
+  .doc-now .dn-next b{color:var(--ink)}
+  .doc-side{border:1px solid var(--line);border-radius:18px;padding:20px;background:#fff;box-shadow:0 1px 3px rgba(18,60,56,.04)}
+  .doc-side h3{margin:0 0 4px;font-size:16.5px;font-weight:700}
+  .doc-side > p{margin:0 0 14px;color:var(--muted);font-size:13px}
+  .doc-side .capbar{border:none;padding:0;margin-bottom:0;box-shadow:none}
+  .perm-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:13px 15px;flex-wrap:wrap;background:#fff;margin-bottom:9px}
   .perm-row .pt{flex:1;min-width:180px}
   .perm-row .pt b{font-size:14.5px;display:block}
   .perm-row .pt span{font-size:12px;color:var(--muted)}
-  .perm-toggle,.urg-toggle{border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font-size:13.5px;min-height:40px;color:var(--muted)}
+  .perm-toggle,.urg-toggle{border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;font-size:13.5px;min-height:40px;color:var(--muted)}
   .perm-toggle[aria-pressed="true"],.urg-toggle[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
   .mirror-note{font-size:12.5px;color:var(--muted);border:1px solid var(--line);background:var(--surface2);border-radius:var(--radius);padding:10px 12px;margin-top:14px}
-  .doc-book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:start}
+  .doc-book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
   @media(max-width:900px){.doc-book-grid{grid-template-columns:1fr}}
-  .doc-book-col{border:1px solid var(--line);border-radius:12px;padding:6px 14px 12px;background:#fff}
-  .doc-book-head{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:12px 0 10px}
-  .doc-book-head b{font-size:15.5px}
+  .doc-book-col{border:1px solid var(--line);border-radius:16px;padding:6px 14px 14px;background:#fff}
+  .doc-book-head{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:13px 0 11px;margin-bottom:11px}
+  .doc-book-head b{font-size:16px}
   .doc-book-head .cnt{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
-  .doc-book-col .empty{margin-top:12px}
 
-  /* Waiting screen — clean white board */
-  .screen{background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--ink);padding:30px 18px;text-align:center}
-  .screen .sclinic{font-size:16px;font-weight:600;color:#374151;border-bottom:1px solid var(--line);padding-bottom:14px}
-  .screen .slabel{font-size:13.5px;color:var(--muted);margin-top:20px}
-  .screen .snum{font-size:clamp(110px,26vw,176px);font-weight:700;line-height:1.05;color:var(--brand);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  .screen .sname{font-size:19px;font-weight:600;min-height:30px}
-  .screen .snext{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
-  .screen .snext .t{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+  /* ===== Waiting screen ===== */
+  .screen{background:#fff;border:1px solid var(--line);border-radius:20px;color:var(--ink);padding:32px 18px;text-align:center;box-shadow:0 1px 3px rgba(18,60,56,.04)}
+  .screen .sclinic{font-size:19px;font-weight:700;color:var(--ink)}
+  .screen .sclinic .saddress{display:block;font-size:13.5px;font-weight:500;color:var(--muted);margin-top:3px}
+  .screen .slabel{font-size:14px;color:var(--muted);margin-top:22px;font-weight:600}
+  .screen .snum{width:min(300px,72vw);height:min(300px,72vw);margin:14px auto 6px;background:var(--brand-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(96px,24vw,150px);font-weight:700;line-height:1;color:var(--brand-dark);font-variant-numeric:tabular-nums}
+  .screen .sname{font-size:18px;font-weight:600;min-height:30px;color:var(--muted)}
+  .screen .snext{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+  .screen .snext .t{font-size:13px;color:var(--amber);font-weight:700;margin-bottom:10px}
   .screen .nchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-  .screen .nchip{border:1px solid var(--line-strong);border-radius:10px;padding:5px 20px;font-size:22px;font-weight:700;color:var(--ink);background:var(--surface2);font-variant-numeric:tabular-nums}
-  .screen .sfoot{margin-top:18px;font-size:12px;color:var(--muted)}
+  .screen .nchip{border:1px solid var(--amber-line);border-radius:12px;padding:6px 22px;font-size:23px;font-weight:700;color:#92400e;background:var(--amber-soft);font-variant-numeric:tabular-nums}
+  .screen .sfoot{margin-top:18px;font-size:12.5px;color:var(--muted)}
 
-  /* My bookings (visitor) */
-  .myb-idbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:13.5px}
+  /* ===== My bookings (visitor) ===== */
+  .myb-idbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px 14px;margin-bottom:14px;font-size:13.5px}
   .myb-idbar b{font-size:15px}
-  .myb-idbar .change-num{margin-inline-start:auto;background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:6px 14px;font-weight:600;font-size:13.5px;color:var(--brand);min-height:38px}
+  .myb-idbar .change-num{margin-inline-start:auto;background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:6px 14px;font-weight:600;font-size:13.5px;color:var(--brand-dark);min-height:38px}
   .myb-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
   .myb-filter label{font-size:13.5px;font-weight:600}
   .myb-filter select{border:1px solid var(--line-strong);border-radius:var(--radius);padding:9px 12px;font-size:15px;background:#fff;color:var(--ink);min-height:44px;flex:1;min-width:200px}
@@ -285,60 +363,56 @@
   .myb-switcher{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:13px;color:var(--muted)}
   .myb-switcher .chip{min-height:38px;padding:6px 14px;font-size:13.5px}
   .myb-list{display:flex;flex-direction:column;gap:12px}
-  .myb-card{border:1px solid var(--line);border-radius:12px;padding:15px 16px;background:#fff}
+  .myb-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;box-shadow:0 1px 3px rgba(18,60,56,.04)}
   .myb-top{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
-  .myb-num{font-size:32px;font-weight:700;line-height:1.1;min-width:66px;text-align:center;border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:7px 4px}
-  .myb-num small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+  .myb-num{font-size:32px;font-weight:700;line-height:1.1;min-width:72px;text-align:center;background:var(--brand-soft);color:var(--brand-dark);border-radius:14px;padding:9px 4px}
+  .myb-num small{display:block;font-size:11px;color:#3d5a56;font-weight:600;margin-top:2px}
   .myb-main{flex:1;min-width:160px;padding-top:2px}
   .myb-main b{font-size:15.5px}
   .myb-main .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
   .myb-ahead{margin-top:12px;border-top:1px solid var(--line);padding-top:11px;display:flex;gap:22px;flex-wrap:wrap;font-size:13.5px}
   .myb-ahead b{font-size:16px;display:block;line-height:1.3}
   .myb-ahead span{color:var(--muted);font-size:12px}
-  .myb-status{font-size:12px;font-weight:600;border:1px solid var(--line);padding:3px 11px;border-radius:999px;background:var(--surface2);color:#4b5563;white-space:nowrap}
+  .myb-status{font-size:12px;font-weight:700;border:1px solid var(--line);padding:3px 11px;border-radius:999px;background:var(--surface2);color:#4b5c66;white-space:nowrap}
   .myb-status.live{color:var(--green);border-color:var(--green-line);background:var(--green-soft)}
   .myb-status.waitl{color:var(--amber);border-color:var(--amber-line);background:var(--amber-soft)}
   .cancel-btn{margin-top:12px;background:#fff;border:1px solid var(--red-line);color:var(--red);border-radius:var(--radius);padding:8px 18px;font-weight:600;font-size:14px;min-height:40px}
   .cancel-btn:hover{background:var(--red-soft)}
   .confirm-row{display:none;margin-top:12px;border:1px solid var(--red-line);background:var(--red-soft);border-radius:var(--radius);padding:11px 13px;font-size:13.5px;font-weight:600;color:var(--red);align-items:center;gap:8px;flex-wrap:wrap}
   .confirm-row.show{display:flex}
-  .confirm-row button{border-radius:var(--radius);padding:6px 16px;font-weight:600;font-size:13.5px;min-height:38px;cursor:pointer}
+  .confirm-row button{border-radius:10px;padding:6px 16px;font-weight:700;font-size:13.5px;min-height:38px;cursor:pointer}
   .confirm-row .yes{background:var(--red);color:#fff;border:1px solid var(--red)}
   .confirm-row .no{background:#fff;color:var(--ink);border:1px solid var(--line-strong)}
   .confirm-row.verify{border-color:var(--green-line);background:var(--green-soft);color:var(--green)}
   .confirm-row.verify .yes{background:var(--green);color:#fff;border:1px solid var(--green)}
 
-  /* Phone verification (call the secretary) */
-  .badge.pending{color:var(--amber);border-color:var(--amber-line);background:var(--amber-soft)}
+  /* ===== Phone verification ===== */
   .verify-box{margin:16px 20px 0;border:1px solid var(--amber-line);background:var(--amber-soft);color:var(--amber);border-radius:var(--radius);padding:13px 15px;text-align:right;font-size:13.5px}
   .verify-box.ok{border-color:var(--green-line);background:var(--green-soft);color:var(--green)}
   .tg-note{font-size:11.5px;color:var(--muted);margin:9px 0 0;line-height:1.75}
-  .call-btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);padding:8px 20px;font-weight:600;font-size:14.5px;min-height:42px}
+  .call-btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);padding:8px 20px;font-weight:700;font-size:14.5px;min-height:42px}
   .call-btn:hover{background:var(--brand-dark)}
   .call-btn.sm{padding:6px 16px;font-size:13.5px;min-height:38px}
   .verify-inline{margin-top:12px;border:1px solid var(--amber-line);background:var(--amber-soft);border-radius:var(--radius);padding:11px 13px;font-size:13.5px;color:var(--amber)}
   .callsbar{display:none;margin-bottom:14px}
   .callsbar.show{display:block}
-  .call-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #c7dbff;background:var(--brand-soft);border-radius:12px;padding:11px 14px;font-size:14px;margin-bottom:8px}
+  .call-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--brand-line);background:#f2fbfa;border-radius:14px;padding:11px 14px;font-size:14px;margin-bottom:8px}
   .call-item .call-info{flex:1;min-width:200px}
   .call-item .acts{display:flex;gap:6px;flex-wrap:wrap}
-  .call-item .acts button{border-radius:var(--radius);border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:500;font-size:13px;padding:5px 12px;min-height:38px}
-  .call-item .acts button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  .call-item .acts button{border-radius:10px;border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:13px;padding:5px 12px;min-height:38px}
+  .call-item .acts button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
   .call-item .acts button:disabled{opacity:.45;cursor:not-allowed}
-  .qrow .confirm-row{flex-basis:100%}
-  .qrow .who .ph{font-size:13.5px;color:var(--ink);font-weight:600}
-  .qrow .acts button:disabled{opacity:.45;cursor:not-allowed}
 
-  /* First-visit notification intro */
-  .notif-overlay{position:fixed;inset:0;background:rgba(23,32,42,.48);display:flex;align-items:center;justify-content:center;padding:16px;z-index:80}
-  .notif-card{position:relative;background:#fff;border-radius:16px;max-width:420px;width:100%;padding:28px 24px 22px;box-shadow:0 16px 40px rgba(16,24,40,.22);text-align:center}
+  /* ===== Notifications intro / bell ===== */
+  .notif-overlay{position:fixed;inset:0;background:rgba(23,38,44,.48);display:flex;align-items:center;justify-content:center;padding:16px;z-index:80}
+  .notif-card{position:relative;background:#fff;border-radius:18px;max-width:420px;width:100%;padding:28px 24px 22px;box-shadow:0 16px 40px rgba(18,60,56,.22);text-align:center}
   .notif-close{position:absolute;top:8px;inset-inline-end:8px;background:none;border:none;width:38px;height:38px;min-height:38px;font-size:24px;line-height:1;color:var(--muted);border-radius:8px;padding:0}
   .notif-close:hover{background:var(--surface2);color:var(--ink)}
   .notif-icon{width:58px;height:58px;margin:0 auto 12px;background:var(--brand-soft);border-radius:50%;display:flex;align-items:center;justify-content:center}
   .notif-card h2{font-size:19px;margin:0 0 8px;font-weight:700}
-  .notif-card p{margin:0;color:#374151;font-size:14.5px}
+  .notif-card p{margin:0;color:#37474f;font-size:14.5px}
   .notif-card p.small{color:var(--muted);font-size:12.5px;margin-top:10px}
-  .notif-enable{width:100%;margin-top:18px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);font-size:16px;font-weight:600;padding:12px}
+  .notif-enable{width:100%;margin-top:18px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);font-size:16px;font-weight:700;padding:12px}
   .notif-enable:hover{background:var(--brand-dark)}
   .notif-enable:disabled{background:var(--green-soft);border-color:var(--green-line);color:var(--green);cursor:default}
   .notif-test{width:100%;margin-top:10px;background:#fff;border:1px solid var(--line-strong);color:var(--ink);border-radius:var(--radius);font-size:15px;font-weight:600;padding:11px}
@@ -346,18 +420,18 @@
   .notif-test:disabled{opacity:.45;cursor:not-allowed}
   .notif-msg{margin-top:14px;background:var(--amber-soft);border:1px solid var(--amber-line);color:var(--amber);border-radius:var(--radius);padding:11px 13px;font-size:13.5px;line-height:1.85;text-align:start}
   .notif-msg.ok{background:var(--green-soft);border-color:var(--green-line);color:var(--green)}
-  .notif-bell{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;cursor:pointer;margin-bottom:14px;min-height:40px}
+  .notif-bell{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line-strong);color:var(--ink);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;cursor:pointer;margin-bottom:14px;min-height:40px}
   .notif-bell:hover{background:var(--surface2)}
-  .notif-bell .dot{width:9px;height:9px;border-radius:50%;background:#9aa5b1;flex:none}
+  .notif-bell .dot{width:9px;height:9px;border-radius:50%;background:#9aa8b1;flex:none}
   .notif-bell[data-state="granted"] .dot{background:var(--green)}
   .notif-bell[data-state="denied"] .dot{background:var(--red)}
   .notif-bell[data-state="unsupported"] .dot{background:var(--amber)}
-  .notif-bell.top-bell{margin-bottom:0;min-height:42px;background:#fff;white-space:nowrap}
+  .notif-bell.top-bell{margin-bottom:0;min-height:42px;white-space:nowrap}
   .notif-bell.top-bell[data-state="granted"]{border-color:var(--green-line);background:var(--green-soft)}
   .notif-bell.top-bell[data-state="denied"]{border-color:var(--red-line);background:var(--red-soft)}
 
-  /* Prices strip (secretary, view-only) + doctor reports */
-  .prices-strip{display:none;border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:13.5px;color:#374151;flex-wrap:wrap;gap:6px 18px;align-items:center}
+  /* ===== Prices strip + reports ===== */
+  .prices-strip{display:none;border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px 14px;margin-bottom:14px;font-size:13.5px;color:#37474f;flex-wrap:wrap;gap:6px 18px;align-items:center}
   .prices-strip.show{display:flex}
   .prices-strip b{color:var(--ink)}
   .prices-strip .pitem b{font-variant-numeric:tabular-nums}
@@ -365,14 +439,14 @@
   .rep-controls .rep-field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
   .rep-controls .rep-field input{border:1px solid var(--line-strong);border-radius:var(--radius);padding:9px 11px;font-size:15.5px;background:#fff;color:var(--ink);min-height:44px}
   .rep-controls .rep-field input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
-  .print-btn{background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);padding:10px 20px;font-weight:600;font-size:14.5px;color:var(--brand);min-height:44px;margin-inline-start:auto}
+  .print-btn{background:#fff;border:1px solid var(--brand-line);border-radius:var(--radius);padding:10px 20px;font-weight:700;font-size:14.5px;color:var(--brand-dark);min-height:44px;margin-inline-start:auto}
   .print-btn:hover{background:var(--brand-soft)}
-  .rep-head{border-bottom:1px solid var(--line);padding-bottom:12px;margin:16px 0 16px}
+  .rep-head{border-bottom:1px solid var(--line);padding-bottom:12px;margin:16px 0}
   .rep-head b{font-size:17px;display:block}
   .rep-head span{font-size:13px;color:var(--muted)}
-  .rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:6px}
-  .rep-stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
-  .rep-stat b{font-size:23px;font-weight:700;line-height:1.2;display:block;font-variant-numeric:tabular-nums}
+  .rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:6px}
+  .rep-stat{border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:#fff}
+  .rep-stat b{font-size:24px;font-weight:700;line-height:1.2;display:block;font-variant-numeric:tabular-nums}
   .rep-stat b.small{font-size:16px;line-height:1.45}
   .rep-stat span{font-size:12px;color:var(--muted);display:block}
   .rep-stat.money{background:var(--green-soft);border-color:var(--green-line)}
@@ -383,10 +457,10 @@
   .rep-dist-row .dl{width:128px;flex:none;font-weight:600}
   .rep-dist-row .track{flex:1;height:8px;background:var(--surface2);border-radius:999px;overflow:hidden}
   .rep-dist-row .fill{height:100%;background:var(--brand);border-radius:999px}
-  .rep-dist-row .dv{flex:none;font-variant-numeric:tabular-nums;color:#374151;min-width:74px;text-align:left}
+  .rep-dist-row .dv{flex:none;font-variant-numeric:tabular-nums;color:#37474f;min-width:74px;text-align:left}
   .rep-rows{display:flex;flex-direction:column;gap:10px;margin-top:4px}
-  .rep-row{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
-  .rep-row.today{border-color:#c7dbff;background:var(--brand-soft)}
+  .rep-row{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+  .rep-row.today{border-color:var(--brand-line);background:#f2fbfa}
   .rep-row .rt{font-weight:700;font-size:15px;margin-bottom:6px}
   .rep-row .rm{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--muted)}
   .rep-row .rm b{color:var(--ink);font-size:14.5px;font-variant-numeric:tabular-nums}
@@ -396,32 +470,28 @@
   .rep-note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
   @media print{
     body{background:#fff}
-    .app-top,.toast,.no-print{display:none!important}
+    .sidebar,.app-top,.toast,.no-print{display:none!important}
     .wrap{max-width:none;padding:0}
     .view{display:none!important}
-    #view-docreports.active{display:block!important;border:none;box-shadow:none;padding:0;border-radius:0}
+    #view-docreports.active{display:block!important}
     .rep-stat,.rep-row{break-inside:avoid}
   }
 
-  /* Admin + doctor clinic picker */
-  .admin-link{margin-top:18px;background:none;border:none;color:#9aa5b1;font-size:12.5px;font-weight:500;text-decoration:underline;min-height:36px;padding:6px 10px}
-  .admin-link:hover{color:var(--muted)}
-  .dir-card{border:1px solid var(--line);border-radius:12px;padding:15px 16px;background:#fff;margin-bottom:12px}
+  /* ===== Admin + doctor clinic picker ===== */
+  .dir-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;margin-bottom:12px;box-shadow:0 1px 3px rgba(18,60,56,.04)}
   .dir-card .dir-title{font-size:16px;font-weight:700}
   .dir-card .dir-meta{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.8}
   .dir-card .dir-clinic{border-top:1px solid var(--line);margin-top:11px;padding-top:11px}
-  .code-chip{display:inline-block;background:var(--brand-soft);color:var(--brand);border:1px solid #c7dbff;border-radius:8px;padding:2px 12px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
-  .created-box{border:1px solid var(--green-line);background:var(--green-soft);color:var(--green);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:14.5px;line-height:1.9}
+  .code-chip{display:inline-block;background:var(--brand-soft);color:var(--brand-dark);border:1px solid var(--brand-line);border-radius:8px;padding:2px 12px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+  .created-box{border:1px solid var(--green-line);background:var(--green-soft);color:var(--green);border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:14.5px;line-height:1.9}
   .created-box .code-chip{background:#fff;font-size:19px;padding:4px 18px}
-  .pick-btn{margin-top:12px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);padding:10px 22px;font-weight:600;font-size:15px}
+  .pick-btn{margin-top:12px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);padding:10px 22px;font-weight:700;font-size:15px}
   .pick-btn:hover{background:var(--brand-dark)}
   .sec-edit{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 
-  .toast{position:fixed;bottom:18px;inset-inline:0;margin:0 auto;width:max-content;max-width:92vw;background:#17202a;color:#fff;font-weight:500;font-size:14px;padding:11px 20px;border-radius:10px;box-shadow:0 8px 24px rgba(16,24,40,.18);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;text-align:center}
+  .toast{position:fixed;bottom:18px;inset-inline:0;margin:0 auto;width:max-content;max-width:92vw;background:#1f2d38;color:#fff;font-weight:500;font-size:14px;padding:11px 20px;border-radius:12px;box-shadow:0 8px 24px rgba(18,60,56,.2);opacity:0;pointer-events:none;transition:opacity .25s;z-index:90;text-align:center}
   .toast.show{opacity:1}
-  [hidden]{display:none!important}
   @media (prefers-reduced-motion: reduce){*{transition:none!important}}
-
 </style>
 </head>
 <body>
@@ -442,14 +512,14 @@
   </div>
   <div class="login-box">
     <div class="login-head">
-      <div class="sys">نظام إدارة العيادات</div>
+      <div class="login-logo" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div class="sys">نظام إدارة العيادات</div>
       <h1>دورك — احجز دورك في العيادة</h1>
       <p>ادخل برقم موبايلك، اختار عيادتك، واحجز دورك — من غير كلمة سر.</p>
     </div>
     <div class="login-body">
       <div class="pin-area" id="visitorPhoneArea" style="margin-top:0">
         <label for="visitorPhoneInput">رقم موبايلك</label>
-        <input id="visitorPhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" style="letter-spacing:0">
+        <input id="visitorPhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="٠١xxxxxxxxx" style="letter-spacing:0">
         <div style="font-size:12px;color:var(--muted);margin-top:5px">هتدخل بيه مرة واحدة بس — الحجز و«حجوزاتي» هيبقوا مربوطين بيه طول الجلسة، ومش هتكتبه تاني.</div>
       </div>
 
@@ -467,7 +537,7 @@
   <div class="notif-card" role="dialog" aria-modal="true" aria-labelledby="notifIntroTitle">
     <button class="notif-close" id="notifClose" type="button" aria-label="قفل الرسالة">×</button>
     <div class="notif-icon" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#07998c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
     </div>
     <h2 id="notifIntroTitle">فعّل الإشعارات عشان دورك ميعدّيش عليك</h2>
     <p>الموقع هيطلب منك تفعيل الإشعارات — لو وافقت، هنبعتلك إشعار على موبايلك أول ما دورك يقرب، عشان تيجي العيادة في وقتك من غير ما تستنى من أول اليوم. دوس «فعّل الإشعارات» والمتصفح هيطلب منك الإذن.</p>
@@ -505,7 +575,7 @@
   </div>
   <div class="login-box">
     <div class="login-head">
-      <div class="sys">لوحة العيادة</div>
+      <div class="login-logo" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div class="sys">لوحة العيادة</div>
       <h1>دخول السكرتيرة والدكتور</h1>
       <p>الدكتور يدخل بكوده الشخصي، والسكرتيرة بكود عيادتها.</p>
     </div>
@@ -544,7 +614,7 @@
   </div>
   <div class="login-box">
     <div class="login-head">
-      <div class="sys">لوحة الأدمن</div>
+      <div class="login-logo" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div class="sys">لوحة الأدمن</div>
       <h1>دخول صاحب النظام</h1>
       <p>إدارة الدكاترة والعيادات المسجلة في النظام.</p>
     </div>
@@ -561,12 +631,29 @@
 </div>
 
 <!-- ===== App ===== -->
-<div id="appShell" hidden>
+<div id="appShell" hidden data-role="">
+  <aside class="sidebar" id="sidebar" aria-label="القائمة الجانبية">
+    <div class="side-brand">
+      <span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span><span class="brand-name">دورك</span><br><span class="brand-sub">إدارة العيادات</span></span>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="قفل القائمة">×</button>
+    </div>
+    <nav class="app-nav" id="appNav" aria-label="أقسام النظام"></nav>
+    <div class="side-foot">
+      <span class="role-badge" id="roleBadge">—</span>
+      <button class="logout-btn" id="logoutBtn" type="button">تسجيل خروج</button>
+    </div>
+  </aside>
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <div class="main-col">
   <header class="app-top">
     <div class="app-top-in">
-      <div>
-        <div class="brand-name">دورك <span>·</span> إدارة العيادات</div>
-        <div class="top-meta" id="topMeta">—</div>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="فتح القائمة الجانبية" aria-expanded="false" aria-controls="sidebar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="top-search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="topSearch" type="search" placeholder="ابحث…" aria-label="بحث">
       </div>
       <div class="spacer"></div>
       <span class="sync-pill" data-sync-pill data-state="connecting" role="status"><span class="dot" aria-hidden="true"></span><span class="sync-label">المزامنة: جاري الاتصال…</span></span>
@@ -575,11 +662,8 @@
         <span class="notif-bell-state">الإشعارات: غير مفعّلة</span>
         <span class="dot" aria-hidden="true"></span>
       </button>
-      <span class="role-badge" id="roleBadge">—</span>
       <button class="demo-reset-btn" type="button">تصفير الديمو</button>
-      <button class="logout-btn" id="logoutBtn" type="button">تسجيل خروج</button>
     </div>
-    <nav class="app-nav" id="appNav" aria-label="أقسام النظام"></nav>
   </header>
 
   <div class="wrap">
@@ -592,7 +676,7 @@
     </section>
 
     <!-- Visitor: booking view (step 2) -->
-    <section class="view" id="view-patient">
+    <section class="view panel" id="view-patient">
       <h2 class="vtitle">حجز دور</h2>
       <p class="vsub">سيب بياناتك — رقمك فى الدور بيوصلك هنا وعلى الواتساب.</p>
       <div class="sel-clinic" id="selectedClinicBar"></div>
@@ -616,7 +700,7 @@
         </div>
         <div class="field" id="otherPhoneField" hidden>
           <label class="flabel" for="pOtherPhone">رقم موبايل الشخص التاني (اختياري)</label>
-          <input id="pOtherPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel">
+          <input id="pOtherPhone" type="tel" inputmode="tel" placeholder="٠١xxxxxxxxx" autocomplete="tel">
         </div>
       </div>
       <p class="other-hint" id="otherPhoneHint" hidden>الحجز هيفضل مربوط برقمك انت — ولو كتبت رقم الشخص التاني، هيقدر يشوف الحجز ده في «حجوزاتي» بتاعته لما يدخل برقمه.</p>
@@ -671,7 +755,7 @@
           <div class="set-grid">
             <div class="set-field"><label for="admName">اسم الدكتور</label><input id="admName" type="text" placeholder="مثال: محمد علي"></div>
             <div class="set-field"><label for="admSpec">التخصص</label><input id="admSpec" type="text" placeholder="مثال: أسنان"></div>
-            <div class="set-field"><label for="admMobile">رقم الموبايل</label><input id="admMobile" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+            <div class="set-field"><label for="admMobile">رقم الموبايل</label><input id="admMobile" type="tel" inputmode="tel" placeholder="٠١xxxxxxxxx"></div>
             <div class="set-field"><label for="admClinicNumber">رقم العيادة</label><input id="admClinicNumber" type="text" inputmode="tel" placeholder="رقم تليفون العيادة"></div>
             <div class="set-field"><label for="admAddress">عنوان العيادة الرئيسي</label><input id="admAddress" type="text" placeholder="مثال: مدينة نصر — شارع مصطفى النحاس"></div>
           </div>
@@ -694,7 +778,7 @@
           <div class="set-grid">
             <div class="set-field"><label for="dcName">الاسم</label><input id="dcName" type="text" placeholder="اسم الدكتور"></div>
             <div class="set-field"><label for="dcSpec">التخصص</label><input id="dcSpec" type="text" placeholder="مثال: أسنان"></div>
-            <div class="set-field"><label for="dcMobile">رقم الموبايل</label><input id="dcMobile" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+            <div class="set-field"><label for="dcMobile">رقم الموبايل</label><input id="dcMobile" type="tel" inputmode="tel" placeholder="٠١xxxxxxxxx"></div>
             <div class="set-field"><label for="dcClinicNumber">رقم العيادة</label><input id="dcClinicNumber" type="text" inputmode="tel" placeholder="رقم تليفون العيادة"></div>
             <div class="set-field"><label for="dcAddress">عنوان العيادة</label><input id="dcAddress" type="text" placeholder="مثال: مصر الجديدة — شارع الحجاز"></div>
             <div class="set-field"><label for="dcSecName">اسم السكرتيرة</label><input id="dcSecName" type="text" placeholder="اسم سكرتيرة العيادة دي"></div>
@@ -727,12 +811,14 @@
       <span class="flabel" style="margin-top:0">عيادة</span>
       <div class="chips" id="secClinicChips"></div>
       <div style="height:14px"></div>
+      <button class="callnext" id="callNextBtn">استدعاء الرقم التالي</button>
+      <div class="next-line" id="nextLine"></div>
       <div class="stats">
-        <div class="stat"><b class="mono" id="stNow">—</b><span>الدور الحالي</span></div>
-        <div class="stat"><b class="mono" id="stWait">٠</b><span>في الانتظار</span></div>
-        <div class="stat"><b class="mono" id="stDone">٠</b><span>خلّصوا النهاردة</span></div>
-        <div class="stat"><b class="mono" id="stAvg">—</b><span>متوسط الكشف</span></div>
-        <div class="stat"><b class="mono" id="stNew" style="color:#b45309">٠</b><span>حجوزات جديدة</span></div>
+        <div class="stat tint-blue"><span class="sic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg></span><b class="mono" id="stNow">—</b><span>جوّه الكشف</span></div>
+        <div class="stat tint-amber"><span class="sic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b class="mono" id="stWait">٠</b><span>مستني</span></div>
+        <div class="stat tint-green"><span class="sic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><b class="mono" id="stDone">٠</b><span>خلّص</span></div>
+        <div class="stat"><span class="sic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><b class="mono" id="stAvg">—</b><span>متوسط الكشف</span></div>
+        <div class="stat tint-rose"><span class="sic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><b class="mono" id="stNew">٠</b><span>حجوزات جديدة</span></div>
       </div>
       <div class="capbar">
         <div class="capline" id="capLine"></div>
@@ -740,8 +826,7 @@
       </div>
       <div class="prices-strip" id="secPricesStrip"></div>
       <div class="nowserving" id="nowServing"></div>
-      <button class="callnext" id="callNextBtn">استدعاء الرقم التالي</button>
-      <div class="next-line" id="nextLine"></div>
+      <h3 style="margin:4px 0 12px;font-size:17px">قائمة الانتظار</h3>
       <div class="qlist" id="qList"></div>
       <div id="priorityLists"></div>
 
@@ -789,7 +874,7 @@
           </div>
           <div class="field">
             <label class="flabel" for="wPhone" style="margin-top:0">رقم الموبايل</label>
-            <input id="wPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
+            <input id="wPhone" type="tel" inputmode="tel" placeholder="٠١xxxxxxxxx">
           </div>
         </div>
         <span class="flabel">نوع الزيارة</span>
@@ -800,7 +885,7 @@
     </section>
 
     <!-- Secretary: today's clinic settings (separate screen) -->
-    <section class="view" id="view-secsettings">
+    <section class="view panel" id="view-secsettings">
       <h2 class="vtitle">إعدادات اليوم</h2>
       <p class="vsub" id="secSettingsSub">الإعدادات دي الدكتور هو اللي بيحدد إيه منها تقدري تعدّليه من هنا.</p>
       <span class="flabel" style="margin-top:0">عيادة</span>
@@ -842,16 +927,48 @@
         <div class="live-line" id="dLive"></div>
       </div>
 
-      <div class="doc-now"><b class="mono" id="dNow">—</b><span>الدور اللي في أوضة الكشف دلوقتي</span></div>
-      <div class="stats" style="margin-bottom:0">
-        <div class="stat"><b class="mono" id="dWait">٠</b><span>في الانتظار</span></div>
-        <div class="stat"><b class="mono" id="dDone">٠</b><span>خلّصوا النهاردة</span></div>
-        <div class="stat"><b class="mono" id="dBooked">٠</b><span>محجوز النهاردة</span></div>
-        <div class="stat"><b class="mono" id="dWl">٠</b><span>في قائمة الانتظار</span></div>
+      <div class="stats">
+        <div class="stat tint-teal"><span class="sic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><b class="mono" id="dBooked">٠</b><span>مواعيد اليوم</span></div>
+        <div class="stat tint-blue"><span class="sic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg></span><b class="mono" id="dInRoom">٠</b><span>جوّه الكشف</span></div>
+        <div class="stat tint-amber"><span class="sic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b class="mono" id="dWait">٠</b><span>مستني</span></div>
+        <div class="stat tint-green"><span class="sic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><b class="mono" id="dDone">٠</b><span>خلّص</span></div>
       </div>
-      <div class="capbar">
-        <div class="capline" id="dCapLine"></div>
-        <div class="track"><div class="fill" id="dCapFill" style="width:0%"></div></div>
+      <div class="doc-grid">
+        <div class="doc-now">
+          <div class="dn-top"><span class="dn-title">المريض اللي جوّه الكشف</span><span class="dn-badge" id="dNowBadge">دلوقتي</span></div>
+          <div class="dn-body">
+            <div class="dn-num mono" id="dNow">—</div>
+            <div class="dn-who"><b id="dNowName">مفيش حد في أوضة الكشف دلوقتي</b><span id="dNowMeta"></span></div>
+          </div>
+          <div class="dn-next" id="dNextLine"></div>
+        </div>
+        <div>
+        <div class="doc-side" style="margin-bottom:14px">
+          <h3>إضافة موعد جديد</h3>
+          <p>سجّل حجز لزائر بنفسك وهياخد رقمه في الطابور زي أي حجز — ولو اليوم اكتمل بيروح قائمة الانتظار تلقائيًا.</p>
+          <div class="field">
+            <label class="flabel" for="dAddName" style="margin-top:0">الاسم</label>
+            <input id="dAddName" type="text" placeholder="أدخل اسم المريض">
+          </div>
+          <div class="field">
+            <label class="flabel" for="dAddPhone">رقم الهاتف</label>
+            <input id="dAddPhone" type="tel" inputmode="tel" placeholder="٠١xxxxxxxxx">
+          </div>
+          <span class="flabel">نوع الزيارة</span>
+          <div class="chips" id="docTypeChips"></div>
+          <div class="err" id="docAddErr"></div>
+          <button class="add-btn" id="docAddBtn" type="button" style="width:100%">حفظ الموعد</button>
+        </div>
+        <div class="doc-side">
+          <h3>حجوزات النهاردة</h3>
+          <p>عدد الحجوزات المسجلة لليوم من الحد اليومي، وحالة قائمة الانتظار.</p>
+          <div class="capbar">
+            <div class="capline" id="dCapLine"></div>
+            <div class="track"><div class="fill" id="dCapFill" style="width:0%"></div></div>
+          </div>
+          <div class="capline" style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600;margin-top:14px"><span>في قائمة الانتظار</span><b class="mono" id="dWl" style="color:var(--ink)">٠</b></div>
+        </div>
+        </div>
       </div>
 
     </section>
@@ -865,7 +982,7 @@
     </section>
 
     <!-- Doctor: clinic reports (daily / weekly / monthly) -->
-    <section class="view" id="view-docreports">
+    <section class="view panel" id="view-docreports">
       <h2 class="vtitle">تقارير العيادة</h2>
       <p class="vsub">أرقام عيادتك وإيرادها حسب الفترة اللي تختارها — الإيراد بيتحسب من الحجوزات اللي اتكشفت فعلًا × سعر نوعها.</p>
       <div class="chips no-print" id="docReportClinicChips" style="margin-bottom:14px"></div>
@@ -893,7 +1010,7 @@
     </section>
 
     <!-- Doctor: today's settings (separate screen) -->
-    <section class="view" id="view-docsettings">
+    <section class="view panel" id="view-docsettings">
       <h2 class="vtitle">إعدادات اليوم</h2>
       <p class="vsub">تحكم الدكتور الكامل في إعدادات عيادته النهاردة — أي تعديل هنا بيظهر فورًا عند الزوار والسكرتيرة.</p>
       <div class="chips" id="docSetClinicChips" style="margin-bottom:14px"></div>
@@ -954,7 +1071,7 @@
     </section>
 
     <!-- Doctor: secretary permissions (separate screen) -->
-    <section class="view" id="view-docperms">
+    <section class="view panel" id="view-docperms">
       <h2 class="vtitle">صلاحيات السكرتيرة</h2>
       <p class="vsub">افتح للسكرتيرة الإعدادات اللي عايزها تعدّلها بنفسها من شاشة «إعدادات اليوم» بتاعتها. اللي مقفول هيفضل يظهر لها للعرض بس، وأي تعديل تعمله في المفتوح بيظهر هنا عندك فورًا.</p>
       <div class="chips" id="docPermClinicChips" style="margin-bottom:14px"></div>
@@ -994,6 +1111,7 @@
     </section>
 
   </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -1029,8 +1147,8 @@
         { id:"doctor-internal", name:"أحمد الشريف", spec:"باطنة", mobile:"01009876543", code:"8765" }
       ],
       clinics:[
-        { id:"peds",     doctorId:"doctor-peds",     name:"سارة محمود",  spec:"أطفال", mobile:"01001234567", clinicNumber:"", address:"", secretaryName:"", secretaryCode:"1234", hours:"من ٥ لـ ٩ مساءً",  avg:10, isMain:true },
-        { id:"internal", doctorId:"doctor-internal", name:"أحمد الشريف", spec:"باطنة", mobile:"01009876543", clinicNumber:"", address:"", secretaryName:"", secretaryCode:"5678", hours:"من ٦ لـ ١٠ مساءً", avg:14, isMain:true }
+        { id:"peds",     doctorId:"doctor-peds",     name:"سارة محمود",  spec:"أطفال", mobile:"01001234567", clinicNumber:"", address:"١٢ شارع التحرير، الدقي", secretaryName:"", secretaryCode:"1234", hours:"من ٥ لـ ٩ مساءً",  avg:10, isMain:true },
+        { id:"internal", doctorId:"doctor-internal", name:"أحمد الشريف", spec:"باطنة", mobile:"01009876543", clinicNumber:"", address:"٥ شارع جامعة الدول العربية، المهندسين", secretaryName:"", secretaryCode:"5678", hours:"من ٦ لـ ١٠ مساءً", avg:14, isMain:true }
       ]
     };
   }
@@ -1047,7 +1165,7 @@
       CLINICS[cl.id]={
         id:cl.id, doctorId:cl.doctorId||null,
         doc:displayDocName(cl.name), name:cl.name||"", spec:cl.spec||"",
-        mobile:cl.mobile||"", clinicNumber:cl.clinicNumber||"", address:cl.address||"",
+        mobile:cl.mobile||"", clinicNumber:cl.clinicNumber||"", address:String(cl.address||"").trim(),
         secretaryName:cl.secretaryName||"",
         hours:cl.hours||"", avg:(typeof cl.avg==="number" && cl.avg>0) ? cl.avg : 10
       };
@@ -1142,6 +1260,16 @@
         if(!doctors.some(function(d){ return d.id===sc.doctorId; }))
           doctors.unshift(seed.doctors.filter(function(d){ return d.id===sc.doctorId; })[0]);
       }
+    });
+    /* The two original demo clinics were saved without an address — give
+       each its demo address so it shows under the clinic name in the
+       visitor list and on the waiting screen. Only when the recorded
+       address is empty: a real address is never overwritten, and a
+       clinic with no address renders no empty line. */
+    seed.clinics.forEach(function(sc){
+      clinics.forEach(function(cl){
+        if(cl.id===sc.id && !String(cl.address||"").trim()) cl.address=sc.address;
+      });
     });
     return { doctors:doctors, clinics:clinics };
   }
@@ -1244,7 +1372,7 @@
   var state = {
     role:null, view:null, visitorPicked:false, myClinic:null, myDoctorId:null,
     directory: freshDirectory(),
-    clinic:"peds", day:0, type:"kashf", secType:"kashf",
+    clinic:"peds", day:0, type:"kashf", secType:"kashf", docType:"kashf",
     secClinic:"peds", scrClinic:"peds", docClinic:"peds",
     myBookingIds:[], confirmCancelId:null, visitorPhone:null, mybClinicFilter:null,
     guestMode:false, bookFor:"self", secHighlight:{},
@@ -1911,7 +2039,8 @@
     return suffix ? base+" "+suffix : base;
   }
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
-  function normPhone(p){ return String(p==null?"":p).replace(/[\s-]/g,""); }
+  function westernDigits(v){ return String(v==null?"":v).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}); }
+  function normPhone(p){ return westernDigits(p).replace(/[\s-]/g,""); }
   function bookingsForPhone(phone){
     var target=normPhone(phone), res=[];
     if(!target) return res;
@@ -2205,7 +2334,7 @@
   $("adminBackBtn").addEventListener("click", showVisitorScreen);
   $("adminLoginBtn").addEventListener("click",function(){
     var err=$("adminErr");
-    var pin=$("adminPinInput").value.trim();
+    var pin=westernDigits($("adminPinInput").value).trim();
     if(pin!==ADMIN_CODE){
       err.textContent="كود الأدمن غير صحيح.";
       err.classList.add("show"); $("adminPinInput").focus(); return;
@@ -2221,8 +2350,11 @@
     $("staffScreen").hidden=true;
     $("adminScreen").hidden=true;
     $("appShell").hidden=false;
+    $("appShell").setAttribute("data-role",role);
     $("roleBadge").textContent="مسجّل كـ: "+ROLE_LABEL[role];
-    $("topMeta").textContent="";
+    $("topSearch").placeholder = role==="patient" ? "ابحث عن عيادة أو تخصص…" : role==="admin" ? "ابحث عن دكتور أو عيادة…" : "ابحث عن مريض، رقم، أو موعد…";
+    $("topSearch").value="";
+    closeDrawer();
     buildNav();
     var def = startView || (role==="patient"?"clinics":role==="secretary"?"secretary":role==="admin"?"admin":(state.myClinic?"doctor":"docclinics"));
     if(role==="patient" && !state.visitorPicked) def="clinics";
@@ -2233,7 +2365,7 @@
     var err=$("loginErr");
     var vp=normPhone($("visitorPhoneInput").value);
     if(!/^01\d{9}$/.test(vp)){
-      err.textContent="اكتب رقم موبايل صحيح — ١١ رقم يبدأ بـ 01. الرقم ده هو اللي هيتربط بيه حجزك وحجوزاتك.";
+      err.textContent="اكتب رقم موبايل صحيح — ١١ رقم يبدأ بـ ٠١. الرقم ده هو اللي هيتربط بيه حجزك وحجوزاتك.";
       err.classList.add("show"); $("visitorPhoneInput").focus(); return;
     }
     err.classList.remove("show");
@@ -2257,7 +2389,7 @@
   });
   $("staffLoginBtn").addEventListener("click",function(){
     var err=$("staffErr");
-    var pin=$("pinInput").value.trim();
+    var pin=westernDigits($("pinInput").value).trim();
     if(pin===""){
       err.textContent="اكتب كود الدخول الأول.";
       err.classList.add("show"); $("pinInput").focus(); return;
@@ -2363,12 +2495,32 @@
     doctor:[["docclinics","عياداتي"],["doctor","لوحة الدكتور"],["docbookings","حجوزات اليوم"],["docreports","التقارير"],["docsettings","إعدادات اليوم"],["docperms","صلاحيات السكرتيرة"],["screen","شاشة الانتظار"]],
     admin:[["admin","لوحة الأدمن"]]
   };
+  var NAV_ICONS={
+    clinics:'<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M12 9v6M9 12h6"/>',
+    patient:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v6M9 16h6"/>',
+    mybookings:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+    screen:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    secretary:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    secbook:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v6M9 16h6"/>',
+    secsettings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/>',
+    docclinics:'<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M12 9v6M9 12h6"/>',
+    doctor:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    docbookings:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+    docreports:'<path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-7"/>',
+    docsettings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/>',
+    docperms:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    admin:'<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/>'
+  };
+  function navIcon(view){
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(NAV_ICONS[view]||NAV_ICONS.screen)+'</svg>';
+  }
   function buildNav(){
     var nav=$("appNav"); nav.innerHTML="";
     var navItems = (state.role==="patient" && state.guestMode) ? NAVS.patientGuest : (NAVS[state.role]||[]);
     navItems.forEach(function(item){
       var b=document.createElement("button");
-      b.type="button"; b.className="nav-btn"; b.textContent=item[1];
+      b.type="button"; b.className="nav-btn";
+      b.innerHTML=navIcon(item[0])+'<span>'+esc(item[1])+'</span>';
       if(item[0]==="secretary"){
         var nb=document.createElement("span");
         nb.className="nav-badge"; nb.id="secNavBadge"; nb.textContent="٠";
@@ -2379,7 +2531,7 @@
       if(state.role==="patient" && !state.visitorPicked && item[0]!=="clinics"){
         b.disabled=true; b.title="اختار عيادة الأول";
       }
-      b.addEventListener("click",function(){ switchView(item[0]); });
+      b.addEventListener("click",function(){ closeDrawer(); switchView(item[0]); });
       nav.appendChild(b);
     });
   }
@@ -2411,6 +2563,37 @@
     renderAll(false);
   }
 
+  /* ===== Mobile drawer (doctor/secretary sidebar) + top search =====
+     On phones the same white sidebar slides in from the right over a
+     dimmed backdrop; the search box filters the rows/cards of the
+     screen currently open (queue rows, clinic cards, my bookings,
+     admin directory) by name, phone, or queue number. */
+  function openDrawer(){
+    $("sidebar").classList.add("open");
+    $("drawerBackdrop").hidden=false;
+    $("menuBtn").setAttribute("aria-expanded","true");
+  }
+  function closeDrawer(){
+    var sb=$("sidebar"); if(sb) sb.classList.remove("open");
+    var bd=$("drawerBackdrop"); if(bd) bd.hidden=true;
+    var mb=$("menuBtn"); if(mb) mb.setAttribute("aria-expanded","false");
+  }
+  $("menuBtn").addEventListener("click",openDrawer);
+  $("drawerClose").addEventListener("click",closeDrawer);
+  $("drawerBackdrop").addEventListener("click",closeDrawer);
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeDrawer(); });
+  function applyTopSearch(){
+    var inp=$("topSearch"); if(!inp) return;
+    var query=westernDigits(inp.value).trim();
+    var view=document.querySelector(".view.active"); if(!view) return;
+    view.querySelectorAll(".qrow,.clinic-pick,.myb-card,.dir-card").forEach(function(el){
+      if(!query){ el.style.display=""; return; }
+      var hay=westernDigits(el.textContent);
+      el.style.display = hay.indexOf(query)!==-1 ? "" : "none";
+    });
+  }
+  $("topSearch").addEventListener("input",applyTopSearch);
+
   /* ================= Patient ================= */
   function queueSummary(cid){
     var st=bookingStatus(cid), s=state.settings[cid];
@@ -2431,7 +2614,7 @@
       var c=CLINICS[cid];
       var b=document.createElement("button");
       b.className="clinic-pick"; b.type="button";
-      b.innerHTML='<span class="pick-main"><span class="doc">'+esc(clinicTitle(cid))+'</span>'+
+      b.innerHTML='<span class="clinic-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg></span><span class="pick-main"><span class="doc">'+esc(clinicTitle(cid))+'</span>'+
         (c.address ? '<span class="meta" style="display:block">'+esc(c.address)+'</span>' : '')+
         '<span class="meta" style="display:block">'+(c.hours ? 'مواعيد الكشف في العيادة: '+esc(c.hours)+' · ' : '')+'متوسط الكشف '+arNum(c.avg)+' دقايق</span>'+
         '<span class="qcount" style="display:block">'+queueSummary(cid)+'</span></span>'+
@@ -2514,8 +2697,8 @@
     var note=$("bookerNote");
     if(note){
       if(!state.visitorPhone){ note.textContent="ادخل برقم موبايلك من شاشة الدخول عشان تقدر تحجز."; }
-      else if(other){ note.innerHTML="الحجز هيتربط برقمك انت (<b class='mono'>"+esc(state.visitorPhone)+"</b>) — انت اللي تقدر تتابعه وتلغيه من «حجوزاتي»."; }
-      else { note.innerHTML="الحجز هيتربط برقم موبايلك المسجل (<b class='mono'>"+esc(state.visitorPhone)+"</b>) — مش هتحتاج تكتبه تاني."; }
+      else if(other){ note.innerHTML="الحجز هيتربط برقمك انت (<b class='mono'>"+arNum(esc(state.visitorPhone))+"</b>) — انت اللي تقدر تتابعه وتلغيه من «حجوزاتي»."; }
+      else { note.innerHTML="الحجز هيتربط برقم موبايلك المسجل (<b class='mono'>"+arNum(esc(state.visitorPhone))+"</b>) — مش هتحتاج تكتبه تاني."; }
     }
   }
 
@@ -2579,7 +2762,7 @@
     var otherPhone="";
     if(forOther){
       otherPhone=normPhone($("pOtherPhone").value);
-      if(otherPhone && !/^01\d{9}$/.test(otherPhone)){ err.textContent="رقم الشخص التاني لازم يكون ١١ رقم ويبدأ بـ 01 — أو سيبه فاضي والحجز هيتربط برقمك بس."; err.classList.add("show"); $("pOtherPhone").focus(); return; }
+      if(otherPhone && !/^01\d{9}$/.test(otherPhone)){ err.textContent="رقم الشخص التاني لازم يكون ١١ رقم ويبدأ بـ ٠١ — أو سيبه فاضي والحجز هيتربط برقمك بس."; err.classList.add("show"); $("pOtherPhone").focus(); return; }
       if(otherPhone===phone){ err.textContent="ده رقمك انت — لو الحجز ليك اختار «احجز لنفسي»."; err.classList.add("show"); $("pOtherPhone").focus(); return; }
     }
     err.classList.remove("show");
@@ -2702,7 +2885,7 @@
       box.innerHTML="";
       return;
     }
-    if(idBar){ idBar.hidden=false; $("mybIdPhone").textContent=state.visitorPhone; }
+    if(idBar){ idBar.hidden=false; $("mybIdPhone").textContent=arNum(state.visitorPhone); }
     var entries=bookingsForPhone(state.visitorPhone);
     var clinicIds=[];
     entries.forEach(function(f){ if(clinicIds.indexOf(f.cid)===-1) clinicIds.push(f.cid); });
@@ -2763,7 +2946,7 @@
     }
     var shown=state.mybClinicFilter ? entries.filter(function(f){ return f.cid===state.mybClinicFilter; }) : entries;
     if(entries.length===0){
-      box.innerHTML='<div class="empty">مفيش حجوزات مسجلة برقم '+esc(state.visitorPhone)+' لحد دلوقتي. لو حجزت برقم تاني، سجّل خروج وادخل بيه — أو احجز دور جديد وهيظهر هنا على طول.</div>';
+      box.innerHTML='<div class="empty">مفيش حجوزات مسجلة برقم '+arNum(esc(state.visitorPhone))+' لحد دلوقتي. لو حجزت برقم تاني، سجّل خروج وادخل بيه — أو احجز دور جديد وهيظهر هنا على طول.</div>';
       return;
     }
     box.innerHTML="";
@@ -2803,8 +2986,8 @@
       var linkNote="";
       var bkPhone=p.bookerPhone||p.phone, ptPhone=p.patientPhone||p.phone;
       if(bkPhone && ptPhone && normPhone(bkPhone)!==normPhone(ptPhone)){
-        if(normPhone(state.visitorPhone)===normPhone(bkPhone)) linkNote='<div class="meta">حجزته برقمك لشخص تاني — ويقدر يشوفه في حجوزاته برقمه '+esc(ptPhone)+'</div>';
-        else if(normPhone(state.visitorPhone)===normPhone(ptPhone)) linkNote='<div class="meta">الحجز ده اتعمل لك من رقم '+esc(bkPhone)+'</div>';
+        if(normPhone(state.visitorPhone)===normPhone(bkPhone)) linkNote='<div class="meta">حجزته برقمك لشخص تاني — ويقدر يشوفه في حجوزاته برقمه '+arNum(esc(ptPhone))+'</div>';
+        else if(normPhone(state.visitorPhone)===normPhone(ptPhone)) linkNote='<div class="meta">الحجز ده اتعمل لك من رقم '+arNum(esc(bkPhone))+'</div>';
       }
       var card=document.createElement("div");
       card.className="myb-card";
@@ -2880,13 +3063,27 @@
     var name=$("wName").value.trim(), phone=$("wPhone").value.trim();
     var err=$("secFormErr");
     if(name.length<2){ err.textContent="اكتب اسم الزائر الأول."; err.classList.add("show"); $("wName").focus(); return; }
-    if(phone && !/^01\d{9}$/.test(phone.replace(/[\s-]/g,""))){ err.textContent="رقم الموبايل لازم يكون ١١ رقم يبدأ بـ 01، أو سيبه فاضي لو الزائر حاضر بنفسه."; err.classList.add("show"); $("wPhone").focus(); return; }
+    if(phone && !/^01\d{9}$/.test(phone.replace(/[\s-]/g,""))){ err.textContent="رقم الموبايل لازم يكون ١١ رقم يبدأ بـ ٠١، أو سيبه فاضي لو الزائر حاضر بنفسه."; err.classList.add("show"); $("wPhone").focus(); return; }
     err.classList.remove("show");
     var cid=state.secClinic;
     var r=doBook(cid, name, phone, state.secType, 0, true);
     if(r.error){ err.textContent=r.error; err.classList.add("show"); return; }
     $("wName").value=""; $("wPhone").value="";
     toast(r.waitlist ? "اليوم اكتمل — "+name+" دخل قائمة الانتظار رقم "+arNum(r.pos) : "اتسجّل حجز "+name+" — رقم "+arNum(r.num));
+    renderAll(false);
+  });
+  /* Doctor panel «إضافة موعد جديد» (v57 approved mockup): same booking
+     path and queue rules as the secretary's «حجز لزائر». */
+  $("docAddBtn").addEventListener("click",function(){
+    var name=$("dAddName").value.trim(), phone=normPhone($("dAddPhone").value);
+    var err=$("docAddErr");
+    if(name.length<2){ err.textContent="اكتب اسم المريض الأول."; err.classList.add("show"); $("dAddName").focus(); return; }
+    if(phone && !/^01\d{9}$/.test(phone)){ err.textContent="رقم الموبايل لازم يكون ١١ رقم يبدأ بـ ٠١، أو سيبه فاضي لو المريض حاضر بنفسه."; err.classList.add("show"); $("dAddPhone").focus(); return; }
+    err.classList.remove("show");
+    var r=doBook(state.docClinic, name, phone, state.docType, 0, true);
+    if(r.error){ err.textContent=r.error; err.classList.add("show"); return; }
+    $("dAddName").value=""; $("dAddPhone").value="";
+    toast(r.waitlist ? "اليوم اكتمل — "+name+" دخل قائمة الانتظار رقم "+arNum(r.pos) : "اتسجّل موعد "+name+" — رقم "+arNum(r.num));
     renderAll(false);
   });
   function setStatus(cid,num,st){
@@ -3099,10 +3296,13 @@
       row.className="qrow"+(p.status==="inroom"?" inroom":"")+(state.secHighlight[p.id]?" is-new":"");
       var acts = p.status==="waiting"
         ? '<button type="button" class="primary" data-a="inroom">استدعاء</button><button type="button" data-a="noshow">لم يحضر</button><button type="button" class="danger" data-a="cancelled">إلغاء</button>'
-        : '<span class="badge">في أوضة الكشف</span>';
+        : '';
+      var statusBadge = p.status==="inroom"
+        ? '<span class="badge st-inroom">داخل الكشف</span>'
+        : '<span class="badge st-waiting">مستني</span>';
       row.innerHTML='<div class="num">'+arNum(p.num)+'</div>'+
-        '<div class="who"><b>'+esc(p.name)+'</b><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.phone?" · "+esc(p.phone):"")+'</div></div>'+
-        '<span class="badge '+(p.type==="mosta3gel"?"mosta3gel":"")+'">'+esc(typeLabel(cid,p.type,p))+'</span>'+
+        '<div class="who"><b>'+esc(p.name)+'</b><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.phone?" · "+arNum(esc(p.phone)):"")+'</div></div>'+
+        '<span class="badge '+(p.type==="mosta3gel"?"mosta3gel":"")+'">'+esc(typeLabel(cid,p.type,p))+'</span>'+statusBadge+
         (order.length && order[0]===p ? '<span class="badge priority">التالي في الدور</span>' : '')+
         (p.verified===false?'<span class="badge pending">بانتظار التأكيد</span>':'')+
         (state.secHighlight[p.id]?'<span class="badge new-badge">جديد</span>':'')+
@@ -3136,7 +3336,7 @@
           var row=document.createElement("div");
           row.className="qrow"+(state.secHighlight[p.id]?" is-new":"");
           row.innerHTML='<div class="num">'+arNum(p.num)+'</div>'+
-            '<div class="who"><b>'+esc(p.name)+'</b><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.phone?" · "+esc(p.phone):"")+'</div></div>'+
+            '<div class="who"><b>'+esc(p.name)+'</b><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.phone?" · "+arNum(esc(p.phone)):"")+'</div></div>'+
             '<span class="badge priority">'+esc(t.name)+'</span>'+
             (isNext?'<span class="badge priority">التالي في الدور</span>':'')+
             (remaining>0 && !isManual ? '<span class="badge">يدخل '+afterCasesPhrase(remaining)+' أخرى</span>' : (remaining===0 && !isNext ? '<span class="badge priority">مستحق الدخول</span>' : ''))+
@@ -3192,7 +3392,7 @@
       var mrow=document.createElement("div");
       mrow.className="qrow";
       mrow.innerHTML='<div class="num">'+arNum(p.num)+'</div>'+
-        '<div class="who"><b>'+esc(p.name)+'</b><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.phone?" · "+esc(p.phone):"")+'</div></div>'+
+        '<div class="who"><b>'+esc(p.name)+'</b><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.phone?" · "+arNum(esc(p.phone)):"")+'</div></div>'+
         '<span class="badge '+(p.type==="mosta3gel"?"mosta3gel":"")+'">'+esc(typeLabel(cid,p.type,p))+'</span>'+
         '<span class="badge">لم يحضر</span>'+
         (p.verified===false?'<span class="badge pending">بانتظار التأكيد</span>':'')+
@@ -3209,7 +3409,7 @@
       var wrow=document.createElement("div");
       wrow.className="qrow"+(state.secHighlight[p.id]?" is-new":"");
       wrow.innerHTML='<div class="num">'+arNum(i+1)+'</div>'+
-        '<div class="who"><b>'+esc(p.name)+'</b><div>منتظر مكان يفضى'+(p.phone?" · "+esc(p.phone):"")+'</div></div>'+
+        '<div class="who"><b>'+esc(p.name)+'</b><div>منتظر مكان يفضى'+(p.phone?" · "+arNum(esc(p.phone)):"")+'</div></div>'+
         '<span class="badge">'+esc(typeLabel(cid,p.type,p))+'</span>'+
         (p.verified===false?'<span class="badge pending">بانتظار التأكيد</span>':'')+
         (state.secHighlight[p.id]?'<span class="badge new-badge">جديد</span>':'')+
@@ -3227,7 +3427,7 @@
       var urow=document.createElement("div");
       urow.className="qrow"+(state.secHighlight[p.id]?" is-new":"");
       urow.innerHTML='<div class="num">'+(p.status==="waitlist" ? "—" : arNum(p.num))+'</div>'+
-        '<div class="who"><b>'+esc(p.name)+'</b><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.status==="waitlist" ? " · قائمة انتظار" : "")+(p.phone?" · "+esc(p.phone):"")+'</div></div>'+
+        '<div class="who"><b>'+esc(p.name)+'</b><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.status==="waitlist" ? " · قائمة انتظار" : "")+(p.phone?" · "+arNum(esc(p.phone)):"")+'</div></div>'+
         '<span class="badge '+(p.type==="mosta3gel"?"mosta3gel":"")+'">'+esc(typeLabel(cid,p.type,p))+'</span>'+
         (p.verified===false?'<span class="badge pending">بانتظار التأكيد</span>':'')+
         (state.secHighlight[p.id]?'<span class="badge new-badge">جديد</span>':'');
@@ -3249,7 +3449,7 @@
       var f=findBooking(c.bookingId);
       var row=document.createElement("div");
       row.className="call-item";
-      row.innerHTML='<div class="call-info"><b>مكالمة واردة</b> من الرقم <b class="mono">'+esc(c.phone)+'</b>'+
+      row.innerHTML='<div class="call-info"><b>مكالمة واردة</b> من الرقم <b class="mono">'+arNum(esc(c.phone))+'</b>'+
         (f ? ' — مطابق لحجز رقم '+(f.p.status==="waitlist" ? "قائمة الانتظار" : arNum(f.p.num))+' ('+esc(f.p.name)+')' : ' — الحجز ده اتغيّر')+
         '</div>'+
         '<div class="acts"><button type="button" class="primary" data-c="confirm"'+(f?"":" disabled")+'>تأكيد الحجز</button><button type="button" data-c="dismiss">تجاهل</button></div>';
@@ -3283,10 +3483,10 @@
       row.className="qrow";
       var confirming = state.confirmVerifyId===p.id;
       row.innerHTML='<div class="num">'+(p.status==="waitlist" ? "—" : arNum(p.num))+'</div>'+
-        '<div class="who"><b>'+esc(p.name)+'</b><div class="ph mono">'+esc(p.phone||p.bookerPhone||"من غير رقم مسجل")+'</div><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.status==="waitlist" ? " · قائمة انتظار" : "")+'</div></div>'+
+        '<div class="who"><b>'+esc(p.name)+'</b><div class="ph mono">'+arNum(esc(p.phone||p.bookerPhone||"من غير رقم مسجل"))+'</div><div>'+"حجز "+dayLabel(itemDayOffset(p))+(p.status==="waitlist" ? " · قائمة انتظار" : "")+'</div></div>'+
         '<span class="badge pending">بانتظار التأكيد</span>'+
         '<div class="acts"><button type="button" class="primary" data-v="ask">تأكيد</button></div>'+
-        '<div class="confirm-row verify'+(confirming?" show":"")+'"><span>تأكيد الرقم <b class="mono">'+esc(p.phone||"")+'</b>؟</span><button type="button" class="yes">أيوه، تأكيد</button><button type="button" class="no">لا، رجوع</button></div>';
+        '<div class="confirm-row verify'+(confirming?" show":"")+'"><span>تأكيد الرقم <b class="mono">'+arNum(esc(p.phone||""))+'</b>؟</span><button type="button" class="yes">أيوه، تأكيد</button><button type="button" class="no">لا، رجوع</button></div>';
       var ask=row.querySelector('[data-v="ask"]');
       if(ask) ask.addEventListener("click",function(){ state.confirmVerifyId=p.id; renderAll(false); });
       var yes=row.querySelector(".confirm-row .yes"), no=row.querySelector(".confirm-row .no");
@@ -3588,7 +3788,8 @@
     $("scrClinicChips").style.display = (isPatient || state.myClinic) ? "none" : "";
     renderChipGroup("scrClinicChips", cid, function(nc){ state.scrClinic=nc; renderAll(false); });
     var c=CLINICS[cid], cur=inroom(cid), w=waiting(cid);
-    $("scrClinic").textContent=clinicTitle(cid)+(c.address?" · "+c.address:"")+(c.hours?" · "+c.hours:"");
+    var scrSub=(c.address?esc(c.address):"")+(c.address&&c.hours?" · ":"")+(c.hours?esc(c.hours):"");
+    $("scrClinic").innerHTML=esc(clinicTitle(cid))+(scrSub?'<span class="saddress">'+scrSub+'</span>':"");
     $("scrNum").textContent= cur? arNum(cur.num) : "—";
     /* Privacy: on the waiting screen the patient in the exam room is
        identified by number only — the name is never shown here, for any
@@ -3622,6 +3823,13 @@
     $("dDocName").textContent=clinicTitle(cid)+(c.address?" · "+c.address:"");
     $("dLive").innerHTML='<span class="dot-live'+(st.open?"":" off")+'"></span>'+(s.manual==="open" ? "الحجز مفتوح دايمًا" : s.manual==="closed" ? "الحجز مقفول يدويًا" : (st.open ? "الحجز مفتوح الآن — بيقفل "+fmtTime(s.close) : "الحجز مقفول الآن — بيفتح "+fmtTime(s.open)));
     $("dNow").textContent= cur? arNum(cur.num) : "—";
+    $("dInRoom").textContent=arNum(cur?1:0);
+    $("dNowName").textContent= cur? cur.name : "مفيش حد في أوضة الكشف دلوقتي";
+    $("dNowMeta").textContent= cur? (typeLabel(cid,cur.type,cur)+(cur.phone?" · "+arNum(cur.phone):"")) : "أول ما السكرتيرة تستدعي رقم، هيظهر هنا.";
+    var docOrder=effectiveOrder(cid,0);
+    $("dNextLine").innerHTML= docOrder.length
+      ? 'المريض التالي حسب قواعد الطابور: <b>رقم '+arNum(docOrder[0].num)+' — '+esc(docOrder[0].name)+'</b> ('+esc(typeLabel(cid,docOrder[0].type,docOrder[0]))+')'
+      : 'مفيش حد مستني في الطابور دلوقتي.';
     $("dWait").textContent=arNum(w.length);
     $("dDone").textContent=arNum(doneCount(cid));
     $("dBooked").textContent=arNum(bc)+" / "+arNum(s.capacity);
@@ -3820,8 +4028,8 @@
         var row=document.createElement("div");
         row.className="qrow"+(p.status==="inroom"?" inroom":"");
         row.innerHTML='<div class="num">'+(p.status==="waitlist" ? "—" : arNum(p.num))+'</div>'+
-          '<div class="who"><b>'+esc(p.name)+'</b><div>'+(p.phone? esc(p.phone) : "من غير رقم مسجل")+'</div></div>'+
-          '<span class="badge">'+STATUS_LABEL[p.status]+'</span>';
+          '<div class="who"><b>'+esc(p.name)+'</b><div>'+(p.phone? arNum(esc(p.phone)) : "من غير رقم مسجل")+'</div></div>'+
+          '<span class="badge st-'+p.status+'">'+STATUS_LABEL[p.status]+'</span>';
         col.appendChild(row);
       });
       grid.appendChild(col);
@@ -4131,8 +4339,8 @@
   function clinicMetaLine(cl){
     var parts=[];
     if(cl.address) parts.push(esc(cl.address));
-    if(cl.clinicNumber) parts.push("رقم العيادة: "+esc(cl.clinicNumber));
-    if(cl.mobile) parts.push("الموبايل: "+esc(cl.mobile));
+    if(cl.clinicNumber) parts.push("رقم العيادة: "+arNum(esc(cl.clinicNumber)));
+    if(cl.mobile) parts.push("الموبايل: "+arNum(esc(cl.mobile)));
     return parts.join(" · ");
   }
   function renderAdmin(){
@@ -4159,7 +4367,7 @@
       card.className="dir-card";
       var clinics=clinicsOfDoctor(doc.id);
       var html='<div class="dir-title">'+esc(displayDocName(doc.name))+(doc.spec?' — '+esc(doc.spec):'')+'</div>'+
-        '<div class="dir-meta">الموبايل: '+esc(doc.mobile||"—")+' · كود دخول الدكتور: <span class="code-chip mono">'+esc(doc.code)+'</span> · '+arNum(clinics.length)+' عيادة</div>';
+        '<div class="dir-meta">الموبايل: '+arNum(esc(doc.mobile||"—"))+' · كود دخول الدكتور: <span class="code-chip mono">'+esc(doc.code)+'</span> · '+arNum(clinics.length)+' عيادة</div>';
       if(!clinics.length) html+='<div class="dir-meta">مفيش عيادات مسجلة للدكتور ده لسه.</div>';
       clinics.forEach(function(cl){
         html+='<div class="dir-clinic"><div class="dir-title" style="font-size:15px">'+esc(clinicTitle(cl.id))+(cl.isMain?' <span class="badge">العيادة الرئيسية</span>':'')+'</div>'+
@@ -4184,7 +4392,7 @@
         address=$("admAddress").value.trim();
     if(name.length<3){ formErr("admErr","اكتب اسم الدكتور الأول.","admName"); return; }
     if(spec.length<2){ formErr("admErr","اكتب تخصص الدكتور.","admSpec"); return; }
-    if(!validMobile(mobile)){ formErr("admErr","رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.","admMobile"); return; }
+    if(!validMobile(mobile)){ formErr("admErr","رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ ٠١.","admMobile"); return; }
     if(!clinicNumber){ formErr("admErr","اكتب رقم العيادة.","admClinicNumber"); return; }
     if(address.length<3){ formErr("admErr","اكتب عنوان العيادة الرئيسي.","admAddress"); return; }
     var code=generateDoctorCode();
@@ -4280,7 +4488,7 @@
         secCode=$("dcSecCode").value.trim();
     if(name.length<3){ formErr("dcErr","اكتب الاسم الأول.","dcName"); return; }
     if(spec.length<2){ formErr("dcErr","اكتب التخصص.","dcSpec"); return; }
-    if(!validMobile(mobile)){ formErr("dcErr","رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.","dcMobile"); return; }
+    if(!validMobile(mobile)){ formErr("dcErr","رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ ٠١.","dcMobile"); return; }
     if(!clinicNumber){ formErr("dcErr","اكتب رقم العيادة.","dcClinicNumber"); return; }
     if(address.length<3){ formErr("dcErr","اكتب عنوان العيادة — هو اللي بيفرّق بين فروعك عند الزوار.","dcAddress"); return; }
     if(secName.length<2){ formErr("dcErr","اكتب اسم سكرتيرة العيادة دي.","dcSecName"); return; }
@@ -4327,6 +4535,7 @@
     renderBookFor();
     renderTypeChips("typeChips", state.clinic, state.type, function(v){ state.type=v; });
     renderTypeChips("secTypeChips", state.secClinic, state.secType, function(v){ state.secType=v; });
+    renderTypeChips("docTypeChips", state.docClinic, state.docType, function(v){ state.docType=v; });
     renderPatientStatus();
     renderVerifyBox();
     renderMyBookings();
@@ -4338,6 +4547,7 @@
     renderAdmin();
     renderDocClinics();
     updateNavBadge();
+    applyTopSearch();
     saveShared();
     saveSession();
     checkTurnNotifications();
