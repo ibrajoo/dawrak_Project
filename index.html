@@ -340,7 +340,12 @@
   .notif-card p.small{color:var(--muted);font-size:12.5px;margin-top:10px}
   .notif-enable{width:100%;margin-top:18px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);font-size:16px;font-weight:600;padding:12px}
   .notif-enable:hover{background:var(--brand-dark)}
+  .notif-enable:disabled{background:var(--green-soft);border-color:var(--green-line);color:var(--green);cursor:default}
+  .notif-test{width:100%;margin-top:10px;background:#fff;border:1px solid var(--line-strong);color:var(--ink);border-radius:var(--radius);font-size:15px;font-weight:600;padding:11px}
+  .notif-test:hover:not(:disabled){background:var(--surface2)}
+  .notif-test:disabled{opacity:.45;cursor:not-allowed}
   .notif-msg{margin-top:14px;background:var(--amber-soft);border:1px solid var(--amber-line);color:var(--amber);border-radius:var(--radius);padding:11px 13px;font-size:13.5px;line-height:1.85;text-align:start}
+  .notif-msg.ok{background:var(--green-soft);border-color:var(--green-line);color:var(--green)}
   .notif-bell{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;cursor:pointer;margin-bottom:14px;min-height:40px}
   .notif-bell:hover{background:var(--surface2)}
   .notif-bell .dot{width:9px;height:9px;border-radius:50%;background:#9aa5b1;flex:none}
@@ -452,6 +457,7 @@
     <h2 id="notifIntroTitle">فعّل الإشعارات عشان دورك ميعدّيش عليك</h2>
     <p>الموقع هيطلب منك تفعيل الإشعارات — لو وافقت، هنبعتلك إشعار على موبايلك أول ما دورك يقرب، عشان تيجي العيادة في وقتك من غير ما تستنى من أول اليوم. دوس «فعّل الإشعارات» والمتصفح هيطلب منك الإذن.</p>
     <button class="notif-enable" id="notifEnable" type="button">فعّل الإشعارات</button>
+    <button class="notif-test" id="notifTest" type="button" disabled>جرّب إشعارًا</button>
     <div class="notif-msg" id="notifMsg" role="alert" hidden></div>
     <p class="small">لو مش عايز تفعّلها، اقفل الرسالة وكمل عادي — تقدر تتابع دورك من شاشة الانتظار.</p>
   </div>
@@ -1401,11 +1407,55 @@
      notification fires right away, so a tab opened late or reloaded
      mid-visit can't swallow it. */
   var turnWatch={};
-  /* Returns true only when the Notification was actually created — callers
-     latch their "sent" flags on this, so a silently failed attempt never
-     poisons the rest of the session and a later check can retry. */
-  function sendTurnNotif(title, body){
-    try{ new Notification(title, { body:body }); return true; }catch(e){ return false; }
+  /* Notification delivery: Android Chrome refuses `new Notification()` from
+     page code ("Illegal constructor") even with permission granted — the
+     notification silently never appears. The supported route there is
+     ServiceWorkerRegistration.showNotification(), so assets/sw.js is
+     registered up front and every notification goes through it; the plain
+     constructor stays only as a fallback for browsers without service
+     workers (desktop). Resolves true only when the notification was
+     actually shown — callers latch their "sent" flags on this, so a failed
+     attempt never poisons the rest of the session and a later check can
+     retry. Note: this still needs the tab alive (open or near-background);
+     a fully closed tab would need real push (FCM), which the demo has not. */
+  var swRegPromise=null;
+  function notifServiceWorker(){
+    if(swRegPromise) return swRegPromise;
+    if(!("serviceWorker" in navigator) || isEmbeddedView()){
+      swRegPromise=Promise.resolve(null);
+      return swRegPromise;
+    }
+    swRegPromise=navigator.serviceWorker.register("assets/sw.js").then(function(reg){
+      if(reg.active) return reg;
+      var worker=reg.installing||reg.waiting;
+      if(!worker) return reg;
+      return new Promise(function(resolve){
+        var done=false;
+        function finish(){ if(!done){ done=true; resolve(reg); } }
+        worker.addEventListener("statechange", function(){
+          if(worker.state==="activated" || worker.state==="redundant") finish();
+        });
+        setTimeout(finish, 5000);
+      });
+    }).catch(function(){ return null; });
+    return swRegPromise;
+  }
+  notifServiceWorker();
+  function sendTurnNotif(title, body, tag){
+    if(notifPermState()!=="granted") return Promise.resolve(false);
+    var opts={ body:body, dir:"rtl", lang:"ar", tag:tag||"dawrak", renotify:true,
+               vibrate:[200,100,200], data:{ url:location.href } };
+    return notifServiceWorker().then(function(reg){
+      if(reg && reg.active && typeof reg.showNotification==="function"){
+        return reg.showNotification(title, opts).then(function(){ return true; });
+      }
+      throw new Error("no active service worker");
+    }).catch(function(){
+      try{
+        new Notification(title, { body:body, dir:"rtl", lang:"ar", tag:opts.tag });
+        return true;
+      }catch(e){ return false; }
+    });
   }
   function checkTurnNotifications(){
     if(state.role!=="patient" || !state.visitorPhone) return;
@@ -1417,39 +1467,52 @@
          confirmed bookings only — an unconfirmed number might not belong
          to the person who typed it, so it must not receive them. */
       if(p.verified===false) return;
+      /* The watch entry is mutated in place: sending is async now, so a
+         *Pending flag holds the slot while a send is in flight (no
+         duplicates from the periodic re-check) and the *Sent flag is set
+         only when the send actually succeeded — a failure clears Pending
+         and the next check retries. */
       var prev=turnWatch[p.id];
+      var entry=prev||{ status:p.status, nearSent:false, nowSent:false };
+      turnWatch[p.id]=entry;
       if(p.status==="inroom"){
-        var nowSent=prev?!!prev.nowSent:false;
-        if(!nowSent){
-          if(sendTurnNotif("انت اللى عليك الدور — "+CLINICS[cid].doc, "دورك وصل عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — ادخل أوضة الكشف دلوقتي.")) nowSent=true;
+        entry.status="inroom";
+        if(!entry.nowSent && !entry.nowPending){
+          entry.nowPending=true;
+          sendTurnNotif("انت اللى عليك الدور — "+CLINICS[cid].doc, "دورك وصل عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — ادخل أوضة الكشف دلوقتي.", "dawrak-now-"+p.id).then(function(ok){
+            entry.nowPending=false;
+            if(ok) entry.nowSent=true;
+          });
         }
-        turnWatch[p.id]={ status:"inroom", nowSent:nowSent, nearSent: prev?!!prev.nearSent:false };
       } else if(p.status==="waiting"){
         var ahead=aheadOf(cid, p);
-        var nearSent=prev?!!prev.nearSent:false;
-        if(prev && !nearSent && ahead<=2 && ahead>0){
-          sendTurnNotif("دورك قرب — "+CLINICS[cid].doc, "فاضل "+arNum(ahead)+" قدامك بس عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — اتحرك على العيادة دلوقتي.");
-          nearSent=true;
+        var hadPrev=!!prev;
+        entry.status="waiting";
+        if(hadPrev && !entry.nearSent && !entry.nearPending && ahead<=2 && ahead>0){
+          entry.nearPending=true;
+          sendTurnNotif("دورك قرب — "+CLINICS[cid].doc, "فاضل "+arNum(ahead)+" قدامك بس عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — اتحرك على العيادة دلوقتي.", "dawrak-near-"+p.id).then(function(ok){
+            entry.nearPending=false;
+            if(ok) entry.nearSent=true;
+          });
         }
-        turnWatch[p.id]={ status:"waiting", nearSent:nearSent, nowSent: prev?!!prev.nowSent:false };
       } else {
-        var lateSent=prev?!!prev.nowSent:false;
-        var lateStatus=p.status;
-        if((p.status==="done" || p.status==="noshow") && prev && prev.status==="waiting" && prev.nearSent===true && !prev.nowSent){
-          /* Missed-window latch: the booking passed through the room
-             without this tab ever observing it inroom (the secretary
-             advanced twice quickly, this tab was frozen in the
-             background, or a storage event was missed). Send the
-             «انت اللى عليك الدور» notification late, once, instead of
-             dropping it silently. If creation fails, keep the waiting
-             baseline so the periodic re-check retries it. */
-          if(sendTurnNotif("انت اللى عليك الدور — "+CLINICS[cid].doc, "دورك وصل عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — ادخل أوضة الكشف دلوقتي.")){
-            lateSent=true;
-          } else {
-            lateStatus="waiting";
-          }
+        /* Missed-window latch: the booking passed through the room
+           without this tab ever observing it inroom (the secretary
+           advanced twice quickly, this tab was frozen in the
+           background, or a storage event was missed). Send the
+           «انت اللى عليك الدور» notification late, once, instead of
+           dropping it silently. If sending fails, restore the waiting
+           baseline so the periodic re-check retries it. */
+        var shouldLate=(p.status==="done" || p.status==="noshow") && prev && prev.status==="waiting" && prev.nearSent===true && !prev.nowSent && !prev.nowPending;
+        entry.status=p.status;
+        if(shouldLate){
+          entry.nowPending=true;
+          sendTurnNotif("انت اللى عليك الدور — "+CLINICS[cid].doc, "دورك وصل عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") — ادخل أوضة الكشف دلوقتي.", "dawrak-now-"+p.id).then(function(ok){
+            entry.nowPending=false;
+            if(ok) entry.nowSent=true;
+            else entry.status="waiting";
+          });
         }
-        turnWatch[p.id]={ status:lateStatus, nearSent: prev?!!prev.nearSent:false, nowSent: lateSent };
       }
     });
   }
@@ -1463,7 +1526,7 @@
      secNotifSent tracks ids by booking id so each booking notifies at
      most once. This must run BEFORE renderSecretary, which clears the
      unseen flags while building the list. */
-  var secKnownUnseen=null, secNotifSent={};
+  var secKnownUnseen=null, secNotifSent={}, secNotifInFlight={}, secNotifRetry={};
   function checkSecretaryNotifications(){
     if(state.role!=="secretary") return;
     var cid=state.myClinic||state.secClinic;
@@ -1476,13 +1539,21 @@
     }
     if(notifPermState()==="granted"){
       cur.forEach(function(p){
-        if(!secKnownUnseen[p.id] && !secNotifSent[p.id]){
-          secNotifSent[p.id]=true;
-          if(p.status==="waitlist"){
-            sendTurnNotif("حجز جديد وصل — "+CLINICS[cid].doc, p.name+" سجّل في قائمة الانتظار عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+").");
-          } else {
-            sendTurnNotif("حجز جديد وصل — "+CLINICS[cid].doc, p.name+" حجز دور رقم "+arNum(p.num)+" عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+").");
-          }
+        /* secNotifSent is set only after a send actually succeeds; a
+           failed send lands in secNotifRetry so the next check tries
+           again even though the booking is no longer "new" to the
+           baseline. secNotifInFlight prevents duplicates meanwhile. */
+        if((!secKnownUnseen[p.id] || secNotifRetry[p.id]) && !secNotifSent[p.id] && !secNotifInFlight[p.id]){
+          secNotifInFlight[p.id]=true;
+          var title="حجز جديد وصل — "+CLINICS[cid].doc;
+          var body=(p.status==="waitlist")
+            ? p.name+" سجّل في قائمة الانتظار عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+")."
+            : p.name+" حجز دور رقم "+arNum(p.num)+" عند "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+").";
+          sendTurnNotif(title, body, "dawrak-sec-"+p.id).then(function(ok){
+            delete secNotifInFlight[p.id];
+            if(ok){ secNotifSent[p.id]=true; delete secNotifRetry[p.id]; }
+            else { secNotifRetry[p.id]=true; }
+          });
         }
       });
     }
@@ -3754,10 +3825,17 @@
   }
   function showNotifMsg(kind){
     var box=$("notifMsg"); if(!box) return;
+    box.classList.toggle("ok", kind==="granted" || kind==="testok");
     if(kind==="embedded"){
       box.innerHTML="الإشعارات مش بتشتغل من هنا — الصفحة دي مفتوحة جوه <b>عرض ميوز</b> (الكارت أو اللينك العام)، والعرض ده مش بيدّي الصفحة إذن إشعارات أصلًا، فالمشكلة <b>مش من إعدادات متصفحك</b>.<br>عشان تفعّل الإشعارات: انسخ اللينك وافتحه في <b>تبويب جديد في كروم برّه التطبيق</b>، وبعدين دوس «فعّل الإشعارات» من هناك.";
     } else if(kind==="denied"){
       box.innerHTML="الإشعارات <b>محظورة</b> للموقع ده من إعدادات المتصفح، فالمتصفح مش هيعرض طلب الإذن تاني.<br>عشان تعيد تفعيلها في <b>كروم</b>: دوس أيقونة القفل جنب عنوان الموقع ← إعدادات الموقع ← الإشعارات ← سماح.<br>ولو بتستخدم <b>آيفون (سفاري)</b>: الإشعارات بتشتغل بس بعد ما تضيف الموقع للشاشة الرئيسية من زرار المشاركة، وبعدين تفتحه من هناك وتفعّل الإشعارات.";
+    } else if(kind==="granted"){
+      box.innerHTML="الإشعارات <b>مفعّلة</b> على الجهاز ده. دوس «جرّب إشعارًا» عشان تتأكد إن الإشعار بيوصل فعلًا لموبايلك.";
+    } else if(kind==="sendfailed"){
+      box.innerHTML="الإذن اتفعّل، بس الإشعار التجريبي <b>موصلش</b> — فمش هنقولك إنها شغالة وهي مش شغالة. دوس «جرّب إشعارًا» وحاول تاني، ولو فضل مبيوصلش راجع إعدادات إشعارات كروم للموقع ده.";
+    } else if(kind==="testok"){
+      box.innerHTML="تمام — الإشعار التجريبي اتبعت. لو وصلك على موبايلك يبقى الإشعارات شغالة، وهنبعتلك إشعار أول ما دورك يقرب.";
     } else if(kind==="unsupported"){
       box.textContent="المتصفح ده مش بيدعم إشعارات المواقع، فمش هنقدر نبعتلك تنبيه من هنا. تقدر تتابع دورك عادي من شاشة الانتظار، أو جرّب تفتح الموقع من متصفح تاني زي كروم.";
     } else {
@@ -3772,25 +3850,37 @@
     hideNotifIntro();
     markNotifIntroSeen();
   }
+  function refreshNotifIntro(){
+    var granted=notifPermState()==="granted";
+    var en=$("notifEnable"), te=$("notifTest");
+    if(en){ en.disabled=granted; en.textContent=granted ? "الإشعارات مفعّلة" : "فعّل الإشعارات"; }
+    if(te){ te.disabled=!granted; }
+  }
   function openNotifIntro(msgKind){
     hideNotifMsg();
+    refreshNotifIntro();
     $("notifIntro").hidden=false;
     if(msgKind) showNotifMsg(msgKind);
   }
+  /* Sends a real test notification and reports honestly: success is
+     claimed only when the notification was actually shown. */
   function notifGrantedFeedback(){
-    try{
-      new Notification("دورك — الإشعارات اتفعّلت", { body:"تمام! هنبعتلك إشعار أول ما دورك يقرب." });
-    }catch(e){}
-    toast("تمام — الإشعارات اتفعّلت، هننبّهك أول ما دورك يقرب");
+    return sendTurnNotif("دورك — الإشعارات اتفعّلت", "تمام! هنبعتلك إشعار أول ما دورك يقرب.", "dawrak-test").then(function(ok){
+      if(ok) toast("تمام — الإشعارات اتفعّلت، هننبّهك أول ما دورك يقرب");
+      else toast("الإذن اتفعّل بس الإشعار التجريبي موصلش — جرّب زر «جرّب إشعارًا»");
+      return ok;
+    });
   }
   function requestNotifPermission(onFail){
     var handled=false;
     function afterPerm(res){
       if(handled) return; handled=true;
       if(res==="granted"){
-        notifGrantedFeedback();
-        markNotifIntroSeen();
-        hideNotifIntro();
+        refreshNotifIntro();
+        notifGrantedFeedback().then(function(ok){
+          if(ok){ markNotifIntroSeen(); hideNotifIntro(); }
+          else { openNotifIntro("sendfailed"); }
+        });
       } else {
         onFail(res);
       }
@@ -3809,9 +3899,13 @@
       return;
     }
     if(st==="granted"){
-      notifGrantedFeedback();
-      markNotifIntroSeen();
-      hideNotifIntro();
+      if(fromBell){ openNotifIntro("granted"); }
+      else {
+        notifGrantedFeedback().then(function(ok){
+          if(ok){ markNotifIntroSeen(); hideNotifIntro(); }
+          else { showNotifMsg("sendfailed"); refreshNotifIntro(); }
+        });
+      }
       updateNotifBell();
       return;
     }
@@ -3829,6 +3923,16 @@
   }
   $("notifClose").addEventListener("click", closeNotifIntro);
   $("notifEnable").addEventListener("click", function(){ tryEnableNotifications(false); });
+  $("notifTest").addEventListener("click", function(){
+    var btn=this;
+    if(notifPermState()!=="granted"){ tryEnableNotifications(false); return; }
+    btn.disabled=true;
+    sendTurnNotif("دورك — إشعار تجريبي", "ده إشعار تجريبي من دورك — لو وصلك يبقى الإشعارات شغالة على موبايلك.", "dawrak-test").then(function(ok){
+      btn.disabled=false;
+      if(ok){ showNotifMsg("testok"); toast("اتبعت إشعار تجريبي — شوفه على موبايلك"); }
+      else { showNotifMsg("sendfailed"); toast("الإشعار التجريبي موصلش — راجع إعدادات الإشعارات"); }
+    });
+  });
   /* Persistent notification bells (top bars on every screen + waiting screen):
      all show the current permission state and retry the request on click */
   function updateNotifBell(){
@@ -3842,6 +3946,7 @@
       var lbl=btn.querySelector(".notif-bell-state");
       if(lbl) lbl.textContent=txt;
     });
+    refreshNotifIntro();
   }
   document.querySelectorAll(".notif-bell").forEach(function(btn){
     btn.addEventListener("click", function(){ tryEnableNotifications(true); });
