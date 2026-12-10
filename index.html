@@ -1007,9 +1007,11 @@
      queue rules + simulated calls) syncs through Firebase Realtime
      Database under dawrak-demo/{room}: every change is written there and
      every other device in the same room re-renders the moment it lands.
-     The room code travels in the link (?room=...), so one doctor's demo
-     never sees another's; a link without a code starts a fresh room and
-     puts its code in the address bar, ready to share. localStorage keeps
+     The plain link (no code) always opens one fixed default room, so
+     every device that opens the normal link lands in the same demo and
+     syncs with the others — no code to copy between devices. A link
+     carrying an explicit room code (?room=...) still opens that separate
+     room instead, so one doctor's demo never sees another's. localStorage keeps
      a per-room copy as the offline fallback: the page renders from it
      immediately, keeps working with no connection, and the newer copy
      (by updatedAt) wins when the connection comes back. A storage event
@@ -1046,28 +1048,41 @@
     }
     return code;
   }
-  var roomFromLink=false, roomGenerated=false;
+  /* Fixed room for the plain link: the same on every device, every time,
+     so a booking made on the phone reaches the secretary's laptop (and
+     the queue advancing there reaches the phone) with nothing to copy.
+     Only an explicit, valid ?room= code in the link opens a different
+     room. */
+  var DEFAULT_ROOM="default";
+  var roomFromLink=false;
+  var previousTabRoom=null;
   var ROOM=(function(){
     var code=null;
     try{ code=new URLSearchParams(window.location.search).get("room"); }catch(e){}
+    /* Remember this tab's room from before this load: under the previous
+       build the plain link auto-generated a random room per device and
+       stored it here, and loadShared adopts that room's local copy once
+       so the fixed room starts from the demo as it was left. */
+    try{ previousTabRoom=sessionStorage.getItem(ROOM_SESSION_KEY); }catch(e){}
     if(validRoomCode(code)){
       roomFromLink=true;
     }else{
-      /* No code in the link: keep this tab's room across reloads, else
-         start a fresh room for this demo session. */
-      try{ code=sessionStorage.getItem(ROOM_SESSION_KEY); }catch(e){ code=null; }
-      if(!validRoomCode(code)){ code=generateRoomCode(); roomGenerated=true; }
+      var hadRoomParam=code!==null;
+      code=DEFAULT_ROOM;
+      if(hadRoomParam){
+        /* An invalid code is not a room: drop it so the address bar shows
+           the plain link this tab actually opened. */
+        try{
+          var url=new URL(window.location.href);
+          url.searchParams.delete("room");
+          window.history.replaceState(null,"",url.toString());
+        }catch(e){}
+      }
     }
     try{ sessionStorage.setItem(ROOM_SESSION_KEY, code); }catch(e){}
-    if(!roomFromLink){
-      try{
-        var url=new URL(window.location.href);
-        url.searchParams.set("room", code);
-        window.history.replaceState(null,"",url.toString());
-      }catch(e){}
-    }
     return code;
   })();
+  var isDefaultRoom=!roomFromLink;
   var SHARED_ROOM_KEY=SHARED_KEY+":"+ROOM;
   var CLIENT_ID=generateRoomCode()+generateRoomCode();
   var lastSharedJson=null;
@@ -1244,17 +1259,28 @@
       return true;
     }catch(e){ return false; }
   }
-  /* Local fallback copy for this room. A brand-new room generated on a
-     device that still holds pre-sync demo data under the old un-roomed
-     key adopts that data once (and removes the old key), so the first
-     synced room starts from the demo as it was left, not from scratch. */
+  /* Local fallback copy for this room. The fixed default room has no
+     cache yet on a device that used the old auto-generated rooms, so it
+     adopts this tab's previous room copy once — or, failing that, the
+     pre-sync un-roomed copy (removed once adopted) — so the fixed room
+     starts from the demo as it was left, not from scratch. Adopted data
+     only seeds the fixed room while it is still empty in Firebase:
+     hadLocalCacheAtBoot stays false for it, so an existing fixed room
+     always wins over a device's old, separate room. */
   function loadShared(){
     try{
       var raw=localStorage.getItem(SHARED_ROOM_KEY);
-      var legacy=false;
-      if(!raw && roomGenerated){
-        raw=localStorage.getItem(SHARED_KEY);
-        legacy=!!raw;
+      var adopted=false, legacy=false;
+      if(!raw && isDefaultRoom){
+        if(validRoomCode(previousTabRoom) && previousTabRoom!==ROOM)
+          raw=localStorage.getItem(SHARED_KEY+":"+previousTabRoom);
+        if(raw){
+          adopted=true;
+        }else{
+          raw=localStorage.getItem(SHARED_KEY);
+          legacy=!!raw;
+          adopted=legacy;
+        }
       }
       if(!raw) return false;
       var parsed=JSON.parse(raw);
@@ -1266,7 +1292,7 @@
       }
       if(!applySharedData(d)) return false;
       localUpdatedAt=updatedAt;
-      hadLocalCacheAtBoot=!legacy;
+      hadLocalCacheAtBoot=!adopted;
       if(legacy){
         try{ localStorage.removeItem(SHARED_KEY); }catch(e){}
         writeLocalCache(localUpdatedAt, CLIENT_ID);
