@@ -83,7 +83,7 @@
   .side-brand .brand-name{font-weight:700;font-size:19px;line-height:1.25}
   .side-brand .brand-sub{font-size:12px;color:var(--muted);line-height:1.3}
   .drawer-close{display:none;margin-inline-start:auto;background:#fff;border:1px solid var(--line);border-radius:10px;width:40px;height:40px;min-height:40px;font-size:20px;line-height:1;color:var(--muted);padding:0}
-  .app-nav{display:flex;flex-direction:column;gap:4px}
+  .app-nav{display:flex;flex-direction:column;gap:4px;overflow-y:auto;min-height:0}
   .nav-btn{display:flex;align-items:center;gap:11px;border:none;background:none;border-radius:12px;padding:11px 13px;font-size:15px;font-weight:500;color:#3d4f5c;text-align:right;width:100%}
   .nav-btn svg{flex:none;color:#8aa0a8}
   .nav-btn:hover{background:var(--surface2)}
@@ -468,13 +468,138 @@
   .rep-rev-row:last-child{border-bottom:none}
   .rep-rev-row .rv{margin-inline-start:auto;font-weight:700;font-variant-numeric:tabular-nums}
   .rep-note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  /* ===== Doctor layer: patient file / exam + prescription / finance ===== */
+  .med-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}
+  .med-grid .med-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  @media(max-width:900px){.med-grid{grid-template-columns:1fr}}
+  .med-card{border:1px solid var(--line);border-radius:18px;padding:20px;background:#fff;box-shadow:0 1px 3px rgba(18,60,56,.04)}
+  .med-card h3{margin:0 0 12px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .med-card h3 .cnt{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--muted)}
+  .med-ic{width:34px;height:34px;flex:none;border-radius:50%;background:var(--brand-soft);color:var(--brand-dark);display:inline-flex;align-items:center;justify-content:center}
+  .med-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+  @media(max-width:560px){.med-facts{grid-template-columns:1fr}}
+  .med-fact span{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+  .med-fact b{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+  .allergy-alert{margin-top:14px;border:1px solid var(--red-line);background:var(--red-soft);color:var(--red);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.8}
+  .allergy-alert b{display:block;font-size:15px}
+  .allergy-ok{margin-top:14px;border:1px solid var(--green-line);background:var(--green-soft);color:var(--green);border-radius:14px;padding:11px 14px;font-size:13.5px;font-weight:600}
+  .chronic-line{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:14px;line-height:1.85}
+  .chronic-line b{font-weight:700}
+  .med-picker{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .med-search{width:100%;border:1px solid var(--line-strong);border-radius:var(--radius);padding:11px 12px;font-size:16px;background:#fff;color:var(--ink)}
+  .med-search:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+  .med-pick-list{display:flex;gap:8px;flex-wrap:wrap}
+  .med-pick{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-strong);background:#fff;color:var(--ink);border-radius:999px;padding:7px 15px;font-size:14px;font-weight:600;min-height:42px}
+  .med-pick:hover{border-color:#a9bcbf}
+  .med-pick[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  .med-pick .alg{font-size:11px;font-weight:700;color:var(--red);background:var(--red-soft);border:1px solid var(--red-line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .med-pick[aria-pressed="true"] .alg{background:#fff}
+  .visit-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .visit-row:last-child{border-bottom:none;padding-bottom:2px}
+  .visit-date{flex:none;background:var(--surface2);border:1px solid var(--line);color:#4b5c66;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;white-space:nowrap;margin-top:2px}
+  .visit-main{flex:1;min-width:0}
+  .visit-main b{font-size:14.5px;display:block}
+  .visit-main span{font-size:13px;color:var(--muted);display:block;line-height:1.8}
+  .rx-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+  .rx-list li{font-size:14.5px;line-height:1.8;border-bottom:1px dashed var(--line);padding-bottom:8px}
+  .rx-list li:last-child{border-bottom:none;padding-bottom:0}
+  .rx-list .rn{font-weight:700;color:var(--brand-dark)}
+  .rx-notes{margin-top:12px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.85;color:#37474f}
+  .follow-big{font-size:21px;font-weight:700;color:var(--brand-dark);margin:2px 0 4px}
+  .med-btn{width:100%;margin-top:14px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:14px;padding:12px;font-weight:700;font-size:15px}
+  .med-btn:hover{background:var(--brand-dark)}
+  .med-btn:disabled{background:var(--green-soft);border-color:var(--green-line);color:var(--green);cursor:default}
+  .med-btn.ghost{background:#fff;color:var(--brand-dark);border-color:var(--brand-line)}
+  .med-btn.ghost:hover{background:var(--brand-soft)}
+  .med-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.med-edit-grid{grid-template-columns:1fr}}
+  .med-edit-grid .wide{grid-column:1/-1}
+  .med-edit-grid label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+  .med-edit-grid input,.med-edit-grid select,.med-edit-grid textarea{width:100%;border:1px solid var(--line-strong);border-radius:var(--radius);padding:10px 12px;font-size:15.5px;background:#fff;color:var(--ink);font-family:inherit}
+  .med-edit-grid input:focus,.med-edit-grid select:focus,.med-edit-grid textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+  .exam-patient{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .exam-patient .who{flex:1;min-width:170px}
+  .exam-patient .who b{font-size:18px;display:block}
+  .exam-patient .who span{font-size:13px;color:var(--muted);display:block}
+  .exam-select{border:1px solid var(--line-strong);border-radius:var(--radius);padding:10px 12px;font-size:15px;background:#fff;color:var(--ink);min-height:46px;max-width:100%}
+  .exam-select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+  .drug-results{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .drug-row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;border:1px solid var(--line);border-radius:14px;padding:10px 13px;background:#fff;color:var(--ink);font-size:14px}
+  .drug-row:hover{border-color:var(--brand-line);background:#f2fbfa}
+  .drug-row .dm{flex:1;min-width:0}
+  .drug-row .dm b{display:block;font-size:14.5px}
+  .drug-row .dm span{font-size:12.5px;color:var(--muted);display:block}
+  .drug-row .add{flex:none;font-weight:700;color:var(--brand-dark);font-size:13px;white-space:nowrap}
+  .drug-row.blocked{border-color:var(--red-line);background:var(--red-soft);cursor:not-allowed}
+  .drug-row.blocked:hover{background:var(--red-soft)}
+  .drug-row.blocked .add{color:var(--red)}
+  .drug-row .warn{flex:none;font-size:11.5px;font-weight:700;color:#fff;background:var(--red);border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .rx-med{border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:10px;background:#fff}
+  .rx-med-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .rx-med-head b{font-size:15px;flex:1;min-width:140px}
+  .rx-del{background:#fff;border:1px solid var(--red-line);color:var(--red);border-radius:10px;padding:5px 13px;font-weight:600;font-size:13px;min-height:38px}
+  .rx-del:hover{background:var(--red-soft)}
+  .rx-fields{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  @media(max-width:760px){.rx-fields{grid-template-columns:1fr 1fr}}
+  .rx-fields label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  .rx-fields input{width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;font-size:14.5px;background:#fff;color:var(--ink);min-height:42px}
+  .rx-fields input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+  .tpl-row{display:flex;flex-direction:column;gap:10px}
+  .tpl-btn{text-align:right;border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:#fff;color:var(--ink);width:100%}
+  .tpl-btn:hover{border-color:var(--brand-line);background:#f2fbfa}
+  .tpl-btn b{display:block;font-size:15px}
+  .tpl-btn span{display:block;font-size:13px;color:var(--muted);line-height:1.8;margin-top:2px}
+  .exam-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .exam-actions button{flex:1;min-width:150px;border-radius:14px;padding:13px;font-weight:700;font-size:15px;min-height:50px}
+  .exam-save{background:var(--brand);color:#fff;border:1px solid var(--brand)}
+  .exam-save:hover{background:var(--brand-dark)}
+  .exam-wa{background:#128c4b;color:#fff;border:1px solid #128c4b}
+  .exam-wa:hover{background:#0e7440}
+  .exam-print{background:#fff;color:var(--ink);border:1px solid var(--line-strong)}
+  .exam-print:hover{background:var(--surface2)}
+  .fin-type-strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .fin-type{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:13.5px;font-weight:600;color:#37474f}
+  .fin-type b{color:var(--ink)}
+  .fin-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .fin-controls label{font-size:13.5px;font-weight:600}
+  .fin-controls select{border:1px solid var(--line-strong);border-radius:var(--radius);padding:9px 12px;font-size:15px;background:#fff;color:var(--ink);min-height:44px;flex:1;min-width:190px;max-width:360px}
+  .fin-controls select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+  .fin-table-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+  .fin-table{width:100%;border-collapse:collapse;font-size:14.5px}
+  .fin-table th{background:var(--surface2);color:#37474f;font-size:13px;font-weight:700;text-align:right;padding:12px 15px;border-bottom:1px solid var(--line)}
+  .fin-table td{padding:12px 15px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .fin-table tr:last-child td{border-bottom:none}
+  .fin-table .pname{font-weight:700}
+  .fin-table .pmeta{display:block;font-size:12px;color:var(--muted);font-weight:500}
+  .fin-table .price{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pay-badge{font-size:12px;font-weight:700;border-radius:999px;padding:4px 14px;white-space:nowrap;border:1px solid}
+  .pay-badge.paid{color:var(--green);background:var(--green-soft);border-color:var(--green-line)}
+  .pay-badge.due{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-line)}
+  .fin-foot{font-size:12.5px;color:var(--muted);margin-top:10px}
+  @media(max-width:640px){
+    .fin-table thead{display:none}
+    .fin-table,.fin-table tbody,.fin-table tr,.fin-table td{display:block;width:100%}
+    .fin-table tr{border-bottom:1px solid var(--line);padding:8px 4px}
+    .fin-table tr:last-child{border-bottom:none}
+    .fin-table td{border-bottom:none;padding:5px 13px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .fin-table td::before{content:attr(data-label);font-size:12px;font-weight:700;color:var(--muted);flex:none}
+    .fin-table td .cell{text-align:left;min-width:0}
+  }
+  .wa-preview{white-space:pre-wrap;text-align:right;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.95;margin-top:14px;max-height:46dvh;overflow-y:auto}
+  .doc-now .dn-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .doc-now .dn-actions button{border-radius:11px;border:1px solid var(--brand-line);background:#fff;color:var(--brand-dark);font-weight:700;font-size:13.5px;padding:8px 16px;min-height:42px}
+  .doc-now .dn-actions button:hover{background:var(--brand-soft)}
+  .doc-now .dn-actions button:disabled{opacity:.45;cursor:not-allowed}
+  .qrow .med-acts{display:flex;gap:6px;flex-wrap:wrap}
+  .qrow .med-acts button{border-radius:10px;border:1px solid var(--brand-line);background:#fff;color:var(--brand-dark);font-weight:600;font-size:12.5px;padding:5px 12px;min-height:38px}
+  .qrow .med-acts button:hover{background:var(--brand-soft)}
   @media print{
     body{background:#fff}
     .sidebar,.app-top,.toast,.no-print{display:none!important}
     .wrap{max-width:none;padding:0}
     .view{display:none!important}
-    #view-docreports.active{display:block!important}
-    .rep-stat,.rep-row{break-inside:avoid}
+    #view-docreports.active,#view-docexam.active,#view-docpatient.active,#view-docfinance.active{display:block!important}
+    .rep-stat,.rep-row,.med-card,.rx-med{break-inside:avoid}
   }
 
   /* ===== Admin + doctor clinic picker ===== */
@@ -941,6 +1066,10 @@
             <div class="dn-who"><b id="dNowName">مفيش حد في أوضة الكشف دلوقتي</b><span id="dNowMeta"></span></div>
           </div>
           <div class="dn-next" id="dNextLine"></div>
+          <div class="dn-actions">
+            <button type="button" id="dNowFileBtn">ملف المريض</button>
+            <button type="button" id="dNowExamBtn">كتابة الكشف والروشتة</button>
+          </div>
         </div>
         <div>
         <div class="doc-side" style="margin-bottom:14px">
@@ -979,6 +1108,31 @@
       <p class="vsub" id="dBookSummary">—</p>
       <div class="chips" id="docBookClinicChips" style="margin-bottom:14px"></div>
       <div class="doc-book-grid" id="docBookGrid"></div>
+    </section>
+
+    <!-- Doctor layer: patient file (from the bookings + medical record) -->
+    <section class="view" id="view-docpatient">
+      <h2 class="vtitle">ملف المريض</h2>
+      <p class="vsub" id="medPatientSub">بطاقة المريض وحساسيته وأمراضه المزمنة وسجل زياراته وآخر روشتة — المرضى جايين من حجوزات العيادة.</p>
+      <div class="chips no-print" id="docPatientClinicChips" style="margin-bottom:14px"></div>
+      <div id="medPatientPicker" class="no-print"></div>
+      <div id="medPatientBody"></div>
+    </section>
+
+    <!-- Doctor layer: write the exam + prescription -->
+    <section class="view" id="view-docexam">
+      <h2 class="vtitle">كتابة الكشف والروشتة</h2>
+      <p class="vsub" id="medExamSub">الشكوى والتشخيص والأدوية — أي دواء بيتعارض مع حساسية مسجلة للمريض بيتمنع ومش بيتحط في الروشتة.</p>
+      <div class="chips no-print" id="docExamClinicChips" style="margin-bottom:14px"></div>
+      <div id="medExamBody"></div>
+    </section>
+
+    <!-- Doctor layer: finance + invoices for today -->
+    <section class="view" id="view-docfinance">
+      <h2 class="vtitle">المالية والفواتير</h2>
+      <p class="vsub" id="medFinanceSub">إيراد النهاردة والمدفوع والمتبقي وفواتير الكشوفات حسب نوعها — الأسعار من إعدادات العيادة.</p>
+      <div class="chips no-print" id="docFinanceClinicChips" style="margin-bottom:14px"></div>
+      <div id="medFinanceBody"></div>
     </section>
 
     <!-- Doctor: clinic reports (daily / weekly / monthly) -->
@@ -1111,6 +1265,18 @@
     </section>
 
   </div>
+  </div>
+</div>
+
+<!-- WhatsApp prescription preview (demo: display only, nothing is sent) -->
+<div class="notif-overlay" id="waOverlay" hidden>
+  <div class="notif-card" role="dialog" aria-modal="true" aria-labelledby="waTitle" style="max-width:520px;text-align:right">
+    <button class="notif-close" id="waClose" type="button" aria-label="قفل المعاينة">×</button>
+    <h2 id="waTitle">معاينة رسالة الواتساب</h2>
+    <p id="waTo" style="color:var(--muted);font-size:13.5px"></p>
+    <div class="wa-preview" id="waPreview"></div>
+    <button class="notif-enable" id="waCopy" type="button">نسخ نص الروشتة</button>
+    <p class="small" style="margin-top:10px">دي معاينة للعرض في الديمو — مفيش رسالة بتتبعت فعليًا من هنا.</p>
   </div>
 </div>
 
@@ -1369,6 +1535,66 @@
   function freshClinicQueue(){
     return { items:[], next:1, manualNextId:null, urgentSeparatorPending:false };
   }
+  /* ================= Doctor layer medical record =================
+     Patient files, exams and prescriptions live in the shared state next
+     to the queues/settings, so they sync between devices and survive a
+     reload exactly like bookings do. A patient is identified inside his
+     clinic by phone number, or by name when the booking has no phone
+     (the demo seeds). The seed below attaches a demo history — penicillin
+     allergy, chronic hypertension, past visits, a last prescription and
+     a follow-up — to the patient currently in the exam room in each demo
+     clinic, so the allergy block can be tried at once. Dates are
+     relative to today, never a fixed past year. Every other patient
+     starts with an empty file the doctor fills in himself. */
+  function patientKeyFor(cid, name, phone){
+    var ph=normPhone(phone);
+    return cid+"__"+encodeURIComponent(ph || ("name:"+String(name||"").trim()));
+  }
+  function medSeedExams(key){
+    function med(name,dose,freq,duration,notes){
+      return { drugId:"", name:name, base:name, penicillin:false, dose:dose, freq:freq, duration:duration, notes:notes||"" };
+    }
+    return [
+      { id:"seed-exam-1-"+key, patientKey:key, bookingId:null, date:dateKey(dayDate(-4)), createdAt:Date.now()-4*86400000,
+        complaint:"ألم في الحلق وحرارة منذ يومين، سعال جاف، صعوبة بسيطة في البلع",
+        diagnosis:"التهاب الحلق وحرارة منذ يومين",
+        procedure:"كشف — وصف أزيثرومايسين ٥٠٠ مجم — نصائح راحة وشرب سوائل",
+        notes:"تجنب البنسلين تمامًا. متابعة قياس الضغط بعد أسبوعين. إجراء تحاليل وظائف الكلى والكبد.",
+        meds:[
+          med("كونكور ٥ مجم","قرص واحد","مرة واحدة صباحًا","٣٠ يوم",""),
+          med("باراسيتامول ٥٠٠ مجم","قرص واحد","عند اللزوم للحرارة، بحد أقصى ٣ مرات يوميًا","",""),
+          med("أزيثرومايسين ٥٠٠ مجم","كبسولة واحدة","مرة واحدة يوميًا بعد الطعام","٥ أيام","")
+        ] },
+      { id:"seed-exam-2-"+key, patientKey:key, bookingId:null, date:dateKey(dayDate(-17)), createdAt:Date.now()-17*86400000,
+        complaint:"متابعة دورية لضغط الدم",
+        diagnosis:"متابعة ضغط مرتفع",
+        procedure:"قياس ضغط الدم ١٤٠/٩٠ — تعديل جرعة كونكور، توجيهات نظام غذائي وتقليل الملح",
+        notes:"", meds:[ med("كونكور ٥ مجم","قرص واحد","مرة واحدة صباحًا","٣٠ يوم","") ] },
+      { id:"seed-exam-3-"+key, patientKey:key, bookingId:null, date:dateKey(dayDate(-46)), createdAt:Date.now()-46*86400000,
+        complaint:"رشح وعطس وحرارة بسيطة",
+        diagnosis:"نزلة برد",
+        procedure:"وصف باراسيتامول ٥٠٠ مجم عند الحاجة — راحة لمدة ٣ أيام",
+        notes:"", meds:[ med("باراسيتامول ٥٠٠ مجم","قرص واحد","عند الحاجة","٣ أيام","") ] }
+    ];
+  }
+  function medSeedPatient(cid, name, age, gender, address){
+    var key=patientKeyFor(cid, name, "");
+    return { key:key,
+      profile:{ name:name, phone:"", age:age, gender:gender, address:address,
+        allergy:"بنسلين",
+        allergyNote:"تحذير طبي — يُحظر وصف أي مضاد حيوي من مجموعة البنسلين.",
+        chronic:"ضغط مرتفع — مُشخّص منذ عام "+arNum(new Date().getFullYear()-3)+"، قيد المتابعة — الدواء الحالي: كونكور ٥ مجم مرة واحدة صباحًا",
+        followUp:{ text:"إعادة كشف بعد أسبوعين", date:dateKey(dayDate(14)),
+          goal:"متابعة ضغط الدم وتقييم الاستجابة للعلاج", confirmed:false },
+        updatedAt:Date.now()-4*86400000 },
+      exams:medSeedExams(key) };
+  }
+  function freshMedical(){
+    var a=medSeedPatient("peds","حاجة فاطمة",52,"أنثى","الدقي، الجيزة");
+    var b=medSeedPatient("internal","منى عبد الله",41,"أنثى","المهندسين، الجيزة");
+    var patients={}; patients[a.key]=a.profile; patients[b.key]=b.profile;
+    return { patients:patients, exams:a.exams.concat(b.exams) };
+  }
   var state = {
     role:null, view:null, visitorPicked:false, myClinic:null, myDoctorId:null,
     directory: freshDirectory(),
@@ -1378,8 +1604,10 @@
     guestMode:false, bookFor:"self", secHighlight:{},
     calls:[], pendingSearch:"", confirmVerifyId:null, lastTicketBookingId:null,
     reportPeriod:"daily", reportDate:null, reportMonth:null,
+    medPatientKey:null, medSearch:"", examBookingId:null, finTypeFilter:"all",
     settings: freshSettings(),
-    queues: freshQueues()
+    queues: freshQueues(),
+    medical: freshMedical()
   };
   rebuildClinicRegistry(state.directory);
   /* Keep every clinic selection pointing at a clinic that exists — after
@@ -1490,7 +1718,7 @@
   var syncReady=false; /* first remote snapshot handled */
   var roomRef=null;
   function sharedSnapshot(){
-    return JSON.stringify({ directory:state.directory, queues:state.queues, settings:state.settings, uidSeq:uidSeq, calls:state.calls });
+    return JSON.stringify({ directory:state.directory, queues:state.queues, settings:state.settings, uidSeq:uidSeq, calls:state.calls, medical:state.medical });
   }
   function sharedEnvelope(updatedAt, writer){
     return { schema:SHARED_KEY, updatedAt:updatedAt, writer:writer, data:JSON.parse(sharedSnapshot()) };
@@ -1537,6 +1765,41 @@
       return Object.keys(v).sort(function(a,b){ return (+a)-(+b); }).map(function(k){ return v[k]; });
     }
     return [];
+  }
+  function normalizeMedical(raw){
+    if(!raw || typeof raw!=="object") return freshMedical();
+    function s(v,n){ return (v===null || v===undefined) ? "" : String(v).slice(0,n||500); }
+    function med(m){
+      if(!m || typeof m!=="object" || !m.name) return null;
+      return { drugId:s(m.drugId,60), name:s(m.name,120), base:s(m.base||m.name,120),
+        penicillin:!!m.penicillin, dose:s(m.dose,120), freq:s(m.freq,160),
+        duration:s(m.duration,80), notes:s(m.notes,200) };
+    }
+    var patients={};
+    if(raw.patients && typeof raw.patients==="object"){
+      Object.keys(raw.patients).forEach(function(key){
+        var p=raw.patients[key];
+        if(!p || typeof p!=="object") return;
+        var fu=(p.followUp && typeof p.followUp==="object") ? {
+          text:s(p.followUp.text,160), date:s(p.followUp.date,20),
+          goal:s(p.followUp.goal,300), confirmed:!!p.followUp.confirmed } : null;
+        patients[key]={ name:s(p.name,120), phone:s(p.phone,30),
+          age:(typeof p.age==="number" && p.age>0 && p.age<130) ? p.age : (parseInt(p.age,10)>0 ? parseInt(p.age,10) : null),
+          gender:s(p.gender,20), address:s(p.address,200),
+          allergy:s(p.allergy,200), allergyNote:s(p.allergyNote,300),
+          chronic:s(p.chronic,500), followUp:fu,
+          updatedAt:(typeof p.updatedAt==="number") ? p.updatedAt : null };
+      });
+    }
+    var exams=asArray(raw.exams).filter(function(e){ return e && typeof e==="object" && e.patientKey; }).map(function(e){
+      return { id:s(e.id,80), patientKey:s(e.patientKey,300),
+        bookingId:e.bookingId ? s(e.bookingId,60) : null,
+        date:s(e.date,20), createdAt:(typeof e.createdAt==="number") ? e.createdAt : null,
+        complaint:s(e.complaint,600), diagnosis:s(e.diagnosis,600),
+        procedure:s(e.procedure,600), notes:s(e.notes,800),
+        meds:asArray(e.meds).map(med).filter(function(m){ return !!m; }) };
+    });
+    return { patients:patients, exams:exams };
   }
   function applySharedData(d){
     try{
@@ -1644,6 +1907,13 @@
           qq.urgentSeparatorPending=!!(curB && curB.type==="mosta3gel");
         }
       });
+      /* Doctor-layer medical record: synced with the rest of the state.
+         A room saved before the doctor layer has no medical record — it
+         starts from the demo seed (allergy history on the current demo
+         patients) while its queues/settings stay exactly as they were.
+         Anything malformed arriving from Firebase is dropped field by
+         field instead of breaking the doctor screens. */
+      state.medical = normalizeMedical(d.medical);
       /* Simulated incoming calls live in the shared state too, so a call
          the visitor "makes" from his tab appears in the secretary's tab. */
       state.calls = asArray(d.calls);
@@ -2443,6 +2713,14 @@
     var dte=$("docTypeEditor"); if(dte) dte.innerHTML=""; docTypeSig="";
     var ssb=$("secSettingsBody"); if(ssb) ssb.innerHTML=""; secSig="";
     var rb=$("repBody"); if(rb) rb.innerHTML="";
+    /* Medical data leaves the screen with the doctor too. */
+    ["medPatientPicker","medPatientBody","medExamBody","medFinanceBody"].forEach(function(id){
+      var el=$(id); if(el) el.innerHTML="";
+    });
+    medPickerSig=""; medPatientSig=""; medExamSig=""; medFinanceSig="";
+    examDrafts={}; drugSearch="";
+    state.medPatientKey=null; state.examBookingId=null; state.medSearch=""; state.finTypeFilter="all";
+    var wa=$("waOverlay"); if(wa) wa.hidden=true;
     var tst=$("toast"); if(tst){ tst.classList.remove("show"); tst.textContent=""; }
     clearTimeout(toastTimer);
     var ps=$("secPricesStrip"); if(ps){ ps.className="prices-strip"; ps.innerHTML=""; }
@@ -2475,6 +2753,8 @@
     rebuildClinicRegistry(state.directory);
     state.queues=freshQueues();
     state.settings=freshSettings();
+    state.medical=freshMedical();
+    state.medPatientKey=null; state.examBookingId=null; state.finTypeFilter="all";
     state.calls=[];
     lastSharedJson=sharedSnapshot();
     localUpdatedAt=Date.now();
@@ -2492,7 +2772,7 @@
     patientGuest:[["clinics","العيادات"],["screen","شاشة الانتظار"]],
     patient:[["clinics","العيادات"],["patient","حجز دور"],["mybookings","حجوزاتي"],["screen","شاشة الانتظار"]],
     secretary:[["secretary","لوحة السكرتيرة"],["secbook","حجز لزائر"],["secsettings","إعدادات اليوم"],["screen","شاشة الانتظار"]],
-    doctor:[["docclinics","عياداتي"],["doctor","لوحة الدكتور"],["docbookings","حجوزات اليوم"],["docreports","التقارير"],["docsettings","إعدادات اليوم"],["docperms","صلاحيات السكرتيرة"],["screen","شاشة الانتظار"]],
+    doctor:[["docclinics","عياداتي"],["doctor","لوحة الدكتور"],["docpatient","ملف المريض"],["docexam","الكشف والروشتة"],["docbookings","حجوزات اليوم"],["docfinance","المالية والفواتير"],["docreports","التقارير"],["docsettings","إعدادات اليوم"],["docperms","صلاحيات السكرتيرة"],["screen","شاشة الانتظار"]],
     admin:[["admin","لوحة الأدمن"]]
   };
   var NAV_ICONS={
@@ -2506,6 +2786,9 @@
     docclinics:'<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M12 9v6M9 12h6"/>',
     doctor:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     docbookings:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+    docpatient:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    docexam:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+    docfinance:'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
     docreports:'<path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-7"/>',
     docsettings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/>',
     docperms:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
@@ -2544,7 +2827,7 @@
     /* Reports carry prices and revenue — doctor screens are reachable
        only as the doctor, and secretary screens only as the secretary,
        whatever view was requested. */
-    if(state.role!=="doctor" && (v==="docclinics"||v==="doctor"||v==="docbookings"||v==="docreports"||v==="docsettings"||v==="docperms"))
+    if(state.role!=="doctor" && (v==="docclinics"||v==="doctor"||v==="docpatient"||v==="docexam"||v==="docbookings"||v==="docfinance"||v==="docreports"||v==="docsettings"||v==="docperms"))
       v = state.role==="secretary" ? "secretary" : state.role==="admin" ? "admin" : "clinics";
     if(state.role!=="secretary" && (v==="secretary"||v==="secbook"||v==="secsettings"))
       v = state.role==="doctor" ? (state.myClinic ? "doctor" : "docclinics") : state.role==="admin" ? "admin" : "clinics";
@@ -2586,7 +2869,7 @@
     var inp=$("topSearch"); if(!inp) return;
     var query=westernDigits(inp.value).trim();
     var view=document.querySelector(".view.active"); if(!view) return;
-    view.querySelectorAll(".qrow,.clinic-pick,.myb-card,.dir-card").forEach(function(el){
+    view.querySelectorAll(".qrow,.clinic-pick,.myb-card,.dir-card,.med-pick,.fin-row").forEach(function(el){
       if(!query){ el.style.display=""; return; }
       var hay=westernDigits(el.textContent);
       el.style.display = hay.indexOf(query)!==-1 ? "" : "none";
@@ -3811,10 +4094,10 @@
     if(state.myClinic) state.docClinic=state.myClinic;
     var cid=state.docClinic;
     var onDocClinic=function(nc){ state.docClinic=nc; docPopulatedFor=null; renderAll(false); };
-    if(state.myClinic){ lockedClinicChip("docClinicChips", cid); lockedClinicChip("docBookClinicChips", cid); lockedClinicChip("docSetClinicChips", cid); lockedClinicChip("docPermClinicChips", cid); }
+    if(state.myClinic){ lockedClinicChip("docClinicChips", cid); lockedClinicChip("docBookClinicChips", cid); lockedClinicChip("docSetClinicChips", cid); lockedClinicChip("docPermClinicChips", cid); lockedClinicChip("docPatientClinicChips", cid); lockedClinicChip("docExamClinicChips", cid); lockedClinicChip("docFinanceClinicChips", cid); }
     else {
       var mineIds=state.myDoctorId ? clinicsOfDoctor(state.myDoctorId).map(function(cl){ return cl.id; }) : null;
-      renderChipGroup("docClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docBookClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docSetClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docPermClinicChips", cid, onDocClinic, mineIds);
+      renderChipGroup("docClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docBookClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docSetClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docPermClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docPatientClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docExamClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docFinanceClinicChips", cid, onDocClinic, mineIds);
     }
     /* The reports clinic chips are rendered by renderDoctorReports(),
        which only runs its body for the doctor role. */
@@ -4029,10 +4312,29 @@
         row.className="qrow"+(p.status==="inroom"?" inroom":"");
         row.innerHTML='<div class="num">'+(p.status==="waitlist" ? "—" : arNum(p.num))+'</div>'+
           '<div class="who"><b>'+esc(p.name)+'</b><div>'+(p.phone? arNum(esc(p.phone)) : "من غير رقم مسجل")+'</div></div>'+
-          '<span class="badge st-'+p.status+'">'+STATUS_LABEL[p.status]+'</span>';
+          '<span class="badge st-'+p.status+'">'+STATUS_LABEL[p.status]+'</span>'+
+          (state.role==="doctor" ? '<span class="med-acts"><button type="button" data-med-file="'+esc(p.id)+'">ملف المريض</button>'+
+            (p.status!=="waitlist" && p.status!=="noshow" ? '<button type="button" data-med-exam="'+esc(p.id)+'">كتابة الكشف</button>' : '')+'</span>' : '');
         col.appendChild(row);
       });
       grid.appendChild(col);
+    });
+    /* Doctor layer shortcuts from today's bookings into the patient
+       file / exam screens for that exact booking. */
+    grid.querySelectorAll("[data-med-file]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var f=findBooking(btn.getAttribute("data-med-file")); if(!f) return;
+        state.medPatientKey=patientKeyOfBooking(f.cid, f.p);
+        switchView("docpatient"); window.scrollTo(0,0);
+      });
+    });
+    grid.querySelectorAll("[data-med-exam]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var f=findBooking(btn.getAttribute("data-med-exam")); if(!f) return;
+        state.examBookingId=f.p.id;
+        state.medPatientKey=patientKeyOfBooking(f.cid, f.p);
+        switchView("docexam"); window.scrollTo(0,0);
+      });
     });
   }
 
@@ -4323,6 +4625,805 @@
     if(/^\d{4}-\d{2}$/.test(this.value)){ state.reportMonth=this.value; renderAll(false); }
   });
   $("repPrintBtn").addEventListener("click",function(){ window.print(); });
+  /* ================= Doctor layer: patient file / exam / finance =================
+     Three doctor-only screens on top of the existing demo data:
+       - patients come from the clinic's bookings (phone, or name when a
+         booking has no phone); their medical profile, visit history and
+         prescriptions live in state.medical and sync like everything else;
+       - writing an exam checks every drug against the patient's recorded
+         allergy — a penicillin drug (Augmentin and friends) is refused
+         outright for a penicillin-allergic patient, in search, in
+         templates, and again at save time;
+       - finance reads today's bookings × the visit-type prices from the
+         clinic settings; «مدفوع» is the bookings already seen, which is
+         exactly today's revenue in the existing reports.
+     Saving an exam records the visit in the patient file only — it never
+     touches the queue, booking statuses, or any queue rule. WhatsApp is
+     a preview in the demo: nothing is sent. */
+  var DRUGS=[
+    { id:"augmentin", base:"أوجمنتين", name:"أوجمنتين ١ جم", desc:"مضاد حيوي (أموكسيسيلين + كلافولانيك — مجموعة البنسلين) — علبة ١٤ قرص", penicillin:true, dose:"قرص واحد", freq:"مرتين يوميًا", duration:"٧ أيام", notes:"بعد الأكل" },
+    { id:"panadol", base:"بانادول", name:"بانادول ٥٠٠ مجم", desc:"مسكن وخافض للحرارة — شريط ٢٠ قرص", penicillin:false, dose:"قرص واحد", freq:"٣ مرات يوميًا عند اللزوم", duration:"٥ أيام", notes:"بعد الأكل" },
+    { id:"azithro", base:"أزيثرومايسين", name:"أزيثرومايسين ٥٠٠ مجم", desc:"مضاد حيوي — كبسولات", penicillin:false, dose:"كبسولة واحدة", freq:"مرة واحدة يوميًا", duration:"٥ أيام", notes:"بعد الطعام" },
+    { id:"amoxil", base:"أموكسيل", name:"أموكسيل ٥٠٠ مجم", desc:"مضاد حيوي (أموكسيسيلين — مجموعة البنسلين)", penicillin:true, dose:"كبسولة واحدة", freq:"٣ مرات يوميًا", duration:"٧ أيام", notes:"" },
+    { id:"flumox", base:"فلوموكس", name:"فلوموكس ٥٠٠ مجم", desc:"مضاد حيوي (أموكسيسيلين + فلوكلوكساسيلين — مجموعة البنسلين)", penicillin:true, dose:"كبسولة واحدة", freq:"٣ مرات يوميًا", duration:"٧ أيام", notes:"قبل الأكل بساعة" },
+    { id:"paracetamol", base:"باراسيتامول", name:"باراسيتامول ٥٠٠ مجم", desc:"مسكن وخافض للحرارة", penicillin:false, dose:"قرص واحد", freq:"عند اللزوم للحرارة، بحد أقصى ٣ مرات يوميًا", duration:"", notes:"" },
+    { id:"concor5", base:"كونكور", name:"كونكور ٥ مجم", desc:"لضغط الدم — أقراص", penicillin:false, dose:"قرص واحد", freq:"مرة واحدة صباحًا", duration:"٣٠ يوم", notes:"" },
+    { id:"brufen", base:"بروفين", name:"بروفين ٤٠٠ مجم", desc:"مسكن ومضاد للالتهاب", penicillin:false, dose:"قرص واحد", freq:"٣ مرات يوميًا", duration:"٥ أيام", notes:"بعد الأكل" },
+    { id:"cataflam", base:"كتافلام", name:"كتافلام ٥٠ مجم", desc:"مسكن ومضاد للالتهاب", penicillin:false, dose:"قرص واحد", freq:"مرتين يوميًا عند اللزوم", duration:"٣ أيام", notes:"بعد الأكل" },
+    { id:"zyrtec", base:"زيرتك", name:"زيرتك ١٠ مجم", desc:"مضاد للحساسية", penicillin:false, dose:"قرص واحد", freq:"مرة واحدة مساءً", duration:"٧ أيام", notes:"" },
+    { id:"claritine", base:"كلاريتين", name:"كلاريتين ١٠ مجم", desc:"مضاد للحساسية", penicillin:false, dose:"قرص واحد", freq:"مرة واحدة يوميًا", duration:"٧ أيام", notes:"" },
+    { id:"omeprazole", base:"أوميبرازول", name:"أوميبرازول ٢٠ مجم", desc:"للحموضة وارتجاع المريء", penicillin:false, dose:"كبسولة واحدة", freq:"مرة واحدة قبل الفطار", duration:"١٤ يوم", notes:"" },
+    { id:"gaviscon", base:"جافيسكون", name:"جافيسكون شراب", desc:"للحموضة والحرقان", penicillin:false, dose:"ملعقة كبيرة", freq:"٣ مرات يوميًا بعد الأكل", duration:"٧ أيام", notes:"" },
+    { id:"motilium", base:"موتيليوم", name:"موتيليوم ١٠ مجم", desc:"للغثيان والقيء", penicillin:false, dose:"قرص واحد", freq:"٣ مرات يوميًا قبل الأكل", duration:"٥ أيام", notes:"" },
+    { id:"betadine", base:"بيتادين", name:"غرغرة بيتادين", desc:"غرغرة مطهرة للحلق", penicillin:false, dose:"غرغرة", freq:"٣ مرات يوميًا", duration:"٥ أيام", notes:"من غير بلع" },
+    { id:"vitc", base:"فيتامين سي", name:"فيتامين سي ١٠٠٠ مجم", desc:"أقراص فوار", penicillin:false, dose:"قرص فوار", freq:"مرة واحدة يوميًا", duration:"٣ أيام", notes:"يذوب في كوب مية" },
+    { id:"bronchicum", base:"برونشيكم", name:"برونشيكم إكسير ١٠٠ مل", desc:"شراب للكحة", penicillin:false, dose:"ملعقة صغيرة", freq:"٣ مرات يوميًا", duration:"٧ أيام", notes:"" }
+  ];
+  var RX_TEMPLATES=[
+    { id:"throat", title:"قالب: التهاب الحلق", diagnosis:"التهاب حلق حاد", drugIds:["panadol","betadine"],
+      desc:"بانادول ٥٠٠ + غرغرة بيتادين — ٥ أيام" },
+    { id:"cold", title:"قالب: نزلة برد", diagnosis:"نزلة برد", drugIds:["panadol","vitc"],
+      desc:"بانادول ٥٠٠ + فيتامين سي ١٠٠٠ — ٣ أيام" },
+    { id:"cough", title:"قالب: كحة وسعال", diagnosis:"كحة وسعال", drugIds:["bronchicum"],
+      desc:"برونشيكم إكسير ١٠٠ مل — ملعقة صغيرة ٣ مرات يوميًا — ٧ أيام" }
+  ];
+  var examDrafts={};
+  var drugSearch="";
+  var medPickerSig="", medPatientSig="", medExamSig="", medFinanceSig="";
+  function normalizeAr(s){
+    return westernDigits(s).toLowerCase()
+      .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+      .replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/\s+/g," ").trim();
+  }
+  function bookingPhone(p){ return normPhone(p.patientPhone||p.phone||p.bookerPhone); }
+  function patientKeyOfBooking(cid,p){ return patientKeyFor(cid, p.name, bookingPhone(p)); }
+  function medProfile(key){
+    return (state.medical && state.medical.patients && state.medical.patients[key]) || null;
+  }
+  function ensureMedProfile(key, name, phone){
+    if(!state.medical.patients) state.medical.patients={};
+    if(!state.medical.patients[key]){
+      state.medical.patients[key]={ name:name||"", phone:phone||"", age:null, gender:"",
+        address:"", allergy:"", allergyNote:"", chronic:"", followUp:null, updatedAt:null };
+    }
+    return state.medical.patients[key];
+  }
+  function examsFor(key){
+    return ((state.medical && state.medical.exams) || [])
+      .filter(function(e){ return e.patientKey===key; })
+      .sort(function(a,b){
+        if(a.date!==b.date) return a.date<b.date ? 1 : -1;
+        return (b.createdAt||0)-(a.createdAt||0);
+      });
+  }
+  function allergyOf(key){
+    var p=medProfile(key);
+    return p ? String(p.allergy||"").trim() : "";
+  }
+  /* A drug conflicts when the recorded allergy names its group — any
+     penicillin drug for a «بنسلين» allergy — or names the drug itself. */
+  function drugBlocked(drug, allergy){
+    if(!drug || !allergy) return false;
+    var a=normalizeAr(allergy);
+    if(!a) return false;
+    if(drug.penicillin && (a.indexOf("بنسلين")!==-1 || a.indexOf("penicillin")!==-1)) return true;
+    var base=normalizeAr(drug.base||drug.name||"");
+    return !!base && a.indexOf(base)!==-1;
+  }
+  function medIcon(path){
+    return '<span class="med-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg></span>';
+  }
+  var MED_ICONS={
+    user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>',
+    cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/>',
+    warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'
+  };
+  function fmtDateChip(d){
+    if(!d) return "—";
+    try{ return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"}); }
+    catch(e){ return arNum(d.getDate())+"/"+arNum(d.getMonth()+1)+"/"+arNum(d.getFullYear()); }
+  }
+  function fileNumberOf(key){
+    var h=0;
+    for(var i=0;i<key.length;i++){ h=((h<<5)-h+key.charCodeAt(i))|0; }
+    return 1000+(Math.abs(h)%9000);
+  }
+  /* Patients of a clinic, derived from its bookings: one entry per
+     phone (or name), today's in-room/waiting first. Cancelled bookings
+     never create a patient. */
+  function patientsOfClinic(cid){
+    var map={}, order=[];
+    var rank={inroom:0,waiting:1,done:2,waitlist:3,noshow:4};
+    q(cid).items.forEach(function(p){
+      if(p.status==="cancelled") return;
+      var key=patientKeyOfBooking(cid,p);
+      if(!map[key]){
+        map[key]={ key:key, name:p.name, phone:bookingPhone(p), bookings:[],
+          rank:9, num:99999, todayBooking:null, latest:p };
+        order.push(map[key]);
+      }
+      var e=map[key];
+      e.bookings.push(p);
+      if(bookingSeq(p)>=bookingSeq(e.latest)){ e.latest=p; e.name=p.name; if(bookingPhone(p)) e.phone=bookingPhone(p); }
+      if(itemDayOffset(p)===0){
+        var r=(rank[p.status]!==undefined) ? rank[p.status] : 9;
+        if(r<e.rank || (r===e.rank && (p.num||99999)<e.num)){
+          e.rank=r; e.num=(typeof p.num==="number" && p.num>0) ? p.num : 99999; e.todayBooking=p;
+        }
+      }
+    });
+    order.sort(function(a,b){
+      if(a.rank!==b.rank) return a.rank-b.rank;
+      if(a.num!==b.num) return a.num-b.num;
+      return bookingSeq(b.latest)-bookingSeq(a.latest);
+    });
+    return order;
+  }
+  function medFact(label, value){
+    return '<div class="med-fact"><span>'+esc(label)+'</span><b>'+value+'</b></div>';
+  }
+  function rxMedsHtml(meds){
+    if(!meds || !meds.length) return '<p style="margin:0;color:var(--muted);font-size:13.5px">مفيش أدوية مكتوبة في الروشتة دي.</p>';
+    return '<ol class="rx-list">'+meds.map(function(m,i){
+      var parts=[m.dose,m.freq,m.duration,m.notes].filter(function(x){ return x && String(x).trim(); });
+      return '<li><span class="rn">'+arNum(i+1)+'.</span> <b>'+esc(arNum(m.name))+'</b>'+
+        (parts.length ? ' — '+esc(arNum(parts.join(" — "))) : '')+'</li>';
+    }).join("")+'</ol>';
+  }
+
+  /* ---------- Patient file ---------- */
+  function renderPatientFile(cid){
+    var picker=$("medPatientPicker"), body=$("medPatientBody");
+    if(!picker || !body) return;
+    var sub=$("medPatientSub");
+    if(sub) sub.textContent=clinicTitle(cid)+" — بطاقة المريض وحساسيته وأمراضه المزمنة وسجل زياراته وآخر روشتة. المرضى جايين من حجوزات العيادة.";
+    var list=patientsOfClinic(cid);
+    if(!list.length){
+      medPickerSig=""; medPatientSig="empty|"+cid;
+      picker.innerHTML="";
+      body.innerHTML='<div class="empty">مفيش مرضى مسجلين في العيادة دي لسه — أول ما ييجي حجز، المريض هيظهر هنا بملفه.</div>';
+      return;
+    }
+    var sel=null;
+    list.forEach(function(e){ if(e.key===state.medPatientKey) sel=e; });
+    if(!sel){ sel=list[0]; state.medPatientKey=sel.key; }
+    /* Picker: search + one button per patient. Rebuilt only when the
+       list/selection actually changes, so typing in the search box is
+       never overwritten by a re-render. */
+    var pickerSig=cid+"|"+sel.key+"|"+list.map(function(e){
+      return e.key+":"+e.rank+":"+(allergyOf(e.key)?"1":"0");
+    }).join(",");
+    if(pickerSig!==medPickerSig){
+      medPickerSig=pickerSig;
+      picker.innerHTML='<div class="med-picker">'+
+        '<input class="med-search" id="medPatientSearch" type="search" placeholder="ابحث عن مريض بالاسم أو رقم الموبايل…" aria-label="بحث عن مريض" value="'+esc(state.medSearch||"")+'">'+
+        '<div class="med-pick-list">'+list.map(function(e){
+          var alg=allergyOf(e.key);
+          return '<button type="button" class="med-pick" data-med-pick="'+esc(e.key)+'" aria-pressed="'+(e.key===sel.key?"true":"false")+'">'+
+            esc(e.name)+(e.todayBooking && e.todayBooking.status==="inroom" ? ' · جوّه الكشف' : '')+
+            (alg ? '<span class="alg">حساسية: '+esc(alg)+'</span>' : '')+'</button>';
+        }).join("")+'</div></div>';
+      var search=$("medPatientSearch");
+      function applyMedSearch(){
+        var query=normalizeAr(state.medSearch||"");
+        picker.querySelectorAll("[data-med-pick]").forEach(function(btn){
+          var e=null;
+          list.forEach(function(x){ if(x.key===btn.getAttribute("data-med-pick")) e=x; });
+          var hay=e ? normalizeAr(e.name+" "+(e.phone||"")) : "";
+          btn.style.display=(!query || hay.indexOf(query)!==-1) ? "" : "none";
+        });
+      }
+      if(search) search.addEventListener("input",function(){ state.medSearch=this.value; applyMedSearch(); });
+      applyMedSearch();
+      picker.querySelectorAll("[data-med-pick]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          state.medPatientKey=btn.getAttribute("data-med-pick");
+          renderAll(false);
+        });
+      });
+    }
+    var profile=medProfile(sel.key);
+    var exams=examsFor(sel.key);
+    var sig=cid+"|"+sel.key+"|"+JSON.stringify(profile)+"|"+JSON.stringify(exams)+"|"+
+      sel.bookings.map(function(p){ return p.id+":"+p.status+":"+bookingDateKey(p)+":"+p.type; }).join(",");
+    if(sig===medPatientSig) return;
+    medPatientSig=sig;
+    var allergy=allergyOf(sel.key);
+    var lastRx=null;
+    exams.forEach(function(e){ if(!lastRx && e.meds && e.meds.length) lastRx=e; });
+    var follow=(profile && profile.followUp) ? profile.followUp : null;
+    var updated=profile && profile.updatedAt ? new Date(profile.updatedAt)
+      : (exams.length ? parseDateKey(exams[0].date) : null);
+    var statusTxt=sel.todayBooking ? STATUS_LABEL[sel.todayBooking.status] : "متابع";
+    /* Visit history: recorded exams, plus finished bookings that have no
+       exam written for them yet, newest first. */
+    var linked={};
+    exams.forEach(function(e){ if(e.bookingId) linked[e.bookingId]=true; });
+    var visits=exams.map(function(e){
+      return { date:e.date, title:"التشخيص: "+(e.diagnosis||"كشف"),
+        detail:e.procedure || (e.complaint ? "الشكوى: "+e.complaint : "") };
+    });
+    sel.bookings.forEach(function(p){
+      if(p.status==="done" && !linked[p.id]){
+        visits.push({ date:bookingDateKey(p),
+          title:"زيارة — "+typeLabel(cid,p.type,p),
+          detail:"تم الكشف — لسه مفيش كشف مكتوب للزيارة دي في الملف." });
+      }
+    });
+    visits.sort(function(a,b){ return a.date<b.date ? 1 : (a.date>b.date ? -1 : 0); });
+    var ageTxt=(profile && profile.age) ? arNum(profile.age)+" سنة" : "غير مسجل";
+    var genderTxt=(profile && profile.gender) ? esc(profile.gender) : "غير مسجل";
+    var addressTxt=(profile && profile.address) ? esc(profile.address) : "غير مسجل";
+    body.innerHTML=
+    '<div class="med-grid"><div class="med-col">'+
+      '<div class="med-card"><h3>'+medIcon(MED_ICONS.user)+'بطاقة المريض'+
+        '<span class="cnt">رقم الملف: '+arNum(fileNumberOf(sel.key))+(updated ? ' · آخر تحديث: '+esc(fmtDateChip(updated)) : '')+'</span></h3>'+
+        '<div class="med-facts">'+
+          medFact("الاسم", esc(sel.name))+
+          medFact("رقم التليفون", sel.phone ? arNum(esc(sel.phone)) : "من غير رقم مسجل")+
+          medFact("العمر", ageTxt)+
+          medFact("الجنس", genderTxt)+
+          medFact("العنوان", addressTxt)+
+          medFact("الحالة", esc(statusTxt))+
+        '</div>'+
+        (allergy
+          ? '<div class="allergy-alert" role="alert"><b>تنبيه: حساسية من '+esc(allergy)+'</b>'+
+            esc((profile && profile.allergyNote) || "أي دواء بيتعارض مع الحساسية دي ممنوع ومش هيتضاف للروشتة.")+'</div>'
+          : '<div class="allergy-ok">لا توجد حساسية مسجلة للمريض ده في الملف.</div>')+
+        '<div class="chronic-line"><b>الأمراض المزمنة:</b> '+
+          ((profile && profile.chronic) ? esc(arNum(profile.chronic)) : '<span style="color:var(--muted)">لا توجد أمراض مزمنة مسجلة.</span>')+'</div>'+
+        (sel.todayBooking && sel.todayBooking.status!=="waitlist" && sel.todayBooking.status!=="noshow"
+          ? '<button type="button" class="med-btn no-print" id="medOpenExam">كتابة الكشف والروشتة</button>' : '')+
+      '</div>'+
+      '<div class="med-card no-print"><h3>'+medIcon(MED_ICONS.file)+'سجل الزيارات السابقة'+
+        '<span class="cnt">('+arNum(visits.length)+' زيارة)</span></h3>'+
+        (visits.length ? visits.map(function(v){
+            return '<div class="visit-row"><span class="visit-date">'+esc(fmtDateChip(parseDateKey(v.date)))+'</span>'+
+              '<div class="visit-main"><b>'+esc(arNum(v.title))+'</b>'+
+              (v.detail ? '<span>الإجراء: '+esc(arNum(v.detail))+'</span>' : '')+'</div></div>';
+          }).join("")
+          : '<p style="margin:0;color:var(--muted);font-size:13.5px">لسه مفيش زيارات مسجلة — أول كشف تكتبه هيظهر هنا.</p>')+
+      '</div>'+
+    '</div><div class="med-col">'+
+      '<div class="med-card"><h3>'+medIcon(MED_ICONS.file)+'آخر روشتة</h3>'+
+        (lastRx
+          ? '<p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">تاريخ الروشتة: '+esc(fmtDateChip(parseDateKey(lastRx.date)))+' — بواسطة: '+esc(CLINICS[cid].doc)+'</p>'+
+            rxMedsHtml(lastRx.meds)+
+            (lastRx.notes ? '<div class="rx-notes"><b>ملاحظات الطبيب:</b> '+esc(arNum(lastRx.notes))+'</div>' : '')+
+            '<button type="button" class="med-btn no-print" id="medPrintRx">طباعة الروشتة</button>'
+          : '<p style="margin:0;color:var(--muted);font-size:13.5px">لسه مفيش روشتة مكتوبة للمريض ده.</p>')+
+      '</div>'+
+      '<div class="med-card no-print"><h3>'+medIcon(MED_ICONS.cal)+'المتابعة</h3>'+
+        (follow
+          ? '<div class="follow-big">'+esc(arNum(follow.text||"إعادة كشف"))+'</div>'+
+            '<p style="margin:0;font-size:13.5px;color:var(--muted)">الموعد: '+esc(fmtDateAr(parseDateKey(follow.date)||new Date()))+'</p>'+
+            (follow.goal ? '<p style="margin:8px 0 0;font-size:14px"><b>الهدف:</b> '+esc(arNum(follow.goal))+'</p>' : '')+
+            '<button type="button" class="med-btn" id="medConfirmFollow"'+(follow.confirmed?" disabled":"")+'>'+
+              (follow.confirmed ? "اتأكد موعد المتابعة" : "تأكيد موعد المتابعة")+'</button>'
+          : '<p style="margin:0;color:var(--muted);font-size:13.5px">مفيش متابعة متحددة — حددها من شاشة كتابة الكشف وانت بتكتب الكشف.</p>')+
+      '</div>'+
+      '<div class="med-card no-print"><h3>'+medIcon(MED_ICONS.user)+'تعديل بيانات الملف</h3>'+
+        '<div class="med-edit-grid">'+
+          '<div><label for="medAge">العمر</label><input id="medAge" type="number" min="0" max="129" inputmode="numeric" value="'+((profile && profile.age) ? profile.age : "")+'" placeholder="مثال: ٣٤"></div>'+
+          '<div><label for="medGender">الجنس</label><select id="medGender">'+
+            '<option value="">غير مسجل</option>'+
+            '<option value="ذكر"'+((profile && profile.gender==="ذكر")?" selected":"")+'>ذكر</option>'+
+            '<option value="أنثى"'+((profile && profile.gender==="أنثى")?" selected":"")+'>أنثى</option>'+
+          '</select></div>'+
+          '<div class="wide"><label for="medAddress">العنوان</label><input id="medAddress" type="text" value="'+esc((profile && profile.address)||"")+'" placeholder="مثال: الدقي، الجيزة"></div>'+
+          '<div class="wide"><label for="medAllergy">الحساسية (سيبها فاضية لو مفيش)</label><input id="medAllergy" type="text" value="'+esc(allergy)+'" placeholder="مثال: بنسلين"></div>'+
+          '<div class="wide"><label for="medChronic">الأمراض المزمنة والدواء الحالي</label><textarea id="medChronic" rows="2" placeholder="مثال: ضغط مرتفع — كونكور ٥ مجم صباحًا">'+esc((profile && profile.chronic)||"")+'</textarea></div>'+
+        '</div>'+
+        '<button type="button" class="med-btn" id="medSaveProfile">حفظ بيانات الملف</button>'+
+      '</div>'+
+    '</div></div>';
+    var openExam=$("medOpenExam");
+    if(openExam) openExam.addEventListener("click",function(){
+      state.examBookingId=sel.todayBooking.id;
+      switchView("docexam"); window.scrollTo(0,0);
+    });
+    var printRx=$("medPrintRx");
+    if(printRx) printRx.addEventListener("click",function(){ window.print(); });
+    var confirmFollow=$("medConfirmFollow");
+    if(confirmFollow) confirmFollow.addEventListener("click",function(){
+      var p=ensureMedProfile(sel.key, sel.name, sel.phone);
+      if(p.followUp){ p.followUp.confirmed=true; p.updatedAt=Date.now(); }
+      toast("اتأكد موعد متابعة "+sel.name);
+      renderAll(false);
+    });
+    var saveProfile=$("medSaveProfile");
+    if(saveProfile) saveProfile.addEventListener("click",function(){
+      var p=ensureMedProfile(sel.key, sel.name, sel.phone);
+      var age=parseInt(westernDigits($("medAge").value),10);
+      p.name=sel.name; p.phone=sel.phone||p.phone||"";
+      p.age=(!isNaN(age) && age>0 && age<130) ? age : null;
+      p.gender=$("medGender").value;
+      p.address=$("medAddress").value.trim();
+      p.allergy=$("medAllergy").value.trim();
+      if(!p.allergy) p.allergyNote="";
+      else if(normalizeAr(p.allergy).indexOf("بنسلين")!==-1 && !p.allergyNote)
+        p.allergyNote="تحذير طبي — يُحظر وصف أي مضاد حيوي من مجموعة البنسلين.";
+      p.chronic=$("medChronic").value.trim();
+      p.updatedAt=Date.now();
+      toast("اتحفظ ملف "+sel.name+(p.allergy ? " — الحساسية المسجلة: "+p.allergy : ""));
+      renderAll(false);
+    });
+  }
+  /* ---------- Exam + prescription ---------- */
+  function draftFor(bookingId){
+    if(!examDrafts[bookingId]){
+      examDrafts[bookingId]={ complaint:"", diagnosis:"", notes:"",
+        followUp:"none", followGoal:"", meds:[] };
+    }
+    return examDrafts[bookingId];
+  }
+  function draftHasContent(d){
+    return !!(d && (d.complaint.trim() || d.diagnosis.trim() || d.notes.trim() || d.meds.length));
+  }
+  function prescriptionText(cid, name, phone, exam){
+    var lines=["روشتة — دورك", clinicTitle(cid),
+      "المريض: "+name+(phone ? " — "+phone : ""),
+      "التاريخ: "+fmtDateAr(new Date())];
+    if(exam.diagnosis) lines.push("التشخيص: "+exam.diagnosis);
+    if(exam.meds && exam.meds.length){
+      lines.push("الأدوية:");
+      exam.meds.forEach(function(m,i){
+        var parts=[m.dose,m.freq,m.duration,m.notes].filter(function(x){ return x && String(x).trim(); });
+        lines.push((i+1)+". "+m.name+(parts.length ? " — "+parts.join(" — ") : ""));
+      });
+    }
+    if(exam.notes) lines.push("ملاحظات: "+exam.notes);
+    if(exam.followText) lines.push("المتابعة: "+exam.followText);
+    return arNum(lines.join("\n"));
+  }
+  function showWhatsAppPreview(cid, name, phone, exam){
+    $("waTo").textContent="إلى: "+name+(phone ? " — "+arNum(phone) : " — من غير رقم مسجل في الحجز");
+    $("waPreview").textContent=prescriptionText(cid, name, phone, exam);
+    $("waOverlay").hidden=false;
+  }
+  function renderExamAlert(draft, allergy){
+    var box=$("examDraftAlert"); if(!box) return;
+    var blocked=draft.meds.filter(function(m){ return drugBlocked(m, allergy); });
+    if(blocked.length){
+      box.innerHTML='<div class="allergy-alert" role="alert"><b>تنبيه تعارض حساسية</b>'+
+        esc(blocked.map(function(m){ return m.name; }).join("، "))+
+        ' بيتعارض مع حساسية المريض المسجلة ('+esc(allergy)+') — شيله من الروشتة، الحفظ ممنوع وهو موجود.</div>';
+    } else box.innerHTML="";
+  }
+  function renderDraftMeds(cid, booking, draft, allergy){
+    var box=$("examMedList"); if(!box) return;
+    if(!draft.meds.length){
+      box.innerHTML='<div class="empty">لسه مفيش أدوية في الروشتة — ابحث عن دواء فوق أو اختار قالب جاهز.</div>';
+    } else {
+      box.innerHTML=draft.meds.map(function(m,i){
+        function field(label, key, val){
+          return '<div><label>'+label+'</label><input type="text" data-med-idx="'+i+'" data-med-field="'+key+'" value="'+esc(val||"")+'"></div>';
+        }
+        return '<div class="rx-med"><div class="rx-med-head"><b>'+arNum(i+1)+'. '+esc(arNum(m.name))+'</b>'+
+          (drugBlocked(m,allergy) ? '<span class="warn" style="font-size:11.5px;font-weight:700;color:#fff;background:var(--red);border-radius:999px;padding:3px 10px">يتعارض مع الحساسية</span>' : '')+
+          '<button type="button" class="rx-del no-print" data-med-del="'+i+'">حذف</button></div>'+
+          '<div class="rx-fields">'+
+            field("الجرعة","dose",m.dose)+field("عدد المرات","freq",m.freq)+
+            field("المدة","duration",m.duration)+field("ملاحظات","notes",m.notes)+
+          '</div></div>';
+      }).join("");
+      box.querySelectorAll("[data-med-field]").forEach(function(inp){
+        inp.addEventListener("input",function(){
+          var m=draft.meds[+inp.getAttribute("data-med-idx")];
+          if(m) m[inp.getAttribute("data-med-field")]=inp.value;
+        });
+      });
+      box.querySelectorAll("[data-med-del]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          draft.meds.splice(+btn.getAttribute("data-med-del"),1);
+          renderDraftMeds(cid, booking, draft, allergy);
+          renderExamAlert(draft, allergy);
+        });
+      });
+    }
+    renderExamAlert(draft, allergy);
+  }
+  function addDrugToDraft(cid, booking, draft, allergy, drug){
+    if(drugBlocked(drug, allergy)){
+      toast("ممنوع: "+drug.name+" بيتعارض مع حساسية المريض من "+allergy+" — مش هيتضاف للروشتة");
+      return false;
+    }
+    if(draft.meds.some(function(m){ return m.drugId===drug.id; })){
+      toast(drug.name+" موجود أصلًا في الروشتة");
+      return false;
+    }
+    draft.meds.push({ drugId:drug.id, name:drug.name, base:drug.base,
+      penicillin:!!drug.penicillin, dose:drug.dose, freq:drug.freq,
+      duration:drug.duration, notes:drug.notes });
+    renderDraftMeds(cid, booking, draft, allergy);
+    return true;
+  }
+  function renderDrugResults(cid, booking, draft, allergy){
+    var box=$("drugResults"); if(!box) return;
+    var query=normalizeAr(drugSearch||"");
+    var matches=DRUGS.filter(function(d){
+      if(!query) return true;
+      return normalizeAr(d.name+" "+d.base+" "+d.desc).indexOf(query)!==-1;
+    });
+    if(!query) matches=matches.slice(0,8);
+    if(!matches.length){
+      box.innerHTML='<div class="empty">مفيش دواء بالاسم ده في قائمة الأدوية — جرّب اسم تاني.</div>';
+      return;
+    }
+    box.innerHTML=(query ? "" : '<p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:600">أدوية شائعة — أو ابحث بالاسم:</p>')+
+      matches.map(function(d){
+        var blocked=drugBlocked(d, allergy);
+        return '<button type="button" class="drug-row'+(blocked?" blocked":"")+'" data-drug="'+d.id+'"'+
+          (blocked ? ' aria-disabled="true"' : '')+'>'+
+          '<span class="dm"><b>'+esc(arNum(d.name))+'</b><span>'+esc(arNum(d.desc))+'</span></span>'+
+          (blocked ? '<span class="warn">يتعارض مع حساسية '+esc(allergy)+'</span><span class="add">ممنوع</span>'
+                   : '<span class="add">إضافة +</span>')+
+          '</button>';
+      }).join("");
+    box.querySelectorAll("[data-drug]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var drug=null;
+        DRUGS.forEach(function(d){ if(d.id===btn.getAttribute("data-drug")) drug=d; });
+        if(drug && addDrugToDraft(cid, booking, draft, allergy, drug))
+          toast("اتضاف "+drug.name+" للروشتة");
+      });
+    });
+  }
+  function renderExam(cid){
+    var body=$("medExamBody"); if(!body) return;
+    var sub=$("medExamSub");
+    if(sub) sub.textContent=clinicTitle(cid)+" — "+fmtDateAr(new Date())+". الشكوى والتشخيص والأدوية، وأي دواء بيتعارض مع حساسية مسجلة للمريض بيتمنع ومش بيتحط في الروشتة.";
+    var rank={inroom:0,waiting:1,done:2};
+    var today=q(cid).items.filter(function(p){
+      return itemDayOffset(p)===0 && (p.status==="inroom" || p.status==="waiting" || p.status==="done");
+    }).sort(function(a,b){
+      if(rank[a.status]!==rank[b.status]) return rank[a.status]-rank[b.status];
+      return (a.num||99999)-(b.num||99999);
+    });
+    if(!today.length){
+      medExamSig="empty|"+cid;
+      body.innerHTML='<div class="empty">مفيش حجوزات النهاردة في العيادة دي لسه — أول ما ييجي مريض هتقدر تكتب كشفه وروشتته من هنا.</div>';
+      return;
+    }
+    var booking=null;
+    today.forEach(function(p){ if(p.id===state.examBookingId) booking=p; });
+    if(!booking){
+      booking=inroom(cid) || effectiveOrder(cid,0)[0] || today[0];
+      state.examBookingId=booking.id;
+    }
+    var key=patientKeyOfBooking(cid, booking);
+    var profile=medProfile(key);
+    var allergy=allergyOf(key);
+    var draft=draftFor(booking.id);
+    var sig=cid+"|"+booking.id+"|"+booking.status+"|"+allergy+"|"+
+      JSON.stringify(profile && {age:profile.age,gender:profile.gender})+"|"+
+      today.map(function(p){ return p.id+":"+p.status; }).join(",");
+    if(sig===medExamSig) return;
+    medExamSig=sig;
+    var phone=bookingPhone(booking);
+    var meta=[];
+    if(profile && profile.age) meta.push(arNum(profile.age)+" سنة");
+    if(profile && profile.gender) meta.push(profile.gender);
+    meta.push(typeLabel(cid, booking.type, booking));
+    meta.push(STATUS_LABEL[booking.status]);
+    body.innerHTML=
+    '<div class="med-grid"><div class="med-col">'+
+      '<div class="med-card"><h3>'+medIcon(MED_ICONS.user)+'المريض الحالي'+
+        '<span class="cnt">'+(booking.status==="inroom" ? "جوّه الكشف دلوقتي" : "رقم الدور "+arNum(booking.num))+'</span></h3>'+
+        '<div class="exam-patient"><div class="who"><b>'+esc(booking.name)+'</b>'+
+        '<span>'+esc(meta.join(" · "))+(phone ? ' · '+arNum(esc(phone)) : ' · من غير رقم مسجل')+'</span></div>'+
+        '<select class="exam-select no-print" id="examPatientSelect" aria-label="اختار المريض">'+
+          today.map(function(p){
+            return '<option value="'+esc(p.id)+'"'+(p.id===booking.id?" selected":"")+'>'+
+              arNum(p.num)+" — "+esc(p.name)+" ("+esc(STATUS_LABEL[p.status])+")</option>";
+          }).join("")+
+        '</select></div>'+
+        (allergy
+          ? '<div class="allergy-alert" role="alert"><b>تنبيه حساسية: '+esc(allergy)+'</b>'+
+            'المريض عنده حساسية مسجلة من '+esc(allergy)+' — الأدوية اللي بتتعارض معاها (زي الأوجمنتين) ممنوعة ومش هتتضاف للروشتة.</div>'
+          : '<div class="allergy-ok">لا توجد حساسية مسجلة للمريض ده في الملف.</div>')+
+        '<div id="examDraftAlert"></div>'+
+      '</div>'+
+      '<div class="med-card"><h3>'+medIcon(MED_ICONS.file)+'بيانات الكشف</h3>'+
+        '<div class="med-edit-grid">'+
+          '<div class="wide"><label for="examComplaint">الشكوى</label>'+
+            '<input id="examComplaint" type="text" value="'+esc(draft.complaint)+'" placeholder="مثال: ألم في الحلق وحرارة منذ يومين، سعال جاف"></div>'+
+          '<div class="wide"><label for="examDiagnosis">التشخيص</label>'+
+            '<input id="examDiagnosis" type="text" value="'+esc(draft.diagnosis)+'" placeholder="مثال: التهاب حلق حاد — عدوى بكتيرية محتملة"></div>'+
+          '<div class="wide"><label for="examNotes">ملاحظات الطبيب</label>'+
+            '<textarea id="examNotes" rows="2" placeholder="تعليمات للمريض أو تحاليل مطلوبة…">'+esc(draft.notes)+'</textarea></div>'+
+          '<div><label for="examFollow">المتابعة</label><select id="examFollow">'+
+            '<option value="none"'+(draft.followUp==="none"?" selected":"")+'>من غير متابعة محددة</option>'+
+            '<option value="7"'+(draft.followUp==="7"?" selected":"")+'>إعادة كشف بعد أسبوع</option>'+
+            '<option value="14"'+(draft.followUp==="14"?" selected":"")+'>إعادة كشف بعد أسبوعين</option>'+
+            '<option value="30"'+(draft.followUp==="30"?" selected":"")+'>إعادة كشف بعد شهر</option>'+
+          '</select></div>'+
+          '<div><label for="examFollowGoal">هدف المتابعة</label>'+
+            '<input id="examFollowGoal" type="text" value="'+esc(draft.followGoal)+'" placeholder="مثال: متابعة ضغط الدم"></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="med-card"><h3>'+medIcon(MED_ICONS.pill)+'الروشتة — إضافة دواء</h3>'+
+        '<div class="no-print"><input class="med-search" id="drugSearchInput" type="search" '+
+          'placeholder="ابحث عن دواء… مثال: أوجمنتين" aria-label="بحث عن دواء" value="'+esc(drugSearch)+'">'+
+        '<div class="drug-results" id="drugResults"></div></div>'+
+        '<h3 style="margin-top:18px">أدوية الروشتة</h3>'+
+        '<div id="examMedList"></div>'+
+        '<div class="exam-actions no-print">'+
+          '<button type="button" class="exam-save" id="examSaveBtn">حفظ الكشف</button>'+
+          '<button type="button" class="exam-wa" id="examWaBtn">إرسال واتساب</button>'+
+          '<button type="button" class="exam-print" id="examPrintBtn">طباعة الروشتة</button>'+
+        '</div>'+
+      '</div>'+
+    '</div><div class="med-col no-print">'+
+      '<div class="med-card"><h3>'+medIcon(MED_ICONS.pill)+'قوالب روشتة جاهزة</h3>'+
+        '<div class="tpl-row">'+RX_TEMPLATES.map(function(t){
+          return '<button type="button" class="tpl-btn" data-template="'+t.id+'"><b>'+esc(t.title)+'</b>'+
+            '<span>'+esc(arNum(t.desc))+'</span></button>';
+        }).join("")+'</div>'+
+        '<div class="rx-notes">نصيحة: تقدر تعدّل أي دواء بعد إضافة القالب — الجرعة وعدد المرات والمدة والملاحظات كلها قابلة للتعديل.</div>'+
+      '</div>'+
+      '<div class="med-card"><h3>'+medIcon(MED_ICONS.file)+'ملف المريض</h3>'+
+        '<p style="margin:0 0 4px;font-size:13.5px;color:var(--muted)">سجل الزيارات وآخر روشتة والأمراض المزمنة بتاعة '+esc(booking.name)+'.</p>'+
+        '<button type="button" class="med-btn ghost" id="examOpenFile">فتح ملف المريض</button>'+
+      '</div>'+
+    '</div></div>';
+    $("examPatientSelect").addEventListener("change",function(){
+      state.examBookingId=this.value;
+      drugSearch="";
+      renderAll(false);
+    });
+    [["examComplaint","complaint"],["examDiagnosis","diagnosis"],
+     ["examNotes","notes"],["examFollowGoal","followGoal"]].forEach(function(pair){
+      $(pair[0]).addEventListener("input",function(){ draft[pair[1]]=this.value; });
+    });
+    $("examFollow").addEventListener("change",function(){ draft.followUp=this.value; });
+    $("drugSearchInput").addEventListener("input",function(){
+      drugSearch=this.value;
+      renderDrugResults(cid, booking, draft, allergy);
+    });
+    renderDrugResults(cid, booking, draft, allergy);
+    renderDraftMeds(cid, booking, draft, allergy);
+    body.querySelectorAll("[data-template]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var tpl=null;
+        RX_TEMPLATES.forEach(function(t){ if(t.id===btn.getAttribute("data-template")) tpl=t; });
+        if(!tpl) return;
+        var added=0, skipped=[];
+        tpl.drugIds.forEach(function(id){
+          var drug=null;
+          DRUGS.forEach(function(d){ if(d.id===id) drug=d; });
+          if(!drug) return;
+          if(drugBlocked(drug, allergy)){ skipped.push(drug.name); return; }
+          if(addDrugToDraft(cid, booking, draft, allergy, drug)) added++;
+        });
+        if(!draft.diagnosis.trim() && tpl.diagnosis){
+          draft.diagnosis=tpl.diagnosis;
+          $("examDiagnosis").value=tpl.diagnosis;
+        }
+        if(skipped.length)
+          toast("اتضاف القالب من غير "+skipped.join("، ")+" — بيتعارض مع حساسية المريض من "+allergy);
+        else if(added) toast("اتضاف "+tpl.title+" للروشتة — تقدر تعدّله قبل الحفظ");
+        else toast("أدوية القالب موجودة أصلًا في الروشتة");
+      });
+    });
+    $("examOpenFile").addEventListener("click",function(){
+      state.medPatientKey=key;
+      switchView("docpatient"); window.scrollTo(0,0);
+    });
+    function followTextOf(d){
+      if(d.followUp==="7") return "إعادة كشف بعد أسبوع";
+      if(d.followUp==="14") return "إعادة كشف بعد أسبوعين";
+      if(d.followUp==="30") return "إعادة كشف بعد شهر";
+      return "";
+    }
+    $("examSaveBtn").addEventListener("click",function(){
+      var blocked=draft.meds.filter(function(m){ return drugBlocked(m, allergy); });
+      if(blocked.length){
+        toast("الحفظ ممنوع: "+blocked.map(function(m){ return m.name; }).join("، ")+
+          " بيتعارض مع حساسية المريض من "+allergy+" — شيله الأول");
+        renderExamAlert(draft, allergy);
+        return;
+      }
+      if(!draft.diagnosis.trim() && !draft.meds.length){
+        toast("اكتب التشخيص أو ضيف دواء واحد على الأقل قبل الحفظ");
+        $("examDiagnosis").focus();
+        return;
+      }
+      var exam={ id:"exam-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*1000000),
+        patientKey:key, bookingId:booking.id, date:dateKey(new Date()),
+        createdAt:Date.now(), complaint:draft.complaint.trim(),
+        diagnosis:draft.diagnosis.trim(), procedure:"",
+        notes:draft.notes.trim(),
+        meds:draft.meds.map(function(m){
+          return { drugId:m.drugId, name:m.name, base:m.base, penicillin:!!m.penicillin,
+            dose:m.dose, freq:m.freq, duration:m.duration, notes:m.notes };
+        }) };
+      if(!Array.isArray(state.medical.exams)) state.medical.exams=[];
+      state.medical.exams.push(exam);
+      var p=ensureMedProfile(key, booking.name, phone);
+      p.name=booking.name; if(phone) p.phone=phone;
+      if(draft.followUp!=="none"){
+        p.followUp={ text:followTextOf(draft),
+          date:dateKey(dayDate(parseInt(draft.followUp,10))),
+          goal:draft.followGoal.trim(), confirmed:false };
+      }
+      p.updatedAt=Date.now();
+      delete examDrafts[booking.id];
+      drugSearch="";
+      medExamSig="";
+      state.medPatientKey=key;
+      toast("اتحفظ الكشف في ملف "+booking.name);
+      switchView("docpatient");
+      window.scrollTo(0,0);
+    });
+    $("examWaBtn").addEventListener("click",function(){
+      if(draftHasContent(draft)){
+        showWhatsAppPreview(cid, booking.name, phone,
+          { diagnosis:draft.diagnosis.trim(), meds:draft.meds,
+            notes:draft.notes.trim(), followText:followTextOf(draft) });
+        return;
+      }
+      var last=null;
+      examsFor(key).forEach(function(e){ if(!last && e.meds && e.meds.length) last=e; });
+      if(last){
+        showWhatsAppPreview(cid, booking.name, phone,
+          { diagnosis:last.diagnosis, meds:last.meds, notes:last.notes, followText:"" });
+      } else toast("اكتب الكشف أو ضيف دواء الأول — مفيش روشتة لسه تتبعت");
+    });
+    $("examPrintBtn").addEventListener("click",function(){
+      if(!draftHasContent(draft)){
+        toast("اكتب الكشف أو ضيف دواء الأول — مفيش روشتة لسه تتطبع");
+        return;
+      }
+      window.print();
+    });
+  }
+  /* ---------- Finance + invoices ---------- */
+  function renderFinance(cid){
+    var body=$("medFinanceBody"); if(!body) return;
+    var sub=$("medFinanceSub");
+    if(sub) sub.textContent=clinicTitle(cid)+" — متابعة مالية العيادة، "+fmtDateAr(new Date())+". الأسعار من إعدادات العيادة، والمدفوع هو اللي اتكشفوا فعلًا زي إيراد النهاردة في التقارير.";
+    var prices=pricesOf(cid);
+    var rows=q(cid).items.filter(function(p){
+      return itemDayOffset(p)===0 &&
+        (p.status==="done" || p.status==="inroom" || p.status==="waiting");
+    }).sort(function(a,b){ return (a.num||99999)-(b.num||99999); });
+    var filter=state.finTypeFilter||"all";
+    var sig=cid+"|"+filter+"|"+JSON.stringify(prices)+"|"+
+      rows.map(function(p){ return p.id+":"+p.status+":"+p.type+":"+p.name; }).join(",");
+    if(sig===medFinanceSig) return;
+    medFinanceSig=sig;
+    var total=0, paid=0, due=0;
+    var byType={};
+    rows.forEach(function(p){
+      var price=prices[p.type]||0;
+      total+=price;
+      if(p.status==="done") paid+=price; else due+=price;
+      if(!byType[p.type]) byType[p.type]={ count:0, amount:0, paid:0 };
+      byType[p.type].count++; byType[p.type].amount+=price;
+      if(p.status==="done") byType[p.type].paid+=price;
+    });
+    var typeRows=reportTypes(cid, rows);
+    var shown=rows.filter(function(p){ return filter==="all" || p.type===filter; });
+    var zeroPriced=rows.some(function(p){ return !(prices[p.type]>0); });
+    function stat(cls, icon, value, label, note){
+      return '<div class="stat '+cls+'"><span class="sic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg></span>'+
+        '<b class="mono">'+value+'</b><span>'+label+'</span>'+
+        '<span style="font-size:12px;color:var(--muted);font-weight:500">'+note+'</span></div>';
+    }
+    body.innerHTML=
+      '<div class="stats">'+
+        stat("tint-teal",'<path d="M20 6 9 17l-5-5"/>',fmtMoney(total),"إيراد اليوم","قيمة كشوفات النهاردة كلها")+
+        stat("tint-amber",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',fmtMoney(due),"متبقي","لسه ما اتدفعش")+
+        stat("tint-green",'<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/>',fmtMoney(paid),"مدفوع","اتكشفوا واتدفع تمنهم")+
+        stat("tint-blue",'<path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>',arNum(rows.length),"عدد الكشوفات","كشف النهاردة")+
+      '</div>'+
+      (typeRows.length && rows.length
+        ? '<div class="fin-type-strip">'+typeRows.filter(function(t){ return byType[t.id]; }).map(function(t){
+            var g=byType[t.id];
+            return '<span class="fin-type">'+esc(t.name)+': <b>'+arNum(g.count)+'</b> كشف · '+fmtMoney(g.amount)+
+              ' (مدفوع '+fmtMoney(g.paid)+')</span>';
+          }).join("")+'</div>'
+        : '')+
+      '<div class="med-card"><h3>'+medIcon(MED_ICONS.file)+'فواتير اليوم'+
+        '<span class="cnt">'+esc(fmtDateChip(new Date()))+'</span></h3>'+
+        '<div class="fin-controls no-print"><label for="finTypeFilter">فلترة حسب نوع الكشف</label>'+
+          '<select id="finTypeFilter"><option value="all"'+(filter==="all"?" selected":"")+'>الكل</option>'+
+          typeRows.map(function(t){
+            return '<option value="'+esc(t.id)+'"'+(filter===t.id?" selected":"")+'>'+esc(t.name)+'</option>';
+          }).join("")+'</select></div>'+
+        (shown.length
+          ? '<div class="fin-table-wrap"><table class="fin-table"><thead><tr>'+
+              '<th>اسم المريض</th><th>نوع الكشف</th><th>السعر</th><th>الحالة</th>'+
+            '</tr></thead><tbody>'+
+            shown.map(function(p){
+              var isPaid=p.status==="done";
+              return '<tr class="fin-row">'+
+                '<td data-label="اسم المريض"><span class="cell"><button type="button" data-fin-patient="'+esc(p.id)+'" '+
+                  'style="background:none;border:none;padding:0;min-height:0;font:inherit;font-weight:700;color:var(--brand-dark);text-align:right">'+esc(p.name)+'</button>'+
+                  '<span class="pmeta">رقم الدور '+arNum(p.num)+' · '+esc(STATUS_LABEL[p.status])+'</span></span></td>'+
+                '<td data-label="نوع الكشف"><span class="cell">'+esc(typeLabel(cid,p.type,p))+'</span></td>'+
+                '<td data-label="السعر"><span class="cell price">'+fmtMoney(prices[p.type]||0)+'</span></td>'+
+                '<td data-label="الحالة"><span class="cell"><span class="pay-badge '+(isPaid?"paid":"due")+'">'+
+                  (isPaid?"مدفوع":"متبقي")+'</span></span></td></tr>';
+            }).join("")+
+            '</tbody></table></div>'
+          : '<div class="empty">'+(rows.length
+              ? "مفيش فواتير من النوع ده النهاردة."
+              : "مفيش كشوفات النهاردة لسه — أول حجز هيظهر فاتورته هنا بسعر نوعه.")+'</div>')+
+        '<p class="fin-foot">عرض '+arNum(shown.length)+' من '+arNum(rows.length)+' فاتورة'+
+          (zeroPriced ? ' · فيه أنواع كشف لسه من غير سعر — حدد أسعارها من «إعدادات اليوم» وهتظهر هنا وفي التقارير.' : '')+'</p>'+
+      '</div>';
+    var sel=$("finTypeFilter");
+    if(sel) sel.addEventListener("change",function(){
+      state.finTypeFilter=this.value;
+      renderAll(false);
+    });
+    body.querySelectorAll("[data-fin-patient]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var f=findBooking(btn.getAttribute("data-fin-patient")); if(!f) return;
+        state.medPatientKey=patientKeyOfBooking(f.cid, f.p);
+        switchView("docpatient"); window.scrollTo(0,0);
+      });
+    });
+  }
+
+  /* Doctor-layer entry point, called from renderAll. Doctor screens
+     only: for every other role the containers are emptied, like the
+     prices/report screens, so medical data never lingers on screen
+     after logout or a role switch. */
+  function renderDoctorLayer(){
+    if(state.role!=="doctor"){
+      ["medPatientPicker","medPatientBody","medExamBody","medFinanceBody"].forEach(function(id){
+        var el=$(id); if(el && el.innerHTML) el.innerHTML="";
+      });
+      medPickerSig=""; medPatientSig=""; medExamSig=""; medFinanceSig="";
+      return;
+    }
+    if(state.myClinic) state.docClinic=state.myClinic;
+    var cid=state.docClinic;
+    if(!CLINICS[cid] || !q(cid)) return;
+    renderPatientFile(cid);
+    renderExam(cid);
+    renderFinance(cid);
+    /* Shortcuts on the doctor dashboard's current-patient card. */
+    var cur=inroom(cid);
+    var fileBtn=$("dNowFileBtn"), examBtn=$("dNowExamBtn");
+    if(fileBtn){
+      fileBtn.disabled=!cur;
+      fileBtn.onclick=cur ? function(){
+        state.medPatientKey=patientKeyOfBooking(cid, cur);
+        switchView("docpatient"); window.scrollTo(0,0);
+      } : null;
+    }
+    if(examBtn){
+      examBtn.disabled=!cur;
+      examBtn.onclick=cur ? function(){
+        state.examBookingId=cur.id;
+        state.medPatientKey=patientKeyOfBooking(cid, cur);
+        switchView("docexam"); window.scrollTo(0,0);
+      } : null;
+    }
+  }
+  /* WhatsApp preview overlay: display + copy only, nothing is sent. */
+  $("waClose").addEventListener("click",function(){ $("waOverlay").hidden=true; });
+  $("waOverlay").addEventListener("click",function(e){
+    if(e.target===this) this.hidden=true;
+  });
+  $("waCopy").addEventListener("click",function(){
+    var text=$("waPreview").textContent;
+    function done(){ toast("اتنسخ نص الروشتة — الصقه في واتساب وابعته بنفسك"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){
+        toast("النسخ التلقائي مش متاح هنا — حدّد النص وانسخه يدويًا");
+      });
+    } else toast("النسخ التلقائي مش متاح هنا — حدّد النص وانسخه يدويًا");
+  });
+
+
+
   /* ================= Admin panel + doctor's clinics =================
      Admin (system owner): sees every doctor with his current code and his
      clinics, and adds a doctor — which creates the doctor and his main
@@ -4543,6 +5644,7 @@
     renderScreen();
     renderDoctor();
     renderDoctorBookings();
+    renderDoctorLayer();
     renderDoctorReports();
     renderAdmin();
     renderDocClinics();
