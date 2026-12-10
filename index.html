@@ -403,6 +403,20 @@
     .rep-stat,.rep-row{break-inside:avoid}
   }
 
+  /* Admin + doctor clinic picker */
+  .admin-link{margin-top:18px;background:none;border:none;color:#9aa5b1;font-size:12.5px;font-weight:500;text-decoration:underline;min-height:36px;padding:6px 10px}
+  .admin-link:hover{color:var(--muted)}
+  .dir-card{border:1px solid var(--line);border-radius:12px;padding:15px 16px;background:#fff;margin-bottom:12px}
+  .dir-card .dir-title{font-size:16px;font-weight:700}
+  .dir-card .dir-meta{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.8}
+  .dir-card .dir-clinic{border-top:1px solid var(--line);margin-top:11px;padding-top:11px}
+  .code-chip{display:inline-block;background:var(--brand-soft);color:var(--brand);border:1px solid #c7dbff;border-radius:8px;padding:2px 12px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+  .created-box{border:1px solid var(--green-line);background:var(--green-soft);color:var(--green);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:14.5px;line-height:1.9}
+  .created-box .code-chip{background:#fff;font-size:19px;padding:4px 18px}
+  .pick-btn{margin-top:12px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius);padding:10px 22px;font-weight:600;font-size:15px}
+  .pick-btn:hover{background:var(--brand-dark)}
+  .sec-edit{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+
   .toast{position:fixed;bottom:18px;inset-inline:0;margin:0 auto;width:max-content;max-width:92vw;background:#17202a;color:#fff;font-weight:500;font-size:14px;padding:11px 20px;border-radius:10px;box-shadow:0 8px 24px rgba(16,24,40,.18);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;text-align:center}
   .toast.show{opacity:1}
   [hidden]{display:none!important}
@@ -445,6 +459,7 @@
       <button class="guest-link" id="guestScreenBtn" type="button">الدخول كزائر (من غير تسجيل)</button>
     </div>
   </div>
+  <button class="admin-link" id="adminEntryBtn" type="button">دخول الأدمن</button>
 </div>
 
 <!-- ===== First-visit notification intro (visitor start screen, first visit only) ===== -->
@@ -492,7 +507,7 @@
     <div class="login-head">
       <div class="sys">لوحة العيادة</div>
       <h1>دخول السكرتيرة والدكتور</h1>
-      <p>اختار دورك وادخل بكود عيادتك الخاص.</p>
+      <p>الدكتور يدخل بكوده الشخصي، والسكرتيرة بكود عيادتها.</p>
     </div>
     <div class="login-body">
       <div class="role-list" id="roleList">
@@ -515,6 +530,32 @@
       <button class="login-btn" id="staffLoginBtn" type="button">دخول</button>
 
       <button class="guest-link" id="staffBackBtn" type="button">رجوع لشاشة الزوار</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Admin entry (hidden — small link under the visitor start screen) ===== -->
+<div class="login-wrap" id="adminScreen" hidden>
+  <div class="login-topbar">
+    <div class="topbar-actions">
+      <span class="sync-pill" data-sync-pill data-state="connecting" role="status"><span class="dot" aria-hidden="true"></span><span class="sync-label">المزامنة: جاري الاتصال…</span></span>
+      <button class="demo-reset-btn" type="button">تصفير الديمو</button>
+    </div>
+  </div>
+  <div class="login-box">
+    <div class="login-head">
+      <div class="sys">لوحة الأدمن</div>
+      <h1>دخول صاحب النظام</h1>
+      <p>إدارة الدكاترة والعيادات المسجلة في النظام.</p>
+    </div>
+    <div class="login-body">
+      <div class="pin-area" style="margin-top:0">
+        <label for="adminPinInput">كود دخول الأدمن</label>
+        <input id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+      </div>
+      <div class="login-err" id="adminErr"></div>
+      <button class="login-btn" id="adminLoginBtn" type="button">دخول</button>
+      <button class="guest-link" id="adminBackBtn" type="button">رجوع لشاشة الزوار</button>
     </div>
   </div>
 </div>
@@ -614,6 +655,67 @@
       </div>
       <div class="myb-switcher" id="mybSwitcher" hidden></div>
       <div class="myb-list" id="myBookingsList"></div>
+    </section>
+
+    <!-- Admin: doctors + clinics directory, add a doctor -->
+    <section class="view" id="view-admin">
+      <h2 class="vtitle">لوحة الأدمن</h2>
+      <p class="vsub">الدكاترة والعيادات المسجلة في النظام. كود كل دكتور ظاهر هنا عشان توصّله له لو نسيه.</p>
+      <div id="adminCreated"></div>
+      <div id="adminList"></div>
+
+      <div class="section-block">
+        <h3>إضافة دكتور جديد</h3>
+        <p>الإضافة بتنشئ الدكتور وعيادته الرئيسية مرة واحدة، والعيادة بتبدأ فاضية. كود دخول الدكتور بيتولد من النظام وبيظهر لك بعد الإنشاء عشان توصّله له — وهو يقدر يغيّره بعدين من لوحته.</p>
+        <div class="book-form">
+          <div class="set-grid">
+            <div class="set-field"><label for="admName">اسم الدكتور</label><input id="admName" type="text" placeholder="مثال: محمد علي"></div>
+            <div class="set-field"><label for="admSpec">التخصص</label><input id="admSpec" type="text" placeholder="مثال: أسنان"></div>
+            <div class="set-field"><label for="admMobile">رقم الموبايل</label><input id="admMobile" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+            <div class="set-field"><label for="admClinicNumber">رقم العيادة</label><input id="admClinicNumber" type="text" inputmode="tel" placeholder="رقم تليفون العيادة"></div>
+            <div class="set-field"><label for="admAddress">عنوان العيادة الرئيسي</label><input id="admAddress" type="text" placeholder="مثال: مدينة نصر — شارع مصطفى النحاس"></div>
+          </div>
+          <div class="err" id="admErr"></div>
+          <button class="add-btn" id="admAddBtn" type="button">إضافة الدكتور وعيادته الرئيسية</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Doctor: my clinics picker + add a clinic + change my code -->
+    <section class="view" id="view-docclinics">
+      <h2 class="vtitle">عياداتي</h2>
+      <p class="vsub" id="dcDoctorHead">اختار العيادة اللي هتتابعها — كل عيادة طابورها وحجوزاتها وإعداداتها منفصلة تمامًا عن التانية.</p>
+      <div id="docClinicList"></div>
+
+      <div class="section-block">
+        <h3>إضافة عيادة جديدة</h3>
+        <p>العيادة الجديدة بتبدأ فاضية — طابور وإعدادات وأسعار خاصة بيها لوحدها. وانت اللي بتحدد اسم السكرتيرة وكود دخولها للعيادة دي.</p>
+        <div class="book-form">
+          <div class="set-grid">
+            <div class="set-field"><label for="dcName">الاسم</label><input id="dcName" type="text" placeholder="اسم الدكتور"></div>
+            <div class="set-field"><label for="dcSpec">التخصص</label><input id="dcSpec" type="text" placeholder="مثال: أسنان"></div>
+            <div class="set-field"><label for="dcMobile">رقم الموبايل</label><input id="dcMobile" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+            <div class="set-field"><label for="dcClinicNumber">رقم العيادة</label><input id="dcClinicNumber" type="text" inputmode="tel" placeholder="رقم تليفون العيادة"></div>
+            <div class="set-field"><label for="dcAddress">عنوان العيادة</label><input id="dcAddress" type="text" placeholder="مثال: مصر الجديدة — شارع الحجاز"></div>
+            <div class="set-field"><label for="dcSecName">اسم السكرتيرة</label><input id="dcSecName" type="text" placeholder="اسم سكرتيرة العيادة دي"></div>
+            <div class="set-field"><label for="dcSecCode">كود دخول السكرتيرة (٤ أرقام)</label><input id="dcSecCode" type="text" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+          </div>
+          <div class="err" id="dcErr"></div>
+          <button class="add-btn" id="dcAddBtn" type="button">إضافة العيادة</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h3>تغيير كود دخولي</h3>
+        <p>الكود ده هو اللي بتدخل بيه على كل عياداتك وتقاريرك. غيّره لأي كود من ٤ أرقام — بشرط ميكونش مستخدم قبل كده في النظام.</p>
+        <div class="book-form">
+          <div class="set-grid">
+            <div class="set-field"><label for="dcNewCode">الكود الجديد (٤ أرقام)</label><input id="dcNewCode" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+          </div>
+          <div class="err" id="dcCodeErr"></div>
+          <button class="add-btn" id="dcChangeCodeBtn" type="button">حفظ الكود الجديد</button>
+        </div>
+      </div>
     </section>
 
     <!-- Secretary view -->
@@ -902,10 +1004,147 @@
 <script>
 (function(){
   "use strict";
-  var CLINICS = {
-    peds:     { id:"peds",     doc:"د. سارة محمود",  spec:"أطفال", hours:"من ٥ لـ ٩ مساءً",  avg:10 },
-    internal: { id:"internal", doc:"د. أحمد الشريف", spec:"باطنة", hours:"من ٦ لـ ١٠ مساءً", avg:14 }
-  };
+  /* ================= Doctors + clinics directory (multi-clinic) =================
+     The system owner (admin) adds doctors from his panel; each doctor has
+     ONE login code and a list of his own clinics, and he adds more clinics
+     himself, setting a different secretary code per clinic. The directory
+     (doctors + clinics) lives in the shared state and syncs through
+     Firebase with the queues/settings, per room. Every clinic keeps its
+     own queue, settings, prices, visit types and queue rules under its
+     clinic id — fully isolated, exactly like the original two clinics.
+     CLINICS / CLINIC_PHONES below are a lookup rebuilt from the directory
+     whenever it changes, so every existing screen keeps reading them.
+     The two original demo clinics stay as they are — two separate
+     doctors with their current codes (peds doctor 4321 / secretary 1234,
+     internal doctor 8765 / secretary 5678) — and a room saved by an older
+     build (no directory yet) is migrated onto this seed without touching
+     its queues or settings. */
+  var ADMIN_CODE="0000";
+  var CLINICS={};
+  var CLINIC_PHONES={};
+  function freshDirectory(){
+    return {
+      doctors:[
+        { id:"doctor-peds",     name:"سارة محمود",  spec:"أطفال", mobile:"01001234567", code:"4321" },
+        { id:"doctor-internal", name:"أحمد الشريف", spec:"باطنة", mobile:"01009876543", code:"8765" }
+      ],
+      clinics:[
+        { id:"peds",     doctorId:"doctor-peds",     name:"سارة محمود",  spec:"أطفال", mobile:"01001234567", clinicNumber:"", address:"", secretaryName:"", secretaryCode:"1234", hours:"من ٥ لـ ٩ مساءً",  avg:10, isMain:true },
+        { id:"internal", doctorId:"doctor-internal", name:"أحمد الشريف", spec:"باطنة", mobile:"01009876543", clinicNumber:"", address:"", secretaryName:"", secretaryCode:"5678", hours:"من ٦ لـ ١٠ مساءً", avg:14, isMain:true }
+      ]
+    };
+  }
+  function displayDocName(name){
+    var n=String(name||"").trim();
+    if(!n) return "";
+    if(/^د\.|^دكتور|^دكتورة/.test(n)) return n;
+    return "د. "+n;
+  }
+  function rebuildClinicRegistry(dir){
+    CLINICS={}; CLINIC_PHONES={};
+    ((dir && dir.clinics) || []).forEach(function(cl){
+      if(!cl || !cl.id) return;
+      CLINICS[cl.id]={
+        id:cl.id, doctorId:cl.doctorId||null,
+        doc:displayDocName(cl.name), name:cl.name||"", spec:cl.spec||"",
+        mobile:cl.mobile||"", clinicNumber:cl.clinicNumber||"", address:cl.address||"",
+        secretaryName:cl.secretaryName||"",
+        hours:cl.hours||"", avg:(typeof cl.avg==="number" && cl.avg>0) ? cl.avg : 10
+      };
+      CLINIC_PHONES[cl.id]=cl.mobile||"";
+    });
+  }
+  /* Clinic name in lists: «عيادة د. [الاسم] — [التخصص]», address under it. */
+  function clinicTitle(cid){
+    var c=CLINICS[cid];
+    if(!c) return "";
+    return "عيادة "+c.doc+(c.spec ? " — "+c.spec : "");
+  }
+  function doctorById(id){
+    var found=null;
+    ((state.directory && state.directory.doctors) || []).forEach(function(d){ if(d.id===id) found=d; });
+    return found;
+  }
+  function clinicRecord(cid){
+    var found=null;
+    ((state.directory && state.directory.clinics) || []).forEach(function(cl){ if(cl.id===cid) found=cl; });
+    return found;
+  }
+  function clinicsOfDoctor(doctorId){
+    return ((state.directory && state.directory.clinics) || []).filter(function(cl){ return cl.doctorId===doctorId; });
+  }
+  function doctorByCode(pin){
+    var found=null;
+    ((state.directory && state.directory.doctors) || []).forEach(function(d){ if(d.code===pin) found=d; });
+    return found;
+  }
+  function clinicBySecretaryCode(pin){
+    var found=null;
+    ((state.directory && state.directory.clinics) || []).forEach(function(cl){
+      if(cl.secretaryCode && cl.secretaryCode===pin) found=cl;
+    });
+    return found;
+  }
+  /* No two codes alike anywhere in the system: a doctor code, a secretary
+     code and the admin code never collide, so a code always means one
+     person. excludeDoctorId / excludeClinicId skip the record being
+     edited (its own current code is not "taken"). */
+  function codeInUse(code, excludeDoctorId, excludeClinicId){
+    if(code===ADMIN_CODE) return true;
+    var used=false;
+    ((state.directory && state.directory.doctors) || []).forEach(function(d){
+      if(d.code===code && d.id!==excludeDoctorId) used=true;
+    });
+    ((state.directory && state.directory.clinics) || []).forEach(function(cl){
+      if(cl.secretaryCode && cl.secretaryCode===code && cl.id!==excludeClinicId) used=true;
+    });
+    return used;
+  }
+  function generateDoctorCode(){
+    for(var i=0;i<500;i++){
+      var n;
+      try{
+        var buf=new Uint32Array(1); window.crypto.getRandomValues(buf);
+        n=1000+(buf[0]%9000);
+      }catch(e){ n=1000+Math.floor(Math.random()*9000); }
+      var code=String(n);
+      if(!codeInUse(code)) return code;
+    }
+    return null;
+  }
+  /* Normalize a directory arriving from Firebase / local cache (arrays can
+     come back as objects with numeric keys). A missing or broken directory
+     — a room saved before multi-clinic — falls back to the seed directory
+     of the two original demo doctors/clinics, and the seed clinics are
+     re-added if a directory somehow lost them while their queues remain. */
+  function normalizeDirectory(raw){
+    var seed=freshDirectory();
+    if(!raw || typeof raw!=="object") return seed;
+    function str(v){ return (v===null || v===undefined) ? "" : String(v); }
+    var doctors=asArray(raw.doctors).filter(function(d){ return d && d.id && d.code; }).map(function(d){
+      return { id:String(d.id), name:str(d.name), spec:str(d.spec), mobile:str(d.mobile), code:String(d.code) };
+    });
+    var clinics=asArray(raw.clinics).filter(function(cl){ return cl && cl.id; }).map(function(cl){
+      return { id:String(cl.id), doctorId:str(cl.doctorId), name:str(cl.name), spec:str(cl.spec),
+        mobile:str(cl.mobile), clinicNumber:str(cl.clinicNumber), address:str(cl.address),
+        secretaryName:str(cl.secretaryName), secretaryCode:str(cl.secretaryCode),
+        hours:str(cl.hours), avg:(typeof cl.avg==="number" && cl.avg>0) ? cl.avg : 10,
+        isMain:!!cl.isMain };
+    });
+    if(!doctors.length || !clinics.length) return seed;
+    seed.doctors.forEach(function(sd){
+      if(!doctors.some(function(d){ return d.id===sd.id; }) &&
+         clinics.some(function(cl){ return cl.doctorId===sd.id; })) doctors.push(sd);
+    });
+    seed.clinics.forEach(function(sc){
+      if(!clinics.some(function(cl){ return cl.id===sc.id; })){
+        clinics.unshift(sc);
+        if(!doctors.some(function(d){ return d.id===sc.doctorId; }))
+          doctors.unshift(seed.doctors.filter(function(d){ return d.id===sc.doctorId; })[0]);
+      }
+    });
+    return { doctors:doctors, clinics:clinics };
+  }
   var TYPE_LABEL = { kashf:"كشف جديد", esteshara:"استشارة / متابعة", mosta3gel:"مستعجل", newborn:"حديث ولادة" };
   var CORE_TYPE_IDS = ["kashf","esteshara","mosta3gel"];
   /* Visit prices per clinic (EGP) — set by the doctor from his panel,
@@ -924,35 +1163,30 @@
      queue rules treat it. The peds clinic starts with a fourth type,
      «حديث ولادة», flagged as a separate-list priority type; the doctor can
      rename or delete it like any added type. */
-  function defaultVisitTypes(cid, prices){
+  function defaultVisitTypes(cid, prices, spec){
     var pr=prices || DEFAULT_PRICES[cid] || {kashf:0,esteshara:0,mosta3gel:0};
     var types=[
       { id:"kashf", name:"كشف جديد", price:pr.kashf, priority:false },
       { id:"esteshara", name:"استشارة / متابعة", price:pr.esteshara, priority:false },
       { id:"mosta3gel", name:"مستعجل", price:pr.mosta3gel, priority:false }
     ];
-    if(cid==="peds") types.push({ id:"newborn", name:"حديث ولادة", price:pr.kashf, priority:true });
+    /* حديث الولادة starts as a separate-list priority type in every
+       pediatrics clinic — the original one and any أطفال clinic added
+       later. The doctor can rename or delete it like any added type. */
+    if(cid==="peds" || (spec && String(spec).indexOf("أطفال")!==-1))
+      types.push({ id:"newborn", name:"حديث ولادة", price:pr.kashf, priority:true });
     return types;
   }
   function dateKey(d){
     var m=d.getMonth()+1, day=d.getDate();
     return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
   }
-  var CLINIC_CODES = {
-    peds:     { secretary:"1234", doctor:"4321" },
-    internal: { secretary:"5678", doctor:"8765" }
-  };
-  function clinicForCode(role, pin){
-    var found=null;
-    Object.keys(CLINIC_CODES).forEach(function(cid){
-      if(CLINIC_CODES[cid][role]===pin) found=cid;
-    });
-    return found;
-  }
-  /* Demo phone number per clinic — the number the visitor is told to call
-     so the secretary can confirm his booking. */
-  var CLINIC_PHONES = { peds:"01001234567", internal:"01009876543" };
-  var ROLE_LABEL = { patient:"زائر", secretary:"سكرتيرة", doctor:"دكتور" };
+  /* Login codes live in the directory now: one code per doctor (generated
+     by the system when the admin adds him, changeable by the doctor), a
+     different secretary code per clinic (set by the doctor), and the
+     admin's demo code. The clinic phone the visitor is told to call for
+     confirmation is the clinic's mobile from the directory. */
+  var ROLE_LABEL = { patient:"زائر", secretary:"سكرتيرة", doctor:"دكتور", admin:"أدمن" };
   var uidSeq=1;
   function nextUid(){ return "b"+(uidSeq++); }
   var seedNames = [
@@ -996,8 +1230,20 @@
       internal: { open:"06:00", close:"22:00", capacity:20, waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, returnAfter:2, urgentAfter:2, prices:{kashf:300,esteshara:150,mosta3gel:500}, visitTypes:defaultVisitTypes("internal"), perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false,visitTypes:false}, lastEditBy:null }
     };
   }
+  /* A newly added clinic starts empty: no bookings, booking open, the
+     default queue rules, and visit types priced at zero until its doctor
+     sets his own prices from his settings. */
+  function freshClinicSettings(spec){
+    return { open:"06:00", close:"22:00", capacity:20, waitlistMax:5, bookingDays:2, offDays:[], manual:"open", allowUrgent:true, returnAfter:2, urgentAfter:2,
+      prices:{kashf:0,esteshara:0,mosta3gel:0}, visitTypes:defaultVisitTypes(null,{kashf:0,esteshara:0,mosta3gel:0},spec),
+      perms:{schedule:false,capacity:false,waitlist:false,bookingDays:false,offDays:false,urgent:false,visitTypes:false}, lastEditBy:null };
+  }
+  function freshClinicQueue(){
+    return { items:[], next:1, manualNextId:null, urgentSeparatorPending:false };
+  }
   var state = {
-    role:null, view:null, visitorPicked:false, myClinic:null,
+    role:null, view:null, visitorPicked:false, myClinic:null, myDoctorId:null,
+    directory: freshDirectory(),
     clinic:"peds", day:0, type:"kashf", secType:"kashf",
     secClinic:"peds", scrClinic:"peds", docClinic:"peds",
     myBookingIds:[], confirmCancelId:null, visitorPhone:null, mybClinicFilter:null,
@@ -1007,6 +1253,20 @@
     settings: freshSettings(),
     queues: freshQueues()
   };
+  rebuildClinicRegistry(state.directory);
+  /* Keep every clinic selection pointing at a clinic that exists — after
+     a sync brings a new directory, or a reset, a stale id must never
+     reach a screen that reads CLINICS[cid] / queues[cid]. */
+  function ensureValidSelections(){
+    var ids=Object.keys(CLINICS);
+    if(!ids.length) return;
+    if(ids.indexOf(state.clinic)===-1) state.clinic=ids[0];
+    if(ids.indexOf(state.secClinic)===-1) state.secClinic=ids[0];
+    if(ids.indexOf(state.scrClinic)===-1) state.scrClinic=ids[0];
+    if(ids.indexOf(state.docClinic)===-1) state.docClinic=ids[0];
+    if(state.myClinic && ids.indexOf(state.myClinic)===-1) state.myClinic=null;
+    if(state.mybClinicFilter && ids.indexOf(state.mybClinicFilter)===-1) state.mybClinicFilter=null;
+  }
 
   /* ================= Shared data, room sync + per-tab session =================
      Shared data (both clinics' queues + settings + prices + visit types +
@@ -1102,7 +1362,7 @@
   var syncReady=false; /* first remote snapshot handled */
   var roomRef=null;
   function sharedSnapshot(){
-    return JSON.stringify({ queues:state.queues, settings:state.settings, uidSeq:uidSeq, calls:state.calls });
+    return JSON.stringify({ directory:state.directory, queues:state.queues, settings:state.settings, uidSeq:uidSeq, calls:state.calls });
   }
   function sharedEnvelope(updatedAt, writer){
     return { schema:SHARED_KEY, updatedAt:updatedAt, writer:writer, data:JSON.parse(sharedSnapshot()) };
@@ -1163,6 +1423,18 @@
       });
       state.queues=d.queues;
       state.settings=d.settings;
+      /* Doctors + clinics directory: synced with the rest of the state.
+         A room saved before multi-clinic has no directory — it migrates
+         onto the seed (the two original doctors/clinics, same codes)
+         while its queues and settings stay exactly as they were. Every
+         clinic in the directory is guaranteed its own queue + settings,
+         so a clinic added on another device renders here at once. */
+      state.directory=normalizeDirectory(d.directory);
+      rebuildClinicRegistry(state.directory);
+      state.directory.clinics.forEach(function(cl){
+        if(!state.queues[cl.id]) state.queues[cl.id]=freshClinicQueue();
+        if(!state.settings[cl.id]) state.settings[cl.id]=freshClinicSettings(cl.spec);
+      });
       /* Backfill: settings saved by older builds have no allowUrgent flag.
          It defaults to enabled so the current behavior (the «مستعجل» visit
          type is offered) stays unchanged for existing demo data. */
@@ -1198,7 +1470,7 @@
           if(!sc.perms || typeof sc.perms!=="object") sc.perms={};
           if(sc.perms.visitTypes===undefined) sc.perms.visitTypes=false;
           if(!Array.isArray(sc.visitTypes) || !sc.visitTypes.length){
-            sc.visitTypes=defaultVisitTypes(cid, sc.prices);
+            sc.visitTypes=defaultVisitTypes(cid, sc.prices, CLINICS[cid] ? CLINICS[cid].spec : null);
           } else {
             sc.visitTypes=sc.visitTypes.filter(function(t){ return t && t.id && t.name; }).map(function(t){
               var price=(typeof t.price==="number" && !isNaN(t.price) && t.price>=0) ? t.price
@@ -1206,7 +1478,7 @@
               return { id:String(t.id), name:String(t.name), price:price,
                 priority: CORE_TYPE_IDS.indexOf(t.id)===-1 ? !!t.priority : false };
             });
-            if(!sc.visitTypes.length) sc.visitTypes=defaultVisitTypes(cid, sc.prices);
+            if(!sc.visitTypes.length) sc.visitTypes=defaultVisitTypes(cid, sc.prices, CLINICS[cid] ? CLINICS[cid].spec : null);
           }
           sc.visitTypes.forEach(function(t){ sc.prices[t.id]=t.price; });
         }
@@ -1261,6 +1533,7 @@
         qq.items.forEach(function(p){ if(typeof p.num==="number" && p.num>mx) mx=p.num; });
         if(typeof qq.next==="number" && qq.next>mx+1){ qq.next=mx+1; repaired=true; }
       });
+      ensureValidSelections();
       lastSharedJson= repaired ? null : sharedSnapshot();
       return true;
     }catch(e){ return false; }
@@ -1374,7 +1647,7 @@
   function saveSession(){
     try{
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-        role:state.role, myClinic:state.myClinic, visitorPhone:state.visitorPhone,
+        role:state.role, myClinic:state.myClinic, myDoctorId:state.myDoctorId, visitorPhone:state.visitorPhone,
         guestMode:state.guestMode, visitorPicked:state.visitorPicked,
         clinic:state.clinic, scrClinic:state.scrClinic,
         secClinic:state.secClinic, docClinic:state.docClinic
@@ -1389,6 +1662,7 @@
       if(!s || !s.role) return;
       state.role=s.role;
       state.myClinic=s.myClinic||null;
+      state.myDoctorId=s.myDoctorId||null;
       state.visitorPhone=s.visitorPhone||null;
       state.guestMode=!!s.guestMode;
       state.visitorPicked=!!s.visitorPicked;
@@ -1728,7 +2002,7 @@
   function visitTypesOf(cid){
     var s=state.settings[cid];
     if(s && Array.isArray(s.visitTypes) && s.visitTypes.length) return s.visitTypes;
-    return defaultVisitTypes(cid, s ? s.prices : null);
+    return defaultVisitTypes(cid, s ? s.prices : null, CLINICS[cid] ? CLINICS[cid].spec : null);
   }
   function typeOf(cid, typeId){
     var found=null;
@@ -1904,26 +2178,53 @@
     $("pinLabel").textContent="كود دخول السكرتيرة";
     $("staffErr").classList.remove("show");
     $("loginScreen").hidden=true;
+    $("adminScreen").hidden=true;
     $("staffScreen").hidden=false;
     window.scrollTo(0,0);
     $("pinInput").focus();
   }
   function showVisitorScreen(){
     $("staffScreen").hidden=true;
+    $("adminScreen").hidden=true;
     $("loginScreen").hidden=false;
     window.scrollTo(0,0);
   }
+  /* Admin entry is hidden: a small link under the visitor start screen,
+     so visitors and doctors never see it in their way. */
+  function showAdminScreen(){
+    $("adminErr").classList.remove("show");
+    $("loginScreen").hidden=true;
+    $("staffScreen").hidden=true;
+    $("adminScreen").hidden=false;
+    window.scrollTo(0,0);
+    $("adminPinInput").focus();
+  }
   $("staffEntryBtn").addEventListener("click", showStaffScreen);
   $("staffBackBtn").addEventListener("click", showVisitorScreen);
+  $("adminEntryBtn").addEventListener("click", showAdminScreen);
+  $("adminBackBtn").addEventListener("click", showVisitorScreen);
+  $("adminLoginBtn").addEventListener("click",function(){
+    var err=$("adminErr");
+    var pin=$("adminPinInput").value.trim();
+    if(pin!==ADMIN_CODE){
+      err.textContent="كود الأدمن غير صحيح.";
+      err.classList.add("show"); $("adminPinInput").focus(); return;
+    }
+    err.classList.remove("show"); $("adminPinInput").value="";
+    state.myClinic=null; state.myDoctorId=null;
+    enterApp("admin");
+  });
+  $("adminPinInput").addEventListener("keydown",function(e){ if(e.key==="Enter") $("adminLoginBtn").click(); });
   function enterApp(role, startView){
     state.role=role;
     $("loginScreen").hidden=true;
     $("staffScreen").hidden=true;
+    $("adminScreen").hidden=true;
     $("appShell").hidden=false;
     $("roleBadge").textContent="مسجّل كـ: "+ROLE_LABEL[role];
     $("topMeta").textContent="";
     buildNav();
-    var def = startView || (role==="patient"?"clinics":role==="secretary"?"secretary":"doctor");
+    var def = startView || (role==="patient"?"clinics":role==="secretary"?"secretary":role==="admin"?"admin":(state.myClinic?"doctor":"docclinics"));
     if(role==="patient" && !state.visitorPicked) def="clinics";
     switchView(def);
     window.scrollTo(0,0);
@@ -1936,7 +2237,7 @@
       err.classList.add("show"); $("visitorPhoneInput").focus(); return;
     }
     err.classList.remove("show");
-    state.myClinic=null; state.guestMode=false; state.visitorPhone=vp;
+    state.myClinic=null; state.myDoctorId=null; state.guestMode=false; state.visitorPhone=vp;
     state.mybClinicFilter=null; state.confirmCancelId=null;
     /* Returning visitor: if this number already has bookings in the
        shared state, he is not a new visitor — restore the clinic context
@@ -1961,25 +2262,47 @@
       err.textContent="اكتب كود الدخول الأول.";
       err.classList.add("show"); $("pinInput").focus(); return;
     }
-    var cid=clinicForCode(loginRole, pin);
-    if(!cid){
-      err.textContent="الكود غير صحيح — كل عيادة ليها كود دكتور وكود سكرتيرة خاصين بيها، راجع كود عيادتك وحاول تاني.";
+    if(loginRole==="doctor"){
+      /* One code per doctor, for all his clinics: after login he lands
+         on his clinic list (even with a single clinic) and picks the
+         one he will follow. */
+      var doc=doctorByCode(pin);
+      if(!doc){
+        err.textContent="الكود غير صحيح — راجع كود دخولك كدكتور وحاول تاني.";
+        err.classList.add("show"); $("pinInput").focus(); return;
+      }
+      state.myDoctorId=doc.id;
+      state.myClinic=null;
+      var mine=clinicsOfDoctor(doc.id);
+      if(mine.length){
+        state.docClinic=mine[0].id; state.secClinic=mine[0].id; state.scrClinic=mine[0].id;
+      }
+      secPopulatedFor=null; docPopulatedFor=null; secSig=""; docClinicsSig="";
+      err.classList.remove("show"); $("pinInput").value="";
+      enterApp("doctor","docclinics");
+      return;
+    }
+    var clinic=clinicBySecretaryCode(pin);
+    if(!clinic){
+      err.textContent="الكود غير صحيح — كل عيادة ليها كود سكرتيرة خاص بيها، راجع كود عيادتك وحاول تاني.";
       err.classList.add("show"); $("pinInput").focus(); return;
     }
-    state.myClinic=cid;
-    state.secClinic=cid; state.docClinic=cid; state.scrClinic=cid;
+    state.myDoctorId=null;
+    state.myClinic=clinic.id;
+    state.secClinic=clinic.id; state.docClinic=clinic.id; state.scrClinic=clinic.id;
     secPopulatedFor=null; docPopulatedFor=null; secSig="";
     err.classList.remove("show"); $("pinInput").value="";
-    enterApp(loginRole);
+    enterApp("secretary");
   });
   $("pinInput").addEventListener("keydown",function(e){ if(e.key==="Enter") $("staffLoginBtn").click(); });
   $("visitorPhoneInput").addEventListener("keydown",function(e){ if(e.key==="Enter") $("visitorLoginBtn").click(); });
   $("guestScreenBtn").addEventListener("click",function(){
-    state.myClinic=null; state.guestMode=true; state.visitorPhone=null; state.visitorPicked=false;
+    state.myClinic=null; state.myDoctorId=null; state.guestMode=true; state.visitorPhone=null; state.visitorPicked=false;
     enterApp("patient");
   });
   $("logoutBtn").addEventListener("click",function(){
-    state.role=null; state.view=null; state.myClinic=null;
+    state.role=null; state.view=null; state.myClinic=null; state.myDoctorId=null;
+    adminCreatedInfo=null; docClinicsSig="";
     state.visitorPicked=false; state.clinic="peds"; state.scrClinic="peds";
     state.myBookingIds=[]; state.confirmCancelId=null; state.visitorPhone=null; state.mybClinicFilter=null;
     state.guestMode=false; state.bookFor="self"; state.secHighlight={};
@@ -1994,7 +2317,10 @@
     docPopulatedFor=null; secSig="";
     saveSession();
     var vpi=$("visitorPhoneInput"); if(vpi) vpi.value="";
-    $("appShell").hidden=true; $("staffScreen").hidden=true; $("loginScreen").hidden=false;
+    var acl=$("adminList"); if(acl) acl.innerHTML="";
+    var acr=$("adminCreated"); if(acr) acr.innerHTML="";
+    var dcl=$("docClinicList"); if(dcl) dcl.innerHTML="";
+    $("appShell").hidden=true; $("staffScreen").hidden=true; $("adminScreen").hidden=true; $("loginScreen").hidden=false;
     window.scrollTo(0,0);
   });
 
@@ -2013,6 +2339,8 @@
     var btn=this;
     btn.disabled=true; btn.textContent="جاري تصفير الديمو…";
     uidSeq=1;
+    state.directory=freshDirectory();
+    rebuildClinicRegistry(state.directory);
     state.queues=freshQueues();
     state.settings=freshSettings();
     state.calls=[];
@@ -2032,7 +2360,8 @@
     patientGuest:[["clinics","العيادات"],["screen","شاشة الانتظار"]],
     patient:[["clinics","العيادات"],["patient","حجز دور"],["mybookings","حجوزاتي"],["screen","شاشة الانتظار"]],
     secretary:[["secretary","لوحة السكرتيرة"],["secbook","حجز لزائر"],["secsettings","إعدادات اليوم"],["screen","شاشة الانتظار"]],
-    doctor:[["doctor","لوحة الدكتور"],["docbookings","حجوزات اليوم"],["docreports","التقارير"],["docsettings","إعدادات اليوم"],["docperms","صلاحيات السكرتيرة"],["screen","شاشة الانتظار"]]
+    doctor:[["docclinics","عياداتي"],["doctor","لوحة الدكتور"],["docbookings","حجوزات اليوم"],["docreports","التقارير"],["docsettings","إعدادات اليوم"],["docperms","صلاحيات السكرتيرة"],["screen","شاشة الانتظار"]],
+    admin:[["admin","لوحة الأدمن"]]
   };
   function buildNav(){
     var nav=$("appNav"); nav.innerHTML="";
@@ -2063,10 +2392,17 @@
     /* Reports carry prices and revenue — doctor screens are reachable
        only as the doctor, and secretary screens only as the secretary,
        whatever view was requested. */
-    if(state.role!=="doctor" && (v==="doctor"||v==="docbookings"||v==="docreports"||v==="docsettings"||v==="docperms"))
-      v = state.role==="secretary" ? "secretary" : "clinics";
+    if(state.role!=="doctor" && (v==="docclinics"||v==="doctor"||v==="docbookings"||v==="docreports"||v==="docsettings"||v==="docperms"))
+      v = state.role==="secretary" ? "secretary" : state.role==="admin" ? "admin" : "clinics";
     if(state.role!=="secretary" && (v==="secretary"||v==="secbook"||v==="secsettings"))
-      v = state.role==="doctor" ? "doctor" : "clinics";
+      v = state.role==="doctor" ? (state.myClinic ? "doctor" : "docclinics") : state.role==="admin" ? "admin" : "clinics";
+    if(state.role!=="admin" && v==="admin")
+      v = state.role==="doctor" ? (state.myClinic ? "doctor" : "docclinics") : state.role==="secretary" ? "secretary" : "clinics";
+    if(state.role==="admin" && v!=="admin") v="admin";
+    /* A doctor picks a clinic from his list first — until he does, no
+       clinic screen (his own or the waiting screen) is reachable, so he
+       can never land on another doctor's clinic. */
+    if(state.role==="doctor" && !state.myClinic && v!=="docclinics") v="docclinics";
     if(state.view==="secretary" && v!=="secretary"){ state.secHighlight={}; clearSecHighlightTimer(); }
     state.view=v;
     document.querySelectorAll(".view").forEach(function(x){ x.classList.remove("active"); });
@@ -2095,8 +2431,9 @@
       var c=CLINICS[cid];
       var b=document.createElement("button");
       b.className="clinic-pick"; b.type="button";
-      b.innerHTML='<span class="pick-main"><span class="doc">'+c.doc+'<span class="spec">'+c.spec+'</span></span>'+
-        '<span class="meta" style="display:block">مواعيد الكشف في العيادة: '+c.hours+' · متوسط الكشف '+arNum(c.avg)+' دقايق</span>'+
+      b.innerHTML='<span class="pick-main"><span class="doc">'+esc(clinicTitle(cid))+'</span>'+
+        (c.address ? '<span class="meta" style="display:block">'+esc(c.address)+'</span>' : '')+
+        '<span class="meta" style="display:block">'+(c.hours ? 'مواعيد الكشف في العيادة: '+esc(c.hours)+' · ' : '')+'متوسط الكشف '+arNum(c.avg)+' دقايق</span>'+
         '<span class="qcount" style="display:block">'+queueSummary(cid)+'</span></span>'+
         '<span class="pick-action">'+(state.guestMode?"شاشة الانتظار":"اختيار العيادة")+'</span>';
       b.addEventListener("click",function(){
@@ -2115,9 +2452,9 @@
   function renderSelectedClinic(){
     var bar=$("selectedClinicBar"); if(!bar) return;
     var c=CLINICS[state.clinic];
-    bar.innerHTML='<span class="doc">'+c.doc+'<span class="spec">'+c.spec+'</span></span>'+
+    bar.innerHTML='<span class="doc">'+esc(clinicTitle(state.clinic))+'</span>'+
       '<button class="change-btn" type="button" id="changeClinicBtn">تغيير العيادة</button>'+
-      '<span class="meta">مواعيد الكشف في العيادة: '+c.hours+' · متوسط الكشف '+arNum(c.avg)+' دقايق</span>';
+      '<span class="meta">'+(c.address ? esc(c.address)+' · ' : '')+(c.hours ? 'مواعيد الكشف في العيادة: '+esc(c.hours)+' · ' : '')+'متوسط الكشف '+arNum(c.avg)+' دقايق</span>';
     var btn=$("changeClinicBtn");
     if(btn) btn.addEventListener("click",function(){ switchView("clinics"); window.scrollTo(0,0); });
   }
@@ -2252,7 +2589,7 @@
     if(r.error){ err.textContent=r.error; err.classList.add("show"); return; }
     if(r.id){ state.myBookingIds.push(r.id); state.lastTicketBookingId=r.id; }
     state.visitorPhone=normPhone(phone);
-    $("tHead").textContent="إيصال حجز — "+CLINICS[cid].doc+" ("+CLINICS[cid].spec+") · "+dayLabel(state.day);
+    $("tHead").textContent="إيصال حجز — "+clinicTitle(cid)+" · "+dayLabel(state.day);
     if(r.waitlist){
       $("tLabel").textContent="رقمك في قائمة الانتظار";
       $("tNum").textContent=arNum(r.pos);
@@ -2383,7 +2720,7 @@
         clinicIds.forEach(function(cid){
           var b=document.createElement("button");
           b.type="button"; b.className="chip";
-          b.textContent=CLINICS[cid].doc+" — "+CLINICS[cid].spec;
+          b.textContent=clinicTitle(cid);
           b.setAttribute("aria-pressed", state.clinic===cid?"true":"false");
           b.addEventListener("click",function(){
             state.clinic=cid;
@@ -2410,7 +2747,7 @@
         sel.appendChild(optAll);
         clinicIds.forEach(function(cid){
           var o=document.createElement("option");
-          o.value=cid; o.textContent=CLINICS[cid].doc+" — "+CLINICS[cid].spec;
+          o.value=cid; o.textContent=clinicTitle(cid);
           sel.appendChild(o);
         });
         sel.value=state.mybClinicFilter||"";
@@ -2474,12 +2811,12 @@
       card.innerHTML=
         '<div class="myb-top"><div class="myb-num mono">'+numVal+'<small>'+numLabel+'</small></div>'+
         '<div class="myb-main"><b>'+esc(p.name)+'</b> · '+esc(typeLabel(cid,p.type,p))+
-        '<div class="meta">'+c.doc+' — '+c.spec+' · حجز '+dayLabel(itemDayOffset(p))+'</div>'+linkNote+'</div>'+
+        '<div class="meta">'+esc(clinicTitle(cid))+(c.address?' · '+esc(c.address):'')+' · حجز '+dayLabel(itemDayOffset(p))+'</div>'+linkNote+'</div>'+
         statusHtml+verifyBadge+'</div>'+
         '<div class="myb-ahead">'+aheadHtml+'</div>'+verifyHtml+
         (canCancel
           ? '<button type="button" class="cancel-btn">إلغاء الحجز</button>'+
-            '<div class="confirm-row'+(state.confirmCancelId===p.id?" show":"")+'"><span>متأكد إنك عايز تلغي حجز '+esc(p.name)+' عند '+c.doc+'؟</span><button type="button" class="yes">أيوه، إلغاء</button><button type="button" class="no">لا، خليه</button></div>'
+            '<div class="confirm-row'+(state.confirmCancelId===p.id?" show":"")+'"><span>متأكد إنك عايز تلغي حجز '+esc(p.name)+' في '+esc(clinicTitle(cid))+'؟</span><button type="button" class="yes">أيوه، إلغاء</button><button type="button" class="no">لا، خليه</button></div>'
           : '');
       var myCallBtn=card.querySelector("[data-call]");
       if(myCallBtn) myCallBtn.addEventListener("click",function(){ simulateCall(cid,p); });
@@ -2493,7 +2830,7 @@
           if(q(cid).manualNextId===p.id) q(cid).manualNextId=null;
           state.myBookingIds=state.myBookingIds.filter(function(x){ return x!==p.id; });
           state.confirmCancelId=null;
-          toast("اتلغى حجز "+p.name+" عند "+c.doc+" — المكان بقى متاح لغيرك");
+          toast("اتلغى حجز "+p.name+" في "+clinicTitle(cid)+" — المكان بقى متاح لغيرك");
           renderAll(false);
         });
         if(no) no.addEventListener("click",function(){ state.confirmCancelId=null; renderAll(false); });
@@ -2503,12 +2840,13 @@
   }
 
   /* ================= Shared chip groups ================= */
-  function renderChipGroup(id, current, cb){
+  function renderChipGroup(id, current, cb, onlyIds){
     var box=$(id); if(!box) return; box.innerHTML="";
-    Object.keys(CLINICS).forEach(function(cid){
+    (onlyIds || Object.keys(CLINICS)).forEach(function(cid){
+      if(!CLINICS[cid]) return;
       var c=CLINICS[cid];
       var b=document.createElement("button");
-      b.className="chip"; b.type="button"; b.textContent=c.doc+" — "+c.spec;
+      b.className="chip"; b.type="button"; b.textContent=clinicTitle(cid);
       b.setAttribute("aria-pressed", current===cid?"true":"false");
       b.addEventListener("click",function(){ cb(cid); });
       box.appendChild(b);
@@ -2664,7 +3002,7 @@
   function lockedClinicChip(boxId, cid){
     var box=$(boxId); if(!box) return;
     var c=CLINICS[cid];
-    box.innerHTML='<span class="chip" aria-pressed="true" style="pointer-events:none">'+c.doc+' — '+c.spec+' · عيادتك فقط</span>';
+    box.innerHTML='<span class="chip" aria-pressed="true" style="pointer-events:none">'+esc(clinicTitle(cid))+(c.address?' · '+esc(c.address):'')+' · عيادتك فقط</span>';
   }
   function renderSecretary(){
     if(state.myClinic) state.secClinic=state.myClinic;
@@ -3250,7 +3588,7 @@
     $("scrClinicChips").style.display = (isPatient || state.myClinic) ? "none" : "";
     renderChipGroup("scrClinicChips", cid, function(nc){ state.scrClinic=nc; renderAll(false); });
     var c=CLINICS[cid], cur=inroom(cid), w=waiting(cid);
-    $("scrClinic").textContent=c.doc+" — "+c.spec+" · "+c.hours;
+    $("scrClinic").textContent=clinicTitle(cid)+(c.address?" · "+c.address:"")+(c.hours?" · "+c.hours:"");
     $("scrNum").textContent= cur? arNum(cur.num) : "—";
     /* Privacy: on the waiting screen the patient in the exam room is
        identified by number only — the name is never shown here, for any
@@ -3273,12 +3611,15 @@
     var cid=state.docClinic;
     var onDocClinic=function(nc){ state.docClinic=nc; docPopulatedFor=null; renderAll(false); };
     if(state.myClinic){ lockedClinicChip("docClinicChips", cid); lockedClinicChip("docBookClinicChips", cid); lockedClinicChip("docSetClinicChips", cid); lockedClinicChip("docPermClinicChips", cid); }
-    else { renderChipGroup("docClinicChips", cid, onDocClinic); renderChipGroup("docBookClinicChips", cid, onDocClinic); renderChipGroup("docSetClinicChips", cid, onDocClinic); renderChipGroup("docPermClinicChips", cid, onDocClinic); }
+    else {
+      var mineIds=state.myDoctorId ? clinicsOfDoctor(state.myDoctorId).map(function(cl){ return cl.id; }) : null;
+      renderChipGroup("docClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docBookClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docSetClinicChips", cid, onDocClinic, mineIds); renderChipGroup("docPermClinicChips", cid, onDocClinic, mineIds);
+    }
     /* The reports clinic chips are rendered by renderDoctorReports(),
        which only runs its body for the doctor role. */
     var c=CLINICS[cid], s=state.settings[cid], st=bookingStatus(cid);
     var cur=inroom(cid), w=waiting(cid), wl=waitlistOf(cid), bc=bookedCount(cid);
-    $("dDocName").textContent=c.doc+" — "+c.spec;
+    $("dDocName").textContent=clinicTitle(cid)+(c.address?" · "+c.address:"");
     $("dLive").innerHTML='<span class="dot-live'+(st.open?"":" off")+'"></span>'+(s.manual==="open" ? "الحجز مفتوح دايمًا" : s.manual==="closed" ? "الحجز مقفول يدويًا" : (st.open ? "الحجز مفتوح الآن — بيقفل "+fmtTime(s.close) : "الحجز مقفول الآن — بيفتح "+fmtTime(s.open)));
     $("dNow").textContent= cur? arNum(cur.num) : "—";
     $("dWait").textContent=arNum(w.length);
@@ -3449,7 +3790,7 @@
     if(sum){
       var inQueue=items.filter(function(p){ return p.status!=="waitlist"; }).length;
       var wl=items.length-inQueue;
-      sum.textContent="كل حجوزات "+CLINICS[cid].doc+" النهاردة متقسمة حسب نوع الزيارة — "+arNum(inQueue)+" حجز في الدور"+(wl? " و"+arNum(wl)+" في قائمة الانتظار":"")+".";
+      sum.textContent="كل حجوزات "+clinicTitle(cid)+" النهاردة متقسمة حسب نوع الزيارة — "+arNum(inQueue)+" حجز في الدور"+(wl? " و"+arNum(wl)+" في قائمة الانتظار":"")+".";
     }
     /* One column per visit type of this clinic, plus any type that only
        exists on today's bookings. */
@@ -3668,7 +4009,8 @@
     if(state.myClinic) state.docClinic=state.myClinic;
     var cid=state.docClinic;
     if(state.myClinic) lockedClinicChip("docReportClinicChips", cid);
-    else renderChipGroup("docReportClinicChips", cid, function(nc){ state.docClinic=nc; docPopulatedFor=null; renderAll(false); });
+    else renderChipGroup("docReportClinicChips", cid, function(nc){ state.docClinic=nc; docPopulatedFor=null; renderAll(false); },
+      state.myDoctorId ? clinicsOfDoctor(state.myDoctorId).map(function(cl){ return cl.id; }) : null);
     var today=new Date(), todayKey=dateKey(today);
     if(!state.reportDate || !parseDateKey(state.reportDate)) state.reportDate=todayKey;
     if(!state.reportMonth || !/^\d{4}-\d{2}$/.test(state.reportMonth))
@@ -3696,7 +4038,7 @@
       extraBoxes=repStatBox(
         stD.peakHour===null ? "—" : fmtHourAr(stD.peakHour)+" – "+fmtHourAr((stD.peakHour+1)%24),
         "أكتر ساعة زحمة في الحجز"+(stD.peakHour===null?"":" ("+arNum(stD.peakCount)+" حجز)"));
-      var htmlD='<div class="rep-head"><b>'+title+' — '+esc(c.doc)+' ('+esc(c.spec)+')</b><span>'+rangeLabel+' · تاريخ الإصدار: '+fmtDateAr(today)+'</span></div>';
+      var htmlD='<div class="rep-head"><b>'+title+' — '+esc(clinicTitle(cid))+'</b><span>'+rangeLabel+' · تاريخ الإصدار: '+fmtDateAr(today)+'</span></div>';
       if(stD.total===0) htmlD+='<div class="empty">مفيش حجوزات مسجلة في اليوم ده.</div>';
       htmlD+=repSummaryHtml(stD, extraBoxes)+repTypeHtml(stD)+repRevenueHtml(cid,stD);
       body.innerHTML=htmlD;
@@ -3723,7 +4065,7 @@
         repStatBox(stW.noshowRate===null?"—":arNum(stW.noshowRate)+"٪","نسبة اللي فاتهم الدور")+
         repStatBox(stW.peakHour===null?"—":fmtHourAr(stW.peakHour)+" – "+fmtHourAr((stW.peakHour+1)%24),
           "أكتر ساعة زحمة في الحجز"+(stW.peakHour===null?"":" ("+arNum(stW.peakCount)+" حجز)"));
-      body.innerHTML='<div class="rep-head"><b>'+title+' — '+esc(c.doc)+' ('+esc(c.spec)+')</b><span>'+rangeLabel+' · تاريخ الإصدار: '+fmtDateAr(today)+'</span></div>'+
+      body.innerHTML='<div class="rep-head"><b>'+title+' — '+esc(clinicTitle(cid))+'</b><span>'+rangeLabel+' · تاريخ الإصدار: '+fmtDateAr(today)+'</span></div>'+
         (stW.total===0?'<div class="empty">مفيش حجوزات مسجلة في الأسبوع ده.</div>':"")+
         repSummaryHtml(stW, extraBoxes)+
         '<div class="section-block"><h3>أيام الأسبوع</h3><p>نفس الأرقام لكل يوم لوحده، من السبت للجمعة. نسبة اللي فاتهم الدور بتتحسب من حجوزات الدور (من غير الملغي وقايمة الانتظار).</p><div class="rep-rows">'+rowsHtml+'</div></div>'+
@@ -3754,7 +4096,7 @@
       repStatBox(stM.noshowRate===null?"—":arNum(stM.noshowRate)+"٪","نسبة اللي فاتهم الدور")+
       repStatBox(stM.peakHour===null?"—":fmtHourAr(stM.peakHour)+" – "+fmtHourAr((stM.peakHour+1)%24),
         "أكتر ساعة زحمة في الحجز"+(stM.peakHour===null?"":" ("+arNum(stM.peakCount)+" حجز)"));
-    body.innerHTML='<div class="rep-head"><b>'+title+' — '+esc(c.doc)+' ('+esc(c.spec)+')</b><span>'+rangeLabel+' · تاريخ الإصدار: '+fmtDateAr(today)+'</span></div>'+
+    body.innerHTML='<div class="rep-head"><b>'+title+' — '+esc(clinicTitle(cid))+'</b><span>'+rangeLabel+' · تاريخ الإصدار: '+fmtDateAr(today)+'</span></div>'+
       (stM.total===0?'<div class="empty">مفيش حجوزات مسجلة في الشهر ده.</div>':"")+
       repSummaryHtml(stM, extraBoxes)+
       '<div class="section-block"><h3>أسابيع الشهر</h3><p>نفس الأرقام مجمعة لكل أسبوع في الشهر (١–٧، ٨–١٤، ١٥–٢١، ٢٢–٢٨، ٢٩–آخر الشهر).</p><div class="rep-rows">'+rowsHtml+'</div></div>'+
@@ -3773,6 +4115,204 @@
     if(/^\d{4}-\d{2}$/.test(this.value)){ state.reportMonth=this.value; renderAll(false); }
   });
   $("repPrintBtn").addEventListener("click",function(){ window.print(); });
+  /* ================= Admin panel + doctor's clinics =================
+     Admin (system owner): sees every doctor with his current code and his
+     clinics, and adds a doctor — which creates the doctor and his main
+     clinic together, with a system-generated unique code shown to the
+     admin so he can pass it to the doctor. Doctor: picks which of his
+     clinics to follow, adds clinics himself (setting each one's
+     secretary name + code), sets/changes a clinic's secretary, and
+     changes his own login code. Codes are visible only on these two
+     screens — both containers are emptied for every other role, like the
+     prices/report screens. */
+  var adminCreatedInfo=null;
+  var docClinicsSig="";
+  var dcPrefilledFor=null;
+  function clinicMetaLine(cl){
+    var parts=[];
+    if(cl.address) parts.push(esc(cl.address));
+    if(cl.clinicNumber) parts.push("رقم العيادة: "+esc(cl.clinicNumber));
+    if(cl.mobile) parts.push("الموبايل: "+esc(cl.mobile));
+    return parts.join(" · ");
+  }
+  function renderAdmin(){
+    var list=$("adminList"), created=$("adminCreated");
+    if(!list) return;
+    if(state.role!=="admin"){
+      if(list.innerHTML) list.innerHTML="";
+      if(created && created.innerHTML) created.innerHTML="";
+      return;
+    }
+    if(created){
+      created.innerHTML = adminCreatedInfo
+        ? '<div class="created-box">اتضاف '+esc(displayDocName(adminCreatedInfo.name))+' وعيادته الرئيسية بنجاح.<br>كود دخول الدكتور: <span class="code-chip mono">'+esc(adminCreatedInfo.code)+'</span><br>وصّل الكود ده للدكتور — يدخل بيه من «لوحة العيادة» كدكتور، ويقدر يغيّره بعدين من لوحته. وسكرتيرة العيادة الرئيسية هو اللي بيحدد اسمها وكودها من «عياداتي» عنده.</div>'
+        : "";
+    }
+    list.innerHTML="";
+    var doctors=(state.directory && state.directory.doctors) || [];
+    if(!doctors.length){
+      list.innerHTML='<div class="empty">مفيش دكاترة مسجلين لسه — ضيف أول دكتور من تحت.</div>';
+      return;
+    }
+    doctors.forEach(function(doc){
+      var card=document.createElement("div");
+      card.className="dir-card";
+      var clinics=clinicsOfDoctor(doc.id);
+      var html='<div class="dir-title">'+esc(displayDocName(doc.name))+(doc.spec?' — '+esc(doc.spec):'')+'</div>'+
+        '<div class="dir-meta">الموبايل: '+esc(doc.mobile||"—")+' · كود دخول الدكتور: <span class="code-chip mono">'+esc(doc.code)+'</span> · '+arNum(clinics.length)+' عيادة</div>';
+      if(!clinics.length) html+='<div class="dir-meta">مفيش عيادات مسجلة للدكتور ده لسه.</div>';
+      clinics.forEach(function(cl){
+        html+='<div class="dir-clinic"><div class="dir-title" style="font-size:15px">'+esc(clinicTitle(cl.id))+(cl.isMain?' <span class="badge">العيادة الرئيسية</span>':'')+'</div>'+
+          '<div class="dir-meta">'+clinicMetaLine(cl)+'</div>'+
+          '<div class="dir-meta">السكرتيرة: '+(cl.secretaryName?esc(cl.secretaryName):"لسه ما اتحددتش")+
+          (cl.secretaryCode?' · كودها: <span class="code-chip mono">'+esc(cl.secretaryCode)+'</span>':' · كودها لسه ما اتحددش — الدكتور بيحدده من «عياداتي»')+'</div></div>';
+      });
+      card.innerHTML=html;
+      list.appendChild(card);
+    });
+  }
+  function validMobile(v){ return /^01\d{9}$/.test(normPhone(v)); }
+  function formErr(id,msg,focusId){
+    var e=$(id);
+    if(e){ e.textContent=msg; e.classList.add("show"); }
+    if(focusId && $(focusId)) $(focusId).focus();
+  }
+  function clearFormErr(id){ var e=$(id); if(e) e.classList.remove("show"); }
+  $("admAddBtn").addEventListener("click",function(){
+    var name=$("admName").value.trim(), spec=$("admSpec").value.trim(),
+        mobile=normPhone($("admMobile").value), clinicNumber=$("admClinicNumber").value.trim(),
+        address=$("admAddress").value.trim();
+    if(name.length<3){ formErr("admErr","اكتب اسم الدكتور الأول.","admName"); return; }
+    if(spec.length<2){ formErr("admErr","اكتب تخصص الدكتور.","admSpec"); return; }
+    if(!validMobile(mobile)){ formErr("admErr","رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.","admMobile"); return; }
+    if(!clinicNumber){ formErr("admErr","اكتب رقم العيادة.","admClinicNumber"); return; }
+    if(address.length<3){ formErr("admErr","اكتب عنوان العيادة الرئيسي.","admAddress"); return; }
+    var code=generateDoctorCode();
+    if(!code){ formErr("admErr","معرفناش نولّد كود فريد دلوقتي — حاول تاني."); return; }
+    clearFormErr("admErr");
+    var doctorId="doctor-"+nextUid(), clinicId="clinic-"+nextUid();
+    state.directory.doctors.push({ id:doctorId, name:name, spec:spec, mobile:mobile, code:code });
+    state.directory.clinics.push({ id:clinicId, doctorId:doctorId, name:name, spec:spec, mobile:mobile,
+      clinicNumber:clinicNumber, address:address, secretaryName:"", secretaryCode:"", hours:"", avg:10, isMain:true });
+    state.queues[clinicId]=freshClinicQueue();
+    state.settings[clinicId]=freshClinicSettings(spec);
+    rebuildClinicRegistry(state.directory);
+    adminCreatedInfo={ name:name, code:code };
+    ["admName","admSpec","admMobile","admClinicNumber","admAddress"].forEach(function(id){ $(id).value=""; });
+    toast("اتضاف "+displayDocName(name)+" — كود دخوله "+code);
+    renderAll(false);
+    var cr=$("adminCreated"); if(cr) cr.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  function renderDocClinics(){
+    var list=$("docClinicList");
+    if(!list) return;
+    if(state.role!=="doctor" || !state.myDoctorId){
+      if(list.innerHTML){ list.innerHTML=""; docClinicsSig=""; }
+      return;
+    }
+    var doc=doctorById(state.myDoctorId);
+    var head=$("dcDoctorHead");
+    if(head && doc) head.textContent="أهلًا "+displayDocName(doc.name)+" — اختار العيادة اللي هتتابعها. كل عيادة طابورها وحجوزاتها وإعداداتها وأسعارها منفصلة تمامًا عن التانية.";
+    /* Prefill the add-clinic form from the doctor's own data once, so a
+       branch of the same doctor needs only its address + secretary. */
+    if(doc && dcPrefilledFor!==doc.id){
+      dcPrefilledFor=doc.id;
+      $("dcName").value=doc.name||"";
+      $("dcSpec").value=doc.spec||"";
+      $("dcMobile").value=doc.mobile||"";
+    }
+    var clinics=clinicsOfDoctor(state.myDoctorId);
+    /* Rebuild only when the list itself changes, so typing a secretary
+       name/code in a card is never wiped by a re-render. */
+    var sig=state.myDoctorId+"|"+state.myClinic+"|"+JSON.stringify(clinics);
+    if(sig===docClinicsSig && list.innerHTML) return;
+    docClinicsSig=sig;
+    list.innerHTML="";
+    if(!clinics.length){
+      list.innerHTML='<div class="empty">مفيش عيادات مسجلة باسمك لسه — ضيف أول عيادة من تحت.</div>';
+      return;
+    }
+    clinics.forEach(function(cl){
+      var card=document.createElement("div");
+      card.className="dir-card";
+      var isCurrent=state.myClinic===cl.id;
+      card.innerHTML='<div class="dir-title">'+esc(clinicTitle(cl.id))+(cl.isMain?' <span class="badge">العيادة الرئيسية</span>':'')+(isCurrent?' <span class="badge priority">العيادة الحالية</span>':'')+'</div>'+
+        '<div class="dir-meta">'+clinicMetaLine(cl)+'</div>'+
+        '<button type="button" class="pick-btn" data-pick="1">'+(isCurrent?"افتح لوحة العيادة دي":"متابعة العيادة دي")+'</button>'+
+        '<div class="sec-edit"><span class="flabel" style="margin-top:0">سكرتيرة العيادة دي</span>'+
+        '<div class="set-grid">'+
+          '<div class="set-field"><label>اسم السكرتيرة</label><input type="text" data-sec-name value="'+esc(cl.secretaryName||"")+'" placeholder="اسم السكرتيرة"></div>'+
+          '<div class="set-field"><label>كود دخولها (٤ أرقام)</label><input type="text" inputmode="numeric" maxlength="4" data-sec-code value="'+esc(cl.secretaryCode||"")+'" placeholder="••••"></div>'+
+        '</div>'+
+        '<button type="button" class="save-btn" data-sec-save="1" style="margin-top:12px">حفظ بيانات السكرتيرة</button></div>';
+      card.querySelector("[data-pick]").addEventListener("click",function(){
+        state.myClinic=cl.id;
+        state.docClinic=cl.id; state.secClinic=cl.id; state.scrClinic=cl.id;
+        docPopulatedFor=null; secPopulatedFor=null; secSig=""; docClinicsSig="";
+        toast("بقيت بتتابع "+clinicTitle(cl.id));
+        buildNav();
+        switchView("doctor");
+        window.scrollTo(0,0);
+      });
+      card.querySelector("[data-sec-save]").addEventListener("click",function(){
+        var secName=card.querySelector("[data-sec-name]").value.trim();
+        var secCode=card.querySelector("[data-sec-code]").value.trim();
+        if(secName.length<2){ toast("اكتب اسم السكرتيرة الأول"); card.querySelector("[data-sec-name]").focus(); return; }
+        if(!/^\d{4}$/.test(secCode)){ toast("كود السكرتيرة لازم يكون ٤ أرقام"); card.querySelector("[data-sec-code]").focus(); return; }
+        if(codeInUse(secCode,null,cl.id)){ toast("الكود ده مستخدم قبل كده في النظام — اختار كود تاني"); card.querySelector("[data-sec-code]").focus(); return; }
+        var rec=clinicRecord(cl.id);
+        if(!rec) return;
+        rec.secretaryName=secName;
+        rec.secretaryCode=secCode;
+        rebuildClinicRegistry(state.directory);
+        docClinicsSig="";
+        toast("اتحفظت بيانات سكرتيرة "+clinicTitle(cl.id)+" — تدخل بكودها من «لوحة العيادة»");
+        renderAll(false);
+      });
+      list.appendChild(card);
+    });
+  }
+  $("dcAddBtn").addEventListener("click",function(){
+    if(state.role!=="doctor" || !state.myDoctorId) return;
+    var name=$("dcName").value.trim(), spec=$("dcSpec").value.trim(),
+        mobile=normPhone($("dcMobile").value), clinicNumber=$("dcClinicNumber").value.trim(),
+        address=$("dcAddress").value.trim(), secName=$("dcSecName").value.trim(),
+        secCode=$("dcSecCode").value.trim();
+    if(name.length<3){ formErr("dcErr","اكتب الاسم الأول.","dcName"); return; }
+    if(spec.length<2){ formErr("dcErr","اكتب التخصص.","dcSpec"); return; }
+    if(!validMobile(mobile)){ formErr("dcErr","رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.","dcMobile"); return; }
+    if(!clinicNumber){ formErr("dcErr","اكتب رقم العيادة.","dcClinicNumber"); return; }
+    if(address.length<3){ formErr("dcErr","اكتب عنوان العيادة — هو اللي بيفرّق بين فروعك عند الزوار.","dcAddress"); return; }
+    if(secName.length<2){ formErr("dcErr","اكتب اسم سكرتيرة العيادة دي.","dcSecName"); return; }
+    if(!/^\d{4}$/.test(secCode)){ formErr("dcErr","كود دخول السكرتيرة لازم يكون ٤ أرقام.","dcSecCode"); return; }
+    if(codeInUse(secCode)){ formErr("dcErr","كود السكرتيرة ده مستخدم قبل كده في النظام — كل عيادة ليها كود مختلف، اختار كود تاني.","dcSecCode"); return; }
+    clearFormErr("dcErr");
+    var clinicId="clinic-"+nextUid();
+    state.directory.clinics.push({ id:clinicId, doctorId:state.myDoctorId, name:name, spec:spec, mobile:mobile,
+      clinicNumber:clinicNumber, address:address, secretaryName:secName, secretaryCode:secCode, hours:"", avg:10, isMain:false });
+    state.queues[clinicId]=freshClinicQueue();
+    state.settings[clinicId]=freshClinicSettings(spec);
+    rebuildClinicRegistry(state.directory);
+    docClinicsSig="";
+    ["dcClinicNumber","dcAddress","dcSecName","dcSecCode"].forEach(function(id){ $(id).value=""; });
+    toast("اتضافت "+clinicTitle(clinicId)+" — بتبدأ فاضية، حدد أسعارها من إعداداتها بعد ما تختارها");
+    renderAll(false);
+    var list=$("docClinicList"); if(list) list.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("dcChangeCodeBtn").addEventListener("click",function(){
+    if(state.role!=="doctor" || !state.myDoctorId) return;
+    var doc=doctorById(state.myDoctorId);
+    if(!doc) return;
+    var newCode=$("dcNewCode").value.trim();
+    if(!/^\d{4}$/.test(newCode)){ formErr("dcCodeErr","الكود الجديد لازم يكون ٤ أرقام.","dcNewCode"); return; }
+    if(newCode===doc.code){ formErr("dcCodeErr","ده كودك الحالي أصلًا — اكتب كود مختلف.","dcNewCode"); return; }
+    if(codeInUse(newCode,doc.id)){ formErr("dcCodeErr","الكود ده مستخدم قبل كده في النظام — اختار كود تاني.","dcNewCode"); return; }
+    clearFormErr("dcCodeErr");
+    doc.code=newCode;
+    $("dcNewCode").value="";
+    toast("اتغيّر كود دخولك — من دلوقتي تدخل بالكود الجديد بس");
+    renderAll(false);
+  });
   function renderAll(){
     checkSecretaryNotifications();
     /* A simulated incoming call lives only while its booking still awaits
@@ -3795,6 +4335,8 @@
     renderDoctor();
     renderDoctorBookings();
     renderDoctorReports();
+    renderAdmin();
+    renderDocClinics();
     updateNavBadge();
     saveShared();
     saveSession();
